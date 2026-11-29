@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import type { FormEvent } from 'react'
+import type { FormEvent, ReactNode } from 'react'
 import type { AthleteProfile } from '../../shared/api'
 import { ConsentField, GenderField, MultiSelectField, NumberField, SelectField } from '../../shared/ui/Fields'
 import { DISCIPLINE_OPTIONS, EXPERIENCE_OPTIONS, GRADE_OPTIONS } from '../../entities/profile'
@@ -71,10 +71,18 @@ function clamp(value: number | null, min: number, max: number): number | null {
 export function ProfileForm({
   initial,
   submitLabel,
+  nicknamePlaceholder = 'Введи свое имя/никнейм',
+  leading,
+  armed = true,
+  beforeSubmit,
   onSubmit,
 }: {
   initial: AthleteProfile | null
   submitLabel: string
+  nicknamePlaceholder?: string
+  leading?: ReactNode
+  armed?: boolean
+  beforeSubmit?: () => boolean
   onSubmit: (profile: AthleteProfile) => Promise<void>
 }) {
   const [profile, setProfile] = useState<AthleteProfile>(
@@ -107,7 +115,8 @@ export function ProfileForm({
     if (saving) return
     const nextErrors = collectErrors(profile)
     setErrors(nextErrors)
-    if (Object.keys(nextErrors).length > 0) return
+    const accountOk = !beforeSubmit || beforeSubmit()
+    if (Object.keys(nextErrors).length > 0 || !accountOk) return
     setSaving(true)
     setSubmitError(null)
     try {
@@ -127,13 +136,14 @@ export function ProfileForm({
 
   return (
     <form className="profile-form stagger" onSubmit={handleSubmit} aria-busy={saving}>
+      {leading}
       <label className="field">
-        <span className="visually-hidden">Имя или ник</span>
+        <span className="visually-hidden">Логин</span>
         <input
           className={errors.nickname ? 'field-control is-invalid' : 'field-control'}
-          placeholder={errors.nickname ?? 'Введи свое имя/никнейм'}
+          placeholder={errors.nickname ?? nicknamePlaceholder}
           maxLength={24}
-          autoComplete="nickname"
+          autoComplete="username"
           value={errors.nickname ? profile.nickname.trim() : profile.nickname}
           onChange={(event) => patch({ nickname: event.target.value })}
         />
@@ -188,7 +198,7 @@ export function ProfileForm({
         onChange={(consentAccepted) => patch({ consentAccepted })}
       />
       {submitError && <p role="alert">{submitError}</p>}
-      <button className={isComplete(profile) ? 'btn btn-light is-ready' : 'btn btn-light'} type="submit" disabled={saving}>
+      <button className={isComplete(profile) && armed ? 'btn btn-light is-ready' : 'btn btn-light'} type="submit" disabled={saving}>
         {saving ? 'Сохраняем…' : submitLabel}
       </button>
     </form>
