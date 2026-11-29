@@ -9,13 +9,10 @@ export function SiteIntro({
   onDone,
   onExit,
   ready,
-  rise = false,
 }: {
   onDone: () => void
   onExit: () => void
   ready: boolean
-  /** App intro: the name rises from below instead of opening sideways. */
-  rise?: boolean
 }) {
   const t = useUi()
   const [phase, setPhase] = useState<Phase>('load')
@@ -124,7 +121,6 @@ export function SiteIntro({
 
   const className = [
     'site-intro',
-    rise ? 'is-rise' : '',
     phase === 'load' ? 'is-loading' : '',
     phase === 'load' && shaking ? 'is-shake' : '',
     phase === 'load' && shaking && reverse ? 'is-back' : '',

@@ -1,6 +1,7 @@
-import { useEffect } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { syncDocumentChrome, useSession } from '../app/session'
+import { signInWithApple, signInWithGoogle } from '../shared/auth'
 import { useUi } from '../shared/i18n'
 
 function GoogleMark() {
@@ -25,34 +26,142 @@ function AppleMark() {
   )
 }
 
+function AuthBackgroundVideo() {
+  const videoRef = useRef<HTMLVideoElement>(null)
+  const canvasRef = useRef<HTMLCanvasElement>(null)
+
+  useEffect(() => {
+    const video = videoRef.current
+    const canvas = canvasRef.current
+    if (!video || !canvas) return
+    const context = canvas.getContext('2d', { alpha: false })
+    if (!context) return
+
+    let alive = true
+    let frame = 0
+
+    video.muted = true
+    video.defaultMuted = true
+    video.volume = 0
+    video.playsInline = true
+    video.autoplay = true
+    video.controls = false
+    video.disableRemotePlayback = true
+    video.setAttribute('playsinline', 'true')
+    video.setAttribute('webkit-playsinline', 'true')
+    video.setAttribute('muted', '')
+    video.removeAttribute('controls')
+
+    const start = () => {
+      video.muted = true
+      video.controls = false
+      if (video.paused) void video.play().catch(() => undefined)
+    }
+
+    const paint = () => {
+      if (!alive) return
+      const width = canvas.clientWidth || window.innerWidth
+      const height = canvas.clientHeight || window.innerHeight
+      if (canvas.width !== width) canvas.width = width
+      if (canvas.height !== height) canvas.height = height
+      const sourceWidth = video.videoWidth
+      const sourceHeight = video.videoHeight
+      if (sourceWidth && sourceHeight) {
+        const scale = Math.max(width / sourceWidth, height / sourceHeight)
+        const drawWidth = sourceWidth * scale
+        const drawHeight = sourceHeight * scale
+        context.drawImage(video, (width - drawWidth) / 2, (height - drawHeight) / 2, drawWidth, drawHeight)
+      }
+      if (typeof video.requestVideoFrameCallback === 'function') {
+        video.requestVideoFrameCallback(() => paint())
+      } else {
+        frame = window.requestAnimationFrame(paint)
+      }
+    }
+
+    start()
+    paint()
+    video.addEventListener('loadeddata', start)
+    video.addEventListener('canplay', start)
+    video.addEventListener('playing', start)
+    video.addEventListener('pause', start)
+    const timer = window.setInterval(start, 500)
+
+    return () => {
+      alive = false
+      window.clearInterval(timer)
+      window.cancelAnimationFrame(frame)
+      video.removeEventListener('loadeddata', start)
+      video.removeEventListener('canplay', start)
+      video.removeEventListener('playing', start)
+      video.removeEventListener('pause', start)
+    }
+  }, [])
+
+  return (
+    <>
+      <canvas className="auth-media-frame" ref={canvasRef} />
+      <video
+        className="auth-media-source"
+        ref={videoRef}
+        src="/bg.mp4"
+        poster="/bg.webp?v=2"
+        autoPlay
+        muted
+        loop
+        playsInline
+        preload="auto"
+        controls={false}
+        disablePictureInPicture
+        disableRemotePlayback
+      />
+    </>
+  )
+}
+
 export function AuthPage() {
   const navigate = useNavigate()
-  const { profile, ready } = useSession()
+  const { profile, ready, applySignIn } = useSession()
   const t = useUi()
+  const [busy, setBusy] = useState<'google' | 'apple' | null>(null)
+  const [error, setError] = useState('')
 
   useEffect(() => {
     if (ready && profile) navigate('/climbs', { replace: true })
   }, [navigate, profile, ready])
 
   useEffect(() => {
-    const root = document.documentElement
-    root.dataset.clearStatusBar = '1'
     syncDocumentChrome()
     return () => {
-      delete root.dataset.clearStatusBar
       syncDocumentChrome()
     }
   }, [])
 
   function continueWith() {
-    if (!ready || profile) return
+    if (!ready || profile || busy) return
     navigate('/onboarding', { replace: true })
+  }
+
+  async function signIn(provider: 'google' | 'apple') {
+    if (!ready || profile || busy) return
+    setError('')
+    setBusy(provider)
+    try {
+      const account = provider === 'google' ? await signInWithGoogle() : await signInWithApple()
+      if (!account) return
+      const known = await applySignIn(account.profileId)
+      navigate(known ? '/climbs' : '/onboarding', { replace: true })
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : t.signInFailed)
+    } finally {
+      setBusy(null)
+    }
   }
 
   return (
     <div className="screen auth-screen">
       <div className="auth-media" aria-hidden="true">
-        <video src="/bg.mp4" poster="/bg.webp?v=2" autoPlay muted loop playsInline />
+        <AuthBackgroundVideo />
       </div>
       <h1 className="auth-slogan" aria-label="Beta climb - better climb!">
         <span className="auth-slogan-line">
@@ -60,15 +169,16 @@ export function AuthPage() {
         </span>
       </h1>
       <div className="auth-sheet">
-        <button type="button" className="auth-btn is-google" disabled={!ready || Boolean(profile)} onClick={continueWith}>
+        {error ? <p className="auth-error" role="alert">{error}</p> : null}
+        <button type="button" className="auth-btn is-google" disabled={!ready || Boolean(profile) || busy != null} onClick={() => { void signIn('google') }}>
           <GoogleMark />
           <span>{t.signInGoogle}</span>
         </button>
-        <button type="button" className="auth-btn is-apple" disabled={!ready || Boolean(profile)} onClick={continueWith}>
+        <button type="button" className="auth-btn is-apple" disabled={!ready || Boolean(profile) || busy != null} onClick={() => { void signIn('apple') }}>
           <AppleMark />
           <span>{t.signInApple}</span>
         </button>
-        <button type="button" className="auth-btn is-create" disabled={!ready || Boolean(profile)} onClick={continueWith}>
+        <button type="button" className="auth-btn is-create" disabled={!ready || Boolean(profile) || busy != null} onClick={continueWith}>
           {t.createAccount}
         </button>
       </div>

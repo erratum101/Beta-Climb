@@ -61,6 +61,8 @@ function build(lang: Lang) {
     videoControls: ru ? 'Управление видео' : 'Video controls',
     signInGoogle: ru ? 'Войти с помощью Google' : 'Sign in with Google',
     signInApple: ru ? 'Войти с помощью Apple' : 'Sign in with Apple',
+    signInFailed: ru ? 'Не удалось войти. Попробуй ещё раз.' : 'Couldn’t sign in. Try again.',
+    signInUnavailable: ru ? 'Вход через этот сервис ещё не настроен.' : 'Sign-in with this service isn’t set up yet.',
     createAccount: ru ? 'Создать аккаунт' : 'Create an account',
     welcome1: ru ? 'Хочешь улучшить' : 'Want to improve',
     welcome2: ru ? 'свою технику' : 'your technique',

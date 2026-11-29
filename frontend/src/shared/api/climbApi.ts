@@ -8,6 +8,7 @@ function say() {
 }
 
 const PROFILE_ID_KEY = 'beta-climb.profile-id'
+const SOCIAL_KEY = 'beta-climb.social'
 
 interface SavedProfile {
   id: string
@@ -19,6 +20,35 @@ async function request(url: string, options?: RequestInit): Promise<Response> {
     return await fetch(url, { credentials: 'same-origin', ...options })
   } catch {
     throw new Error(say().apiOffline)
+  }
+}
+
+export function markSocialSession() {
+  try {
+    sessionStorage.setItem(SOCIAL_KEY, '1')
+  } catch {
+    /* private mode */
+  }
+}
+
+async function linkAccount(profileId: string) {
+  let pending = false
+  try {
+    pending = sessionStorage.getItem(SOCIAL_KEY) === '1'
+  } catch {
+    pending = false
+  }
+  if (!pending) return
+  const response = await request(endpoints.authLink, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ profileId }),
+  })
+  if (!response.ok) throw new Error(say().signInFailed)
+  try {
+    sessionStorage.removeItem(SOCIAL_KEY)
+  } catch {
+    /* private mode */
   }
 }
 
@@ -56,6 +86,11 @@ export const climbApi: ClimbApi = {
     }
     const saved: SavedProfile = await response.json()
     localStorage.setItem(PROFILE_ID_KEY, saved.id)
+    await linkAccount(saved.id)
+  },
+  rememberProfile(id) {
+    if (id) localStorage.setItem(PROFILE_ID_KEY, id)
+    else localStorage.removeItem(PROFILE_ID_KEY)
   },
   async reset() {
     localStorage.removeItem(PROFILE_ID_KEY)

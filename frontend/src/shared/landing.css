@@ -2598,41 +2598,6 @@ button.site-intro-hit:active {
   to { opacity: 1; }
 }
 
-.site-intro.is-rise .site-intro-lockup,
-.site-intro.is-rise.is-words .site-intro-lockup {
-  flex-direction: column;
-  gap: 0.12em;
-}
-
-.site-intro.is-rise .site-intro-name,
-.site-intro.is-rise.is-words .site-intro-name {
-  width: max-content;
-  max-width: none;
-  height: 0;
-  overflow: hidden;
-  transition: height 0.62s cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-
-.site-intro.is-rise.is-words .site-intro-name {
-  height: 2.05em;
-}
-
-.site-intro.is-rise .site-intro-lines {
-  align-items: center;
-  transform: translateY(110%);
-  transition: transform 0.62s cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-
-.site-intro.is-rise.is-words .site-intro-lines {
-  transform: none;
-}
-
-.site-intro.is-rise .site-intro-ch,
-.site-intro.is-rise.is-words .site-intro-ch {
-  opacity: 1;
-  animation: none;
-}
-
 @media (prefers-reduced-motion: reduce) {
   .landing-hero-media,
   .landing-sheet,

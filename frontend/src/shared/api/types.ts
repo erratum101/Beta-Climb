@@ -91,6 +91,7 @@ export interface CreateAttemptInput {
 export interface ClimbApi {
   getProfile(): Promise<AthleteProfile | null>
   saveProfile(profile: AthleteProfile): Promise<void>
+  rememberProfile(id: string | null): void
   listAttempts(): Promise<Attempt[]>
   getAttempt(id: string): Promise<Attempt | null>
   createAttempt(input: CreateAttemptInput): Promise<Attempt>

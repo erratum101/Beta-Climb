@@ -54,7 +54,7 @@ export function SplashPage() {
 
   return (
     <div className="screen splash-screen">
-      <SiteIntro ready={ready && videoReady} rise onExit={() => {}} onDone={openApp} />
+      <SiteIntro ready={ready && videoReady} onExit={() => {}} onDone={openApp} />
     </div>
   )
 }
