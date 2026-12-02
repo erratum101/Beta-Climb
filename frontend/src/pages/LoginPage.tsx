@@ -4,7 +4,36 @@ import { syncDocumentChrome, syncStatusChrome, useSession } from '../app/session
 import { loadGoogleScript, startGoogleSignIn } from '../shared/googleSignIn'
 import { LoginWelcome } from '../features/onboarding/LoginWelcome'
 import { mountCanvasLoop } from '../shared/hiddenLoop'
+import { loginWithEmail } from '../shared/emailAuth'
+import ScrollFloat from '../shared/ui/ScrollFloat'
 import { finishYandexSignIn, startYandexSignIn } from '../shared/yandexSignIn'
+
+const LOGIN_TITLE = 'Войдите по имейлу или через сервис'
+const SIGNUP_TITLE = 'Зарегистрируйтесь через почту и пароль'
+
+function LoginTitle({ text }: { text: string }) {
+  return (
+    <ScrollFloat
+      key={text}
+      as="h2"
+      containerClassName="login-auth-title"
+      textClassName="login-auth-title-text"
+      effect="float"
+      splitBy="chars"
+      direction="up"
+      order="start"
+      animationDuration={0.2}
+      ease="back.inOut(2)"
+      scrollStart="top 140%"
+      playOnEnter
+      stagger={0.02}
+      distance={120}
+      stretch={2.3}
+    >
+      {text}
+    </ScrollFloat>
+  )
+}
 
 function GoogleMark() {
   return (
@@ -13,17 +42,6 @@ function GoogleMark() {
       <path fill="#34A853" d="M9 18c2.43 0 4.467-.806 5.956-2.184l-2.908-2.258c-.806.54-1.837.86-3.048.86-2.344 0-4.328-1.584-5.036-3.711H.957v2.332C2.438 15.983 5.482 18 9 18z" />
       <path fill="#FBBC05" d="M3.964 10.707A5.41 5.41 0 0 1 3.682 9c0-.593.102-1.17.282-1.707V4.961H.957A8.996 8.996 0 0 0 0 9c0 1.452.348 2.827.957 4.039l3.007-2.332z" />
       <path fill="#EA4335" d="M9 3.58c1.321 0 2.508.454 3.44 1.345l2.582-2.58C13.463.891 11.426 0 9 0 5.482 0 2.438 2.017.957 4.961L3.964 7.293C4.672 5.163 6.656 3.58 9 3.58z" />
-    </svg>
-  )
-}
-
-function AppleMark() {
-  return (
-    <svg className="login-mark" viewBox="0.67 1.12 18.81 22.5" aria-hidden="true">
-      <path
-        fill="currentColor"
-        d="M16.37 12.73c-.03-2.9 2.37-4.29 2.48-4.36-1.35-1.98-3.46-2.25-4.21-2.28-1.79-.18-3.5 1.05-4.41 1.05-.91 0-2.32-1.03-3.81-.99-1.96.03-3.77 1.14-4.78 2.9-2.04 3.54-.52 8.78 1.46 11.65.97 1.4 2.13 2.98 3.65 2.92 1.46-.06 2.02-.95 3.79-.95 1.77 0 2.27.95 3.81.92 1.58-.03 2.57-1.43 3.53-2.84 1.11-1.63 1.57-3.21 1.6-3.29-.03-.02-3.07-1.18-3.11-4.73zM13.77 4.79c.8-.97 1.34-2.32 1.19-3.67-1.15.05-2.55.77-3.38 1.74-.74.86-1.39 2.23-1.22 3.55 1.29.1 2.6-.65 3.41-1.62z"
-      />
     </svg>
   )
 }
@@ -51,21 +69,13 @@ function focusField(event: ReactPointerEvent<HTMLInputElement>) {
   input.focus({ preventScroll: true })
 }
 
-function VkMark() {
-  return (
-    <svg className="login-mark" viewBox="0 0 24 24" aria-hidden="true">
-      <path fill="#fff" d="M6.79 7.3H4.05c.13 6.24 3.25 9.99 8.72 9.99h.31v-3.57c2.01.2 3.53 1.67 4.14 3.57h2.84c-.78-2.84-2.83-4.41-4.11-5.01 1.28-.74 3.08-2.54 3.51-4.98h-2.58c-.56 1.98-2.22 3.78-3.8 3.95V7.3H10.5v6.92c-1.6-.4-3.62-2.34-3.71-6.92Z" />
-      <path fill="#0077FF" fillRule="evenodd" d="m9.489.004.729-.003h3.564l.73.003.914.01.433.007.418.011.403.014.388.016.374.021.36.025.345.03.333.033c1.74.196 2.933.616 3.833 1.516.9.9 1.32 2.092 1.516 3.833l.034.333.029.346.025.36.02.373.025.588.012.41.013.644.009.915.004.98-.001 3.313-.003.73-.01.914-.007.433-.011.418-.014.403-.016.388-.021.374-.025.36-.03.345-.033.333c-.196 1.74-.616 2.933-1.516 3.833-.9.9-2.092 1.32-3.833 1.516l-.333.034-.346.029-.36.025-.373.02-.588.025-.41.012-.644.013-.915.009-.98.004-3.313-.001-.73-.003-.914-.01-.433-.007-.418-.011-.403-.014-.388-.016-.374-.021-.36-.025-.345-.03-.333-.033c-1.74-.196-2.933-.616-3.833-1.516-.9-.9-1.32-2.092-1.516-3.833l-.034-.333-.029-.346-.025-.36-.02-.373-.025-.588-.012-.41-.013-.644-.009-.915-.004-.98.001-3.313.003-.73.01-.914.007-.433.011-.418.014-.403.016-.388.021-.374.025-.36.03-.345.033-.333c.196-1.74.616-2.933 1.516-3.833.9-.9 2.092-1.32 3.833-1.516l.333-.034.346-.029.36-.025.373-.02.588-.025.41-.012.644-.013.915-.009ZM6.79 7.3H4.05c.13 6.24 3.25 9.99 8.72 9.99h.31v-3.57c2.01.2 3.53 1.67 4.14 3.57h2.84c-.78-2.84-2.83-4.41-4.11-5.01 1.28-.74 3.08-2.54 3.51-4.98h-2.58c-.56 1.98-2.22 3.78-3.8 3.95V7.3H10.5v6.92c-1.6-.4-3.62-2.34-3.71-6.92Z" />
-    </svg>
-  )
-}
-
 export function LoginPage() {
   const navigate = useNavigate()
-  const { profile, ready } = useSession()
+  const { profile, ready, openAccount } = useSession()
   const mediaRef = useRef<HTMLCanvasElement>(null)
   const [googleBusy, setGoogleBusy] = useState(false)
   const [yandexBusy, setYandexBusy] = useState(false)
+  const [emailBusy, setEmailBusy] = useState(false)
   const [authError, setAuthError] = useState('')
   const [authOpen, setAuthOpen] = useState(false)
   const [authMounted, setAuthMounted] = useState(false)
@@ -73,11 +83,14 @@ export function LoginPage() {
   const [emailMode, setEmailMode] = useState(false)
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [confirm, setConfirm] = useState('')
+  const [signingUp, setSigningUp] = useState(false)
   const [slide, setSlide] = useState(0)
   const [sliding, setSliding] = useState(false)
   const [settling, setSettling] = useState(false)
   const [committed, setCommitted] = useState(false)
   const yandexHandled = useRef(false)
+  const emailLock = useRef(false)
   const trackRef = useRef<HTMLDivElement>(null)
   const gripRef = useRef<HTMLSpanElement>(null)
   const gripWidthRef = useRef(SLIDE_GRIP)
@@ -170,6 +183,14 @@ export function LoginPage() {
     observer.observe(grip)
     return () => observer.disconnect()
   }, [])
+
+  useLayoutEffect(() => {
+    if (!committed) return
+    const track = trackRef.current
+    if (!track) return
+    const max = Math.max(0, track.clientWidth - gripWidthRef.current)
+    if (Math.abs(slideRef.current - max) > 1) moveSlide(max)
+  }, [committed, signingUp, gripWidth])
 
   useLayoutEffect(() => {
     if (!authMounted || !authOpen) return
@@ -504,7 +525,7 @@ export function LoginPage() {
 
   function submitEmail(event?: FormEvent<HTMLFormElement>) {
     event?.preventDefault()
-    if (waiting) return
+    if (waiting || emailLock.current) return
     const next = email.trim()
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(next)) {
       setAuthError('Введи имейл')
@@ -514,13 +535,53 @@ export function LoginPage() {
       setAuthError('Введи пароль')
       return
     }
-    setAuthError('')
-    try {
-      localStorage.setItem('beta-climb.email', next)
-    } catch {
-      /* private mode */
+    if (signingUp) {
+      if (password.length < 8) {
+        setAuthError('Пароль от 8 символов')
+        return
+      }
+      if (!confirm) {
+        setAuthError('Подтвердите пароль')
+        return
+      }
+      if (confirm !== password) {
+        setAuthError('Пароли не совпадают')
+        return
+      }
+      setAuthError('')
+      try {
+        localStorage.setItem('beta-climb.email', next)
+      } catch {
+        /* private mode */
+      }
+      navigate('/register', { state: { email: next, password } })
+      return
     }
-    enterApp()
+    setAuthError('')
+    emailLock.current = true
+    setEmailBusy(true)
+    void loginWithEmail(next, password)
+      .then(async (profileId) => {
+        try {
+          localStorage.setItem('beta-climb.email', next)
+          sessionStorage.setItem('beta-climb.desktop-app', '1')
+        } catch {
+          /* private mode */
+        }
+        await openAccount(profileId)
+      })
+      .catch((error: unknown) => {
+        setAuthError(error instanceof Error ? error.message : 'Неверный имейл или пароль.')
+      })
+      .finally(() => {
+        emailLock.current = false
+        setEmailBusy(false)
+      })
+  }
+
+  function openRegister() {
+    setAuthError('')
+    setSigningUp(true)
   }
 
   function enterApp() {
@@ -547,7 +608,7 @@ export function LoginPage() {
       .finally(() => setGoogleBusy(false))
   }
 
-  const waiting = !ready || Boolean(profile) || googleBusy || yandexBusy
+  const waiting = !ready || Boolean(profile) || googleBusy || yandexBusy || emailBusy
 
   useEffect(() => {
     if (!settling) return
@@ -593,6 +654,8 @@ export function LoginPage() {
     const active = document.activeElement
     if (active instanceof HTMLElement && active.closest('.login-screen')) active.blur()
     setCommitted(false)
+    setSigningUp(false)
+    setConfirm('')
     setSettling(true)
     settleFrame.current = window.requestAnimationFrame(() => moveSlide(0))
     if (!pop || !emailMode) {
@@ -745,7 +808,7 @@ export function LoginPage() {
             <path d="M6 6l12 12M18 6L6 18" strokeLinecap="round" />
           </svg>
         </button>
-        <h2 className="login-auth-title">Войдите по имейлу или через сервис</h2>
+        <LoginTitle text={signingUp ? SIGNUP_TITLE : LOGIN_TITLE} />
         {authError ? <p className="login-pop-error" role="alert">{authError}</p> : null}
         <form className="login-pop-fields" onSubmit={submitEmail}>
           <input
@@ -766,7 +829,7 @@ export function LoginPage() {
           <input
             className="login-pop-input"
             type="password"
-            autoComplete="current-password"
+            autoComplete={signingUp ? 'new-password' : 'current-password'}
             maxLength={80}
             placeholder="Пароль"
             onPointerDown={focusField}
@@ -776,6 +839,24 @@ export function LoginPage() {
               if (authError) setAuthError('')
             }}
           />
+          <div className={signingUp ? 'login-confirm is-open' : 'login-confirm'} inert={!signingUp || undefined}>
+            <div className="login-confirm-clip">
+              <input
+                className="login-pop-input"
+                type="password"
+                autoComplete="new-password"
+                maxLength={80}
+                placeholder="Подтвердите пароль"
+                tabIndex={signingUp ? 0 : -1}
+                onPointerDown={focusField}
+                value={confirm}
+                onChange={(event) => {
+                  setConfirm(event.target.value)
+                  if (authError) setAuthError('')
+                }}
+              />
+            </div>
+          </div>
         </form>
         <p className="login-auth-legal">Входя, ты принимаешь оферту, права и политику конфиденциальности.</p>
         <p className="login-auth-rule"><span>или</span></p>
@@ -784,19 +865,12 @@ export function LoginPage() {
             <GoogleMark />
             <span>Войти через Google</span>
           </button>
-          <button type="button" className="login-pop-logo" disabled={waiting} onClick={enterApp}>
-            <AppleMark />
-            <span>Войти через Apple</span>
-          </button>
           <button type="button" className="login-pop-logo" disabled={waiting} onClick={startYandexSignIn}>
             <YandexMark />
             <span>Войти через Яндекс</span>
           </button>
-          <button type="button" className="login-pop-logo" disabled={waiting} onClick={enterApp}>
-            <VkMark />
-            <span>Войти через VK</span>
-          </button>
         </div>
+        <button type="button" className="login-auth-switch" onClick={openRegister}>Создать аккаунт</button>
       </div>
       <div className="login-sheet">
         <div
@@ -804,11 +878,11 @@ export function LoginPage() {
           className={slideClass}
           role={committed ? 'button' : 'slider'}
           tabIndex={waiting ? -1 : 0}
-          aria-label={committed ? 'Войти' : 'Вход'}
+          aria-label={committed ? (signingUp ? 'Зарегистрироваться' : 'Войти') : signingUp ? 'Зарегистрироваться' : 'Вход'}
           aria-valuemin={committed ? undefined : 0}
           aria-valuemax={committed ? undefined : 100}
           aria-valuenow={committed ? undefined : slideNow}
-          aria-valuetext={committed ? undefined : 'Вход'}
+          aria-valuetext={committed ? undefined : signingUp ? 'Зарегистрироваться' : 'Вход'}
           aria-disabled={waiting || undefined}
           onPointerDown={onSlideDown}
           onPointerMove={onSlideMove}
@@ -821,15 +895,15 @@ export function LoginPage() {
         >
           <div className="login-slide-fill" style={{ width: gripWidth + slide }}>
             <span ref={gripRef} className="login-slide-sizer" aria-hidden="true">
-              Вход
+              {signingUp ? 'Зарегистрироваться' : 'Вход'}
               <svg viewBox="0 0 24 24">
                 <path d="M8 6.5 13.5 12 8 17.5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
                 <path d="M13 6.5 18.5 12 13 17.5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
             </span>
             <span className="login-slide-label">
-              <span className="login-slide-word is-rest">Вход</span>
-              <span className="login-slide-word is-go">Войти</span>
+              <span className="login-slide-word is-rest">{signingUp ? 'Зарегистрироваться' : 'Вход'}</span>
+              <span className="login-slide-word is-go">{signingUp ? 'Зарегистрироваться' : 'Войти'}</span>
             </span>
             <span className="login-slide-arrows">
               <svg className="login-slide-chevron login-slide-chevron--lead" viewBox="0 0 24 24" aria-hidden="true">

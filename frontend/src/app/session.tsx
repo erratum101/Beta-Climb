@@ -13,6 +13,7 @@ interface SessionValue {
   night: boolean
   setNight: (next: boolean | ((current: boolean) => boolean)) => void
   saveProfile: (profile: AthleteProfile) => Promise<void>
+  openAccount: (profileId: string) => Promise<void>
   startAttempt: (input: CreateAttemptInput) => Promise<Attempt>
   statusError: boolean
   resetLocal: () => Promise<void>
@@ -244,6 +245,14 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       await climbApi.saveProfile(saved)
       if (!profile) setAttempts((await climbApi.listAttempts()).map(clipOf))
       setProfile(saved)
+    },
+    openAccount: async (profileId) => {
+      climbApi.rememberProfile(profileId)
+      const nextProfile = await climbApi.getProfile()
+      if (!nextProfile) throw new Error('Не удалось открыть профиль.')
+      setProfile(nextProfile)
+      setAttempts((await climbApi.listAttempts()).map(clipOf))
+      setReady(true)
     },
     startAttempt: async (input) => {
       const attempt = await climbApi.createAttempt(input)

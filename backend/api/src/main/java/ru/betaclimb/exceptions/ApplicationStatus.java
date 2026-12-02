@@ -12,5 +12,6 @@ public enum ApplicationStatus {
     UPLOAD_TOO_LARGE,
     HTTP_ERROR,
     INTERNAL_ERROR,
-    AUTH_FAILED
+    AUTH_FAILED,
+    EMAIL_TAKEN
 }

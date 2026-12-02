@@ -3058,6 +3058,60 @@ html[data-route-transition]::view-transition-new(shared-attempt) {
   text-wrap: balance;
 }
 
+.login-auth-title.scroll-float {
+  margin: 0;
+  overflow: visible;
+}
+
+.login-auth-title .scroll-float-text {
+  display: block;
+  font: inherit;
+  font-size: inherit;
+  font-weight: inherit;
+  line-height: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+  text-align: inherit;
+}
+
+.login-confirm {
+  height: 0;
+  margin-top: -10px;
+  overflow: hidden;
+  transition:
+    height 520ms cubic-bezier(0.33, 0, 0.16, 1),
+    margin-top 520ms cubic-bezier(0.33, 0, 0.16, 1);
+}
+
+.login-confirm.is-open {
+  height: 54px;
+  margin-top: 0;
+}
+
+.login-confirm-clip {
+  min-height: 0;
+}
+
+.login-confirm .login-pop-input {
+  opacity: 0;
+  transform: translateY(-8px);
+  transition:
+    opacity 420ms cubic-bezier(0.33, 0, 0.16, 1),
+    transform 520ms cubic-bezier(0.33, 0, 0.16, 1);
+}
+
+.login-confirm.is-open .login-pop-input {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .login-confirm,
+  .login-confirm .login-pop-input {
+    transition: none;
+  }
+}
+
 .login-close {
   position: absolute;
   top: calc(env(safe-area-inset-top, 0px) + 8px);
@@ -3140,6 +3194,22 @@ html[data-route-transition]::view-transition-new(shared-attempt) {
   font-weight: 600;
   line-height: 1.35;
   text-align: center;
+}
+
+.login-auth-switch {
+  align-self: center;
+  margin: 18px 0 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #fff;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
 }
 
 /* Пока попап открыт, экран не прокручивается к сфокусированному полю. */
@@ -3734,25 +3804,3 @@ html[data-route-transition]::view-transition-new(shared-attempt) {
   margin: 0;
 }
 
-.register-avatar-wrap {
-  display: flex;
-  justify-content: center;
-}
-
-.register-avatar {
-  width: 96px;
-  height: 96px;
-  border-radius: 50%;
-  background: var(--bg-muted);
-  color: var(--accent);
-  display: grid;
-  place-items: center;
-  overflow: hidden;
-  padding: 0;
-}
-
-.register-avatar img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
