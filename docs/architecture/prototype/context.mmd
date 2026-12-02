@@ -6,9 +6,10 @@ config:
     rowGap: 85
     containerPadding: 70
     placements:
-      climber: { row: 1, column: 1 }
-      beta: { row: 2, column: 1 }
-      eliza: { row: 3, column: 1 }
+      climber: { row: 1, column: 2 }
+      beta: { row: 2, column: 2 }
+      deepseek: { row: 3, column: 1 }
+      eliza: { row: 3, column: 3 }
   look: classic
   themeVariables:
     background: '#121212'
@@ -33,17 +34,16 @@ config:
 ---
 flowchart TB
     accTitle: C4, уровень 1. Контекст Beta Climb
-    accDescr: Скалолаз загружает видео и смотрит разбор в Beta Climb. Система запрашивает у шлюза моделей ИИ советы по технике на основе наблюдений.
-
+    accDescr: Скалолаз загружает видео. Сервис запрашивает у DeepSeek разбор кадра или текстовых наблюдений. Воркер также поддерживает текстовый шлюз Eliza.
     subgraph canvas[" "]
         direction TB
-        climber@{ shape: person, label: "<b>Скалолаз</b><br/><small>[Человек]</small><br/>Снимает попытку пролаза и<br/>разбирает<br/>свои движения" }
-        beta("<b>Beta Climb</b><br/><small>[Программная система]</small><br/>Анализирует видео и привязывает<br/>советы к моментам попытки")
-        eliza("<b>Шлюз моделей ИИ</b><br/><small>[Программная система]</small><br/>Возвращает советы по технике<br/>на основе наблюдений")
-
-        climber -->|Загружает видео и смотрит разбор| beta
-        beta -->|Запрашивает советы по технике| eliza
-
+        climber@{ shape: person, label: "<b>Скалолаз</b><br/><small>[Человек]</small><br/>Снимает попытку и разбирает<br/>свои движения" }
+        beta("<b>Beta Climb</b><br/><small>[Программная система]</small><br/>Анализирует попытку и показывает<br/>видео с советами по технике")
+        deepseek("<b>DeepSeek</b><br/><small>[Внешняя система]</small><br/>Даёт советы по кадру или<br/>по текстовым наблюдениям")
+        eliza("<b>Eliza</b><br/><small>[Внешняя система]</small><br/>По выбору воркера даёт советы<br/>по текстовым наблюдениям")
+        climber -->|"Загружает видео и смотрит разбор"| beta
+        beta -->|"Кадр или текст наблюдений"| deepseek
+        beta -->|"Текст наблюдений при выборе Eliza"| eliza
     end
     style canvas fill:#121212,stroke:#121212,stroke-width:200px
 
@@ -52,4 +52,4 @@ flowchart TB
     classDef external fill:#A1A1A1,stroke:#A1A1A1,color:#181B1E
     class climber person
     class beta system
-    class eliza external
+    class deepseek,eliza external

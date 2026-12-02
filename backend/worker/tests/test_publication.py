@@ -1,6 +1,7 @@
 import asyncio
 import unittest
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from unittest.mock import ANY, AsyncMock, Mock, call, patch
 from uuid import uuid4
 
@@ -11,7 +12,8 @@ from app.settings import Settings
 from database.enums import Stage
 from database.manager import DBManager
 from database.schemas import Task
-from infrastructure.eliza import ElizaSettings
+from infrastructure.chat import ChatSettings
+from infrastructure.files import FileArtifactStore
 from infrastructure.s3 import S3ArtifactStore, S3Settings
 from service.storage import ArtifactStore
 from tasks.match_contacts import MatchContactsTask
@@ -25,7 +27,7 @@ def make_context() -> AppContext:
     settings = Settings(
         s3=S3Settings(bucket_name="test", endpoint_url="http://localhost", region_name="test",
                       access_key=SecretStr("test-access"), secret_key=SecretStr("test-secret")),
-        llm=ElizaSettings(oauth_token=SecretStr("test-token")),
+        llm=ChatSettings(oauth_token=SecretStr("test-token")),
     )
     return AppContext(settings=settings, db_manager=db, storage=Mock(spec=ArtifactStore), llm=Mock(),
                       stage_slots=asyncio.Semaphore(1))
@@ -44,6 +46,22 @@ class PublicationTests(unittest.IsolatedAsyncioTestCase):
         self.run = StageRun(self.task, Path("."), {}, {}, Path("result.mp4"))
         prefix = f"betaclimb/{self.task.video_id}/runs/{self.task.lease_token}"
         self.video, self.cover = f"{prefix}/prepare_video.mp4", f"{prefix}/thumbnail.jpg"
+
+    def test_api_can_read_worker_file_and_content_type_from_shared_volume(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            storage = FileArtifactStore(root / "media")
+            source = root / "frame.jpg"
+            source.write_bytes(b"jpeg")
+            storage.upload(source, self.cover)
+            target = storage.root / self.cover
+            type_file = target.with_name(target.name + ".type")
+            self.assertEqual(type_file.read_text(), "image/jpeg")
+            storage.download(self.cover, root / "download")
+            self.assertEqual((root / "download").read_bytes(), b"jpeg")
+            storage.delete(self.cover)
+            self.assertFalse(target.exists())
+            self.assertFalse(type_file.exists())
 
     async def test_lease_loss_discards_both_objects_from_this_attempt(self):
         self.db.complete_prepare_video_task.return_value = False

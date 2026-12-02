@@ -1,7 +1,7 @@
 package ru.betaclimb;
 
-import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -10,20 +10,25 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.mock.web.MockMultipartFile;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.transaction.annotation.Transactional;
 import ru.betaclimb.repositories.ProfileRepository;
+import ru.betaclimb.services.VideoStorage;
 
 import java.util.UUID;
 import java.util.stream.Stream;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-@SpringBootTest(properties = "DB_SCHEMA=betaclimb")
+@SpringBootTest(properties = {"DB_SCHEMA=betaclimb", "deepseek.api-key="})
 @AutoConfigureMockMvc
 @Import(PostgresTestConfiguration.class)
 class ApiApplicationTests {
@@ -43,34 +48,70 @@ class ApiApplicationTests {
     @Autowired
     private ProfileRepository repository;
 
+    @MockitoBean
+    private VideoStorage storage;
+
     @BeforeEach
     void clearProfiles() {
         repository.deleteAll();
     }
 
     @Test
+    @Transactional
+    void frameWithoutConfiguredReviewKeyQueuesTheVideo() throws Exception {
+        String location = mvc.perform(post("/api/profiles").contentType(MediaType.APPLICATION_JSON).content(PROFILE))
+                .andExpect(status().isCreated())
+                .andReturn().getResponse().getHeader("Location");
+        repository.flush();
+        String profileId = location.substring(location.lastIndexOf('/') + 1);
+        UUID requestId = UUID.randomUUID();
+
+        mvc.perform(multipart("/api/attempts")
+                        .file(new MockMultipartFile("file", "climb.mp4", "video/mp4", new byte[]{1, 2}))
+                        .file(new MockMultipartFile("frame", "frame.jpg", "image/jpeg", new byte[]{3, 4}))
+                        .param("profileId", profileId).param("review", "true").header("Idempotency-Key", requestId))
+                .andExpect(status().isAccepted())
+                .andExpect(jsonPath("$.status").value("processing"));
+
+        assertThat(jdbcTemplate.queryForObject(
+                "SELECT t.type FROM tasks t JOIN videos v ON v.id = t.video_id WHERE v.request_id = ?",
+                String.class,
+                requestId
+        )).isEqualTo("prepare_video");
+    }
+
+    @Test
     void appliesMigrationToPostgres() {
         assertThat(jdbcTemplate.queryForObject("select 1", Integer.class)).isEqualTo(1);
         assertThat(jdbcTemplate.queryForObject(
-                "select count(*) from flyway_schema_history where version in ('1', '2', '3', '4', '5') and success", Integer.class
-        )).isEqualTo(5);
-        assertThat(jdbcTemplate.queryForObject("select current_schema()", String.class)).isEqualTo("betaclimb");
+                "select count(*) from flyway_schema_history where version in ('1', '2', '3', '4', '5') and success",
+                Integer.class
+        ))
+                .isEqualTo(5);
+        assertThat(jdbcTemplate.queryForObject("select current_schema()", String.class))
+                .isEqualTo("betaclimb");
         assertThat(jdbcTemplate.queryForObject(
                 "select count(*) from pg_tables where schemaname = 'betaclimb' and tablename <> 'flyway_schema_history'",
                 Integer.class
-        )).isEqualTo(4);
+        ))
+                .isEqualTo(4);
         assertThat(jdbcTemplate.queryForObject(
-                "select count(*) from pg_tables where schemaname = 'public'", Integer.class
-        )).isZero();
+                "select count(*) from pg_tables where schemaname = 'public'",
+                Integer.class
+        ))
+                .isZero();
     }
 
     @Test
     void createsReadsAndUpdatesProfile() throws Exception {
         String location = mvc.perform(post("/api/profiles")
-                        .contentType(MediaType.APPLICATION_JSON).content(PROFILE))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(PROFILE))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.profile.nickname").value("Test climber"))
-                .andReturn().getResponse().getHeader("Location");
+                .andReturn()
+                .getResponse()
+                .getHeader("Location");
 
         assertThat(location).isNotNull();
         mvc.perform(get(location))
@@ -86,15 +127,23 @@ class ApiApplicationTests {
                 .andExpect(jsonPath("$.profile.consentAccepted").value(true));
 
         String updated = PROFILE.replace("Test climber", "  Updated climber  ")
-                .replace("180", "181").replace("75", "76").replace("25", "26")
-                .replace("gt1y", "m1to3").replace("\"bouldering\",\"lead\"", "\"speed\"")
-                .replace("amateur", "advanced").replace("male", "female");
-        mvc.perform(put(location).contentType(MediaType.APPLICATION_JSON).content(updated))
+                .replace("180", "181")
+                .replace("75", "76")
+                .replace("25", "26")
+                .replace("gt1y", "m1to3")
+                .replace("\"bouldering\",\"lead\"", "\"speed\"")
+                .replace("amateur", "advanced")
+                .replace("male", "female");
+
+        mvc.perform(put(location)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(updated))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.profile.nickname").value("Updated climber"));
 
         var saved = repository.findById(UUID.fromString(location.substring(location.lastIndexOf('/') + 1)))
                 .orElseThrow();
+
         assertThat(repository.count()).isEqualTo(1);
         assertThat(saved.getNickname()).isEqualTo("Updated climber");
         assertThat(saved.getHeightCm()).isEqualTo(181);
@@ -110,8 +159,11 @@ class ApiApplicationTests {
     @ParameterizedTest
     @MethodSource("invalidProfiles")
     void rejectsInvalidProfileWithoutSaving(String profile) throws Exception {
-        mvc.perform(post("/api/profiles").contentType(MediaType.APPLICATION_JSON).content(profile))
-                .andExpect(status().isBadRequest());
+        mvc.perform(post("/api/profiles")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(profile))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status").value("INVALID_REQUEST"));
         assertThat(repository.count()).isZero();
     }
 
@@ -140,8 +192,11 @@ class ApiApplicationTests {
     @Test
     void returnsNotFoundForUnknownProfile() throws Exception {
         String url = "/api/profiles/" + UUID.randomUUID();
+
         mvc.perform(get(url)).andExpect(status().isNotFound());
-        mvc.perform(put(url).contentType(MediaType.APPLICATION_JSON).content(PROFILE))
+        mvc.perform(put(url)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(PROFILE))
                 .andExpect(status().isNotFound());
         assertThat(repository.count()).isZero();
     }

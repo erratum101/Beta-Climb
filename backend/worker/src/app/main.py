@@ -2,6 +2,7 @@
 
 import asyncio
 import logging
+from pathlib import Path
 
 import httpx
 
@@ -9,7 +10,8 @@ from app.context import AppContext
 from app.service import WorkerService
 from app.settings import load_settings
 from database.manager import DBManager
-from infrastructure.eliza import ElizaChatClient
+from infrastructure.chat import ChatCompletionsClient
+from infrastructure.files import FileArtifactStore
 from infrastructure.s3 import S3ArtifactStore
 from tasks.build_feedback import BuildFeedbackTask
 from tasks.detect_holds import DetectHoldsTask
@@ -42,11 +44,15 @@ async def run_service() -> None:
         db = DBManager(settings.db, settings.queue)
         
         try:
+            storage = (
+                S3ArtifactStore(settings.s3) if settings.storage_dir is None and settings.s3 is not None
+                else FileArtifactStore(settings.storage_dir or Path("data/media"))
+            )
             context = AppContext(
                 settings=settings,
                 db_manager=db,
-                storage=S3ArtifactStore(settings.s3),
-                llm=ElizaChatClient(http, settings.llm),
+                storage=storage,
+                llm=ChatCompletionsClient(http, settings.llm),
                 stage_slots=asyncio.Semaphore(settings.concurrency),
             )
             stages = [stage(context) for stage in STAGE_TASKS]

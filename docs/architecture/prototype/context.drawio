@@ -1,32 +1,50 @@
 <mxfile host="app.diagrams.net" type="device" compressed="false">
   <diagram id="context" name="Контекст Beta Climb">
-    <mxGraphModel adaptiveColors="none" page="1" pageScale="1" pageWidth="644" pageHeight="936" grid="0" dx="0" dy="0" background="#121212" pageBreaks="0">
+    <mxGraphModel adaptiveColors="none" page="1" pageScale="1" pageWidth="1050" pageHeight="830" grid="0" dx="0" dy="0" background="#121212" pageBreaks="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
-        <UserObject id="climber" label="&lt;div style=&quot;font-size:24.75px;line-height:30px;color:#181B1E;font-weight:bold;&quot;&gt;Скалолаз&lt;/div&gt;&lt;div style=&quot;font-size:16.6px;line-height:20px;color:#181B1E;&quot;&gt;[Человек]&lt;/div&gt;&lt;div style=&quot;height:6.5px&quot;&gt;&lt;/div&gt;&lt;div style=&quot;font-size:18.9px;line-height:22.4px;color:#181B1E;&quot;&gt;Снимает попытку пролаза и&lt;br&gt;разбирает&lt;br&gt;свои движения&lt;/div&gt;" c4Type="Person" source="frontend/src/features/capture/CaptureGuide.tsx" responsibility="Снимает попытку пролаза и разбирает свои движения">
+        <UserObject id="climber" label="&lt;div style=&quot;font-size:24.75px;line-height:30px;color:#181B1E;font-weight:bold;&quot;&gt;Скалолаз&lt;/div&gt;&lt;div style=&quot;font-size:16.6px;line-height:20px;color:#181B1E;&quot;&gt;[Человек]&lt;/div&gt;&lt;div style=&quot;height:6.5px&quot;&gt;&lt;/div&gt;&lt;div style=&quot;font-size:18.9px;line-height:22.4px;color:#181B1E;&quot;&gt;Снимает попытку и разбирает&lt;br&gt;свои движения&lt;/div&gt;" c4Type="Person" source="frontend/src/features/capture/CaptureGuide.tsx" responsibility="Снимает попытку и разбирает свои движения">
           <mxCell vertex="1" parent="1" style="shape=mxgraph.c4.person2;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;spacing=0;spacingRight=2;spacingBottom=2;strokeColor=none;fillColor=#8FC2F3;strokeWidth=1.3;fontFamily=Arial;fontColor=#181B1E;">
-            <mxGeometry as="geometry" x="149.5" y="94" width="337" height="201.5" />
+            <mxGeometry as="geometry" x="353" y="31" width="344" height="202" />
           </mxCell>
         </UserObject>
-        <UserObject id="beta" label="&lt;div style=&quot;font-size:24.75px;line-height:30px;color:#181B1E;font-weight:bold;&quot;&gt;Beta Climb&lt;/div&gt;&lt;div style=&quot;font-size:16.6px;line-height:20px;color:#181B1E;&quot;&gt;[Программная система]&lt;/div&gt;&lt;div style=&quot;height:6.5px&quot;&gt;&lt;/div&gt;&lt;div style=&quot;font-size:18.9px;line-height:22.4px;color:#181B1E;&quot;&gt;Анализирует видео и привязывает&lt;br&gt;советы к моментам попытки&lt;/div&gt;" c4Type="Software System" source="README.md" responsibility="Анализирует видео и привязывает советы к моментам попытки">
+        <UserObject id="beta" label="&lt;div style=&quot;font-size:24.75px;line-height:30px;color:#181B1E;font-weight:bold;&quot;&gt;Beta Climb&lt;/div&gt;&lt;div style=&quot;font-size:16.6px;line-height:20px;color:#181B1E;&quot;&gt;[Программная система]&lt;/div&gt;&lt;div style=&quot;height:6.5px&quot;&gt;&lt;/div&gt;&lt;div style=&quot;font-size:18.9px;line-height:22.4px;color:#181B1E;&quot;&gt;Анализирует попытку и показывает&lt;br&gt;видео с советами по технике&lt;/div&gt;" c4Type="Software System" source="README.md" responsibility="Анализирует попытку и показывает видео с советами по технике">
           <mxCell vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=12;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;spacing=0;spacingRight=2;spacingBottom=2;strokeColor=none;fillColor=#5EA9F2;strokeWidth=1.3;fontFamily=Arial;fontColor=#181B1E;">
-            <mxGeometry as="geometry" x="126" y="403.5" width="384" height="145" />
+            <mxGeometry as="geometry" x="326" y="327" width="398" height="146" />
           </mxCell>
         </UserObject>
-        <UserObject id="eliza" label="&lt;div style=&quot;font-size:24.75px;line-height:30px;color:#181B1E;font-weight:bold;&quot;&gt;Шлюз моделей ИИ&lt;/div&gt;&lt;div style=&quot;font-size:16.6px;line-height:20px;color:#181B1E;&quot;&gt;[Программная система]&lt;/div&gt;&lt;div style=&quot;height:6.5px&quot;&gt;&lt;/div&gt;&lt;div style=&quot;font-size:18.9px;line-height:22.4px;color:#181B1E;&quot;&gt;Возвращает советы по технике&lt;br&gt;на основе наблюдений&lt;/div&gt;" c4Type="External Software System" source="backend/worker/src/infrastructure/eliza.py" responsibility="Возвращает советы по технике на основе наблюдений">
+        <UserObject id="eliza" label="&lt;div style=&quot;font-size:24.75px;line-height:30px;color:#181B1E;font-weight:bold;&quot;&gt;Eliza&lt;/div&gt;&lt;div style=&quot;font-size:16.6px;line-height:20px;color:#181B1E;&quot;&gt;[Внешняя система]&lt;/div&gt;&lt;div style=&quot;height:6.5px&quot;&gt;&lt;/div&gt;&lt;div style=&quot;font-size:18.9px;line-height:22.4px;color:#181B1E;&quot;&gt;По выбору воркера даёт советы&lt;br&gt;по текстовым наблюдениям&lt;/div&gt;" c4Type="External Software System" source="backend/worker/src/infrastructure/chat.py" responsibility="По выбору воркера даёт советы по текстовым наблюдениям">
           <mxCell vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=12;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;spacing=0;spacingRight=2;spacingBottom=2;strokeColor=none;fillColor=#A1A1A1;strokeWidth=1.3;fontFamily=Arial;fontColor=#181B1E;">
-            <mxGeometry as="geometry" x="126" y="653.5" width="384" height="141" />
+            <mxGeometry as="geometry" x="591" y="641" width="397" height="143" />
           </mxCell>
         </UserObject>
         <mxCell id="uploads" edge="1" parent="1" source="climber" target="beta" value="&lt;div style=&quot;font-size:17.7px;line-height:21px;color:#C1C8CD;&quot;&gt;Загружает видео и смотрит разбор&lt;/div&gt;" style="edgeStyle=none;rounded=0;html=1;endArrow=block;endFill=1;endSize=10;strokeWidth=1.65;strokeColor=#B3B3B3;labelBackgroundColor=#121212;align=center;verticalAlign=middle;fontFamily=Arial;fontColor=#C1C8CD;exitX=0.5;exitY=1;entryX=0.5;entryY=0;exitPerimeter=0;entryPerimeter=0;">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint as="offset" x="0" y="0.5" />
+            <mxPoint as="offset" x="0" y="-3" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="advice" edge="1" parent="1" source="beta" target="eliza" value="&lt;div style=&quot;font-size:17.7px;line-height:21px;color:#C1C8CD;&quot;&gt;Запрашивает советы по технике&lt;/div&gt;" style="edgeStyle=none;rounded=0;html=1;endArrow=block;endFill=1;endSize=10;strokeWidth=1.65;strokeColor=#B3B3B3;labelBackgroundColor=#121212;align=center;verticalAlign=middle;fontFamily=Arial;fontColor=#C1C8CD;exitX=0.5;exitY=1;entryX=0.5;entryY=0;exitPerimeter=0;entryPerimeter=0;">
+        <mxCell id="advice" edge="1" parent="1" source="beta" target="eliza" value="&lt;div style=&quot;font-size:17.7px;line-height:21px;color:#C1C8CD;&quot;&gt;Текст наблюдений при выборе Eliza&lt;/div&gt;" style="edgeStyle=none;rounded=0;html=1;endArrow=block;endFill=1;endSize=10;strokeWidth=1.65;strokeColor=#B3B3B3;labelBackgroundColor=#121212;align=center;verticalAlign=middle;fontFamily=Arial;fontColor=#C1C8CD;exitX=0.7;exitY=1;entryX=0.5;entryY=0;exitPerimeter=0;entryPerimeter=0;">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint as="offset" x="0" y="-1" />
+            <Array as="points">
+              <mxPoint x="604.6" y="526" />
+              <mxPoint x="789.5" y="526" />
+            </Array>
+            <mxPoint as="offset" x="61.95" y="58" />
+          </mxGeometry>
+        </mxCell>
+        <UserObject id="deepseek" label="&lt;div style=&quot;font-size:24.75px;line-height:30px;color:#181B1E;font-weight:bold;&quot;&gt;DeepSeek&lt;/div&gt;&lt;div style=&quot;font-size:16.6px;line-height:20px;color:#181B1E;&quot;&gt;[Внешняя система]&lt;/div&gt;&lt;div style=&quot;height:6.5px&quot;&gt;&lt;/div&gt;&lt;div style=&quot;font-size:18.9px;line-height:22.4px;color:#181B1E;&quot;&gt;Даёт советы по кадру или&lt;br&gt;по текстовым наблюдениям&lt;/div&gt;" c4Type="External Software System" source="backend/api/src/main/java/ru/betaclimb/services/ClimbReview.java" responsibility="Даёт советы по кадру или по текстовым наблюдениям">
+          <mxCell vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=12;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;spacing=0;spacingRight=2;spacingBottom=2;strokeColor=none;fillColor=#A1A1A1;strokeWidth=1.3;fontFamily=Arial;fontColor=#181B1E;">
+            <mxGeometry as="geometry" x="62" y="641" width="397" height="143" />
+          </mxCell>
+        </UserObject>
+        <mxCell id="frame" edge="1" parent="1" source="beta" target="deepseek" value="&lt;div style=&quot;font-size:17.7px;line-height:21px;color:#C1C8CD;&quot;&gt;Кадр или текст наблюдений&lt;/div&gt;" style="edgeStyle=none;rounded=0;html=1;endArrow=block;endFill=1;endSize=10;strokeWidth=1.65;strokeColor=#B3B3B3;labelBackgroundColor=#121212;align=center;verticalAlign=middle;fontFamily=Arial;fontColor=#C1C8CD;exitX=0.3;exitY=1;entryX=0.5;entryY=0;exitPerimeter=0;entryPerimeter=0;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="445.4" y="526" />
+              <mxPoint x="260.5" y="526" />
+            </Array>
+            <mxPoint as="offset" x="-61.95" y="58" />
           </mxGeometry>
         </mxCell>
       </root>

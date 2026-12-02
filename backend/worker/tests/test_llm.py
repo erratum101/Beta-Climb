@@ -4,7 +4,7 @@ import unittest
 import httpx
 from pydantic import SecretStr
 
-from infrastructure.eliza import ElizaChatClient, ElizaSettings
+from infrastructure.chat import ChatCompletionsClient, ChatSettings
 from service.llm import LLMError
 
 
@@ -13,9 +13,9 @@ class ElizaChatClientTests(unittest.IsolatedAsyncioTestCase):
                model="glm-5.3-flash", reasoning_effort="low"):
         http = httpx.AsyncClient(transport=httpx.MockTransport(handler), follow_redirects=True)
         self.addAsyncCleanup(http.aclose)
-        settings = ElizaSettings(url=url, model=model, reasoning_effort=reasoning_effort,
+        settings = ChatSettings(url=url, model=model, reasoning_effort=reasoning_effort,
                                  oauth_token=SecretStr("mock-token"))
-        return ElizaChatClient(http, settings)
+        return ChatCompletionsClient(http, settings)
 
     async def test_completion(self):
         messages = [{"role": "user", "content": "Hello"}]

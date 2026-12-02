@@ -65,6 +65,11 @@ export type ScrollFloatProps = {
   /** Pause before the pieces move, in seconds. */
   startDelay?: number
   /**
+   * Fade the whole line in as one piece. Used when the copy is swapped in
+   * place, so the letters are not pulled apart and the fade is not reversed.
+   */
+  fadeFirst?: boolean
+  /**
    * Play the piece timing on the clock when the trigger enters.
    * Leave this off to tie the same move directly to the scroll position.
    */
@@ -93,6 +98,7 @@ const ScrollFloat = ({
   scrollStart = 'center bottom+=50%',
   scrollEnd = 'bottom bottom-=40%',
   startDelay = 0,
+  fadeFirst = false,
   playOnEnter = false,
   stagger = 0.03,
   distance = 120,
@@ -299,6 +305,16 @@ const ScrollFloat = ({
         )
         add({ rotation: 0 }, { ease: sway, rotation: -16 * sign })
         add({ opacity: 0 }, { ease: (progress: number) => clamp01(timing(progress) * 2.5), opacity: 1 })
+      } else if (fadeFirst) {
+        // A platform swap rebuilds the letters. Per-letter offsets tear the line
+        // apart and a scroll reverse leaves them half-transparent, so the whole
+        // line fades in as one piece and then stays put.
+        gsap.set(targets, { clearProps: 'opacity,transform,translate,rotate,scale,filter' })
+        timeline.fromTo(
+          textEl,
+          { opacity: 0, y: 8 * sign },
+          { opacity: 1, y: 0, duration: 0.45, ease: 'power2.out', clearProps: 'transform' },
+        )
       } else {
         add(
           {
@@ -312,14 +328,16 @@ const ScrollFloat = ({
         )
       }
 
-      if (shiftColor) {
+      if (shiftColor && !(fadeFirst && effect === 'float')) {
         add(
           { '--scroll-float-mix': 1 },
           { ease: (progress: number) => smoothstep(0.5, 1, timing(progress)), '--scroll-float-mix': 0 },
         )
       }
 
-      if (playOnEnter) {
+      if (playOnEnter && fadeFirst) {
+        arm()
+      } else if (playOnEnter) {
         const root = scroller instanceof Element ? scroller : window
         const match = /^top\s+(\d+(?:\.\d+)?)%$/.exec(scrollStart.trim())
         const ratio = match ? Number(match[1]) / 100 : 0.65
@@ -368,6 +386,7 @@ const ScrollFloat = ({
     scrollStart,
     scrollEnd,
     startDelay,
+    fadeFirst,
     playOnEnter,
     stagger,
     distance,

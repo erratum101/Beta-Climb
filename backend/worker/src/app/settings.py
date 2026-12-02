@@ -4,11 +4,11 @@ import os
 from pathlib import Path
 
 from dotenv import load_dotenv
-from pydantic import Field
+from pydantic import AliasChoices, Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 from database.settings import DBSettings, QueueSettings
-from infrastructure.eliza import ElizaSettings
+from infrastructure.chat import ChatSettings
 from infrastructure.s3 import S3Settings
 from tasks.settings import (
     BuildFeedbackTaskSettings,
@@ -30,8 +30,9 @@ class Settings(BaseSettings):
 
     db: DBSettings = Field(default_factory=DBSettings)
     queue: QueueSettings = Field(default_factory=QueueSettings)
-    s3: S3Settings = Field(default_factory=S3Settings)
-    llm: ElizaSettings = Field(default_factory=ElizaSettings)
+    storage_dir: Path | None = Field(default=None, validation_alias=AliasChoices("STORAGE_DIR", "RAILWAY_VOLUME_MOUNT_PATH"))
+    s3: S3Settings | None = None
+    llm: ChatSettings = Field(default_factory=ChatSettings)
 
     prepare_video_task: PrepareVideoTaskSettings = Field(default_factory=PrepareVideoTaskSettings)
     detect_holds_task: DetectHoldsTaskSettings = Field(default_factory=DetectHoldsTaskSettings)

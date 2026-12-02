@@ -34,6 +34,7 @@ html.is-night {
 
 .screen.landing {
   --landing-nav: 70px;
+  --landing-mark: 40px;
   --landing-corner: 70px;
   --sheet-top: 0px;
   --sheet-lift: 0px;
@@ -50,51 +51,99 @@ html.is-night {
   transition: background-color var(--theme-fade) var(--ease-in-out);
 }
 
+/* Safari shows the page through its toolbars only when the document itself
+   scrolls, so the phone landing scrolls the page instead of .landing-scroll. */
 html.is-landing,
 html.is-landing body,
 html.is-landing #root {
-  height: 100%;
-  height: 100lvh;
+  height: auto;
+  min-height: 100lvh;
   max-height: none;
-  overflow: hidden;
+  overflow: visible;
+  overscroll-behavior-y: auto;
   background: transparent;
+}
+
+html.is-landing {
+  --landing-overhang: 200px;
+}
+
+/* Safari paints the strip under its bottom bar with the colour of the root
+   element, not with the page. Transparent there shows up as white. */
+html.is-landing {
+  background-color: var(--bg);
+  transition: background-color var(--theme-fade) var(--ease-in-out);
+}
+
+html.is-landing:has(.landing.is-intro),
+html.is-landing:has(.landing.is-intro) body {
+  overflow: hidden;
 }
 
 html.is-landing:not(.is-landing-menu) {
   color-scheme: normal !important;
 }
 
-.screen.landing:not(.is-desktop) {
+#root > .screen.landing:not(.is-desktop) {
   --landing-corner: 35px;
   --safe-area-max-inset-bottom: env(safe-area-max-inset-bottom, 0px);
-  height: 100%;
+  height: auto;
   max-height: none;
-  min-height: 0;
+  min-height: 100lvh;
   padding: 0;
+  overflow: clip;
   background: transparent;
 }
 
-.landing-safari-bleed {
-  display: none;
+.screen.landing:not(.is-desktop) .landing-sheet {
+  position: relative;
+  inset: auto;
+  min-height: 100lvh;
+  overflow: clip;
+  clip-path: inset(0 round 0);
+  transition:
+    transform var(--chrome-move) var(--chrome-ease),
+    border-radius var(--chrome-move) var(--chrome-ease),
+    clip-path var(--chrome-move) var(--chrome-ease),
+    background-color var(--theme-fade) var(--ease-in-out);
 }
 
-html.is-landing .landing-safari-bleed {
+/* The open menu sits where the video overhang would land.
+   At the bottom, the same clip drops the trailing overhang so the sheet
+   can move up and leave the menu clear. */
+.screen.landing:not(.is-desktop).is-lowered:not(.is-closing) .landing-sheet {
+  clip-path: inset(var(--landing-overhang, 0px) 0 0 round var(--landing-corner) var(--landing-corner) 0 0);
+}
+
+.screen.landing:not(.is-desktop).is-raised:not(.is-closing) .landing-sheet {
+  clip-path: inset(0 0 var(--landing-overhang, 0px) 0 round 0 0 var(--landing-corner) var(--landing-corner));
+}
+
+.screen.landing:not(.is-desktop) .landing-scroll {
+  flex: none;
+  overflow: visible;
+  overscroll-behavior: auto;
+}
+
+/* Past the end of the document Safari paints its bottom bar as a solid strip.
+   Page-coloured overhang keeps content under it, like the video above the hero. */
+.screen.landing:not(.is-desktop) .landing-scroll::after {
+  content: "";
   display: block;
+  height: var(--landing-overhang, 0px);
+}
+
+.screen.landing:not(.is-desktop) .landing-frame {
+  min-height: 100lvh;
+}
+
+/* Safari tints its toolbars from fixed edge elements, even empty or hidden ones,
+   so the menu backdrops are pinned only while the menu moves or stays open. */
+.screen.landing:not(.is-desktop):is(.is-raised, .is-lowered, .is-closing) .landing-reveal,
+.screen.landing:not(.is-desktop) .landing-nav,
+.screen.landing:not(.is-desktop) .landing-logo,
+.screen.landing:not(.is-desktop) .landing-theme.is-pin {
   position: fixed;
-  left: 0;
-  right: 0;
-  z-index: 2147483646;
-  height: 5px;
-  pointer-events: none;
-  background: transparent;
-}
-
-html.is-landing .landing-safari-bleed.is-top {
-  top: 0;
-}
-
-html.is-landing .landing-safari-bleed.is-bottom {
-  bottom: 0;
 }
 
 .screen.landing.is-closing {
@@ -518,22 +567,29 @@ html.is-landing-menu #root {
 .landing-hero-media {
   position: absolute;
   z-index: 0;
-  inset: 0;
   overflow: hidden;
   pointer-events: none;
   background: #141414;
   border-radius: calc(var(--hero-shrink) * 120px);
   corner-shape: squircle;
-  transform: scale(calc(1 - var(--hero-shrink) * 0.16));
+  inset: calc(var(--hero-shrink) * 8%);
+  --hero-blur: 6px;
+}
+
+.landing-hero-video {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
 }
 
 .landing-hero-media video {
+  position: absolute;
+  inset: -4%;
   display: block;
-  width: 100%;
-  height: 100%;
+  width: 108%;
+  height: 108%;
   object-fit: cover;
-  filter: blur(6px);
-  transform: scale(1.08);
   pointer-events: none;
 }
 
@@ -542,9 +598,13 @@ html.is-landing-menu #root {
 .landing-hero-media video::-webkit-media-controls-panel,
 .landing-hero-media video::-webkit-media-controls-play-button,
 .landing-hero-media video::-webkit-media-controls-start-playback-button,
-.landing-hero-media video::-webkit-media-controls-overlay-play-button {
+.landing-hero-media video::-webkit-media-controls-overlay-play-button,
+.landing-hero-media video::-webkit-media-controls-overlay-enclosure {
   display: none !important;
   opacity: 0 !important;
+  pointer-events: none !important;
+  width: 0 !important;
+  height: 0 !important;
   -webkit-appearance: none;
   appearance: none;
 }
@@ -552,8 +612,10 @@ html.is-landing-menu #root {
 .landing-hero-media::after {
   content: "";
   position: absolute;
-  inset: 0;
+  inset: -4%;
   background: rgba(0, 0, 0, 0.38);
+  backdrop-filter: blur(var(--hero-blur));
+  -webkit-backdrop-filter: blur(var(--hero-blur));
 }
 
 .landing-hero-copy {
@@ -760,8 +822,8 @@ html:not(.is-night) .screen.landing:not(.is-desktop).is-lowered:not(.is-closing)
   color: #fff;
 }
 
-.screen.landing.is-raised:not(.is-closing) .landing-logo,
-.screen.landing.is-raised:not(.is-closing) .landing-theme.is-pin {
+.screen.landing.is-desktop.is-raised:not(.is-closing) .landing-logo,
+.screen.landing.is-desktop.is-raised:not(.is-closing) .landing-theme.is-pin {
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
@@ -792,36 +854,10 @@ html:not(.is-night) .screen.landing:not(.is-desktop).is-lowered:not(.is-closing)
 }
 
 .screen.landing:not(.is-desktop) .landing-theme.is-pin {
-  top: calc(16px + env(safe-area-inset-top));
+  top: calc(16px + env(safe-area-inset-top) + (13px * 1.05 * 2 - var(--landing-mark)) / 2);
   right: 20px;
   height: auto;
   margin-top: 0;
-}
-
-.landing-theme .squish-switch__track,
-.landing-theme .squish-switch[data-on] .squish-switch__track {
-  background: var(--landing-menu);
-}
-
-.landing-theme .squish-switch__thumb,
-.landing-theme .squish-switch[data-on] .squish-switch__thumb {
-  background: var(--landing-ink);
-}
-
-html:not(.is-night) .screen.landing:not(.is-desktop):is(.is-lowered, .is-raised) .landing-theme .squish-switch__track {
-  background: #fff;
-}
-
-html:not(.is-night) .screen.landing:not(.is-desktop):is(.is-lowered, .is-raised) .landing-theme .squish-switch__thumb {
-  background: #fd7115;
-}
-
-html:not(.is-night) .screen.landing:not(.is-desktop):is(.is-lowered, .is-raised) .landing-theme-icon.is-sun {
-  color: #fff;
-}
-
-html:not(.is-night) .screen.landing:not(.is-desktop):is(.is-lowered, .is-raised) .landing-theme-icon.is-moon {
-  color: #1c1c1e;
 }
 
 .landing-theme {
@@ -831,45 +867,6 @@ html:not(.is-night) .screen.landing:not(.is-desktop):is(.is-lowered, .is-raised)
   flex: none;
   align-items: center;
   justify-self: end;
-  touch-action: none;
-}
-
-.landing-theme-icons {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  pointer-events: none;
-}
-
-.landing-theme-icon {
-  position: absolute;
-  top: 50%;
-  display: grid;
-  place-items: center;
-  width: 15px;
-  height: 15px;
-  transform: translateY(-50%);
-  transition:
-    color var(--theme-fade) var(--ease-in-out),
-    opacity var(--theme-fade) var(--ease-in-out);
-}
-
-.landing-theme-icon.is-sun {
-  left: calc(var(--ss-inset, 4px) + (var(--ss-thumb, 24px) - 15px) / 2);
-  color: var(--accent);
-}
-
-.landing-theme-icon.is-moon {
-  right: calc(var(--ss-inset, 4px) + (var(--ss-thumb, 24px) - 15px) / 2);
-  color: var(--landing-ink);
-}
-
-html.is-night .landing-theme-icon.is-sun {
-  color: #dfdfdf;
-}
-
-html.is-night .landing-theme-icon.is-moon {
-  color: var(--accent);
 }
 
 .landing-title {
@@ -879,6 +876,30 @@ html.is-night .landing-theme-icon.is-moon {
   font-weight: 800;
   letter-spacing: -0.055em;
   line-height: 0.9;
+}
+
+.landing-title.is-lines {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+  text-align: center;
+  text-transform: none;
+  white-space: normal;
+}
+
+.landing-title.is-lines > span {
+  display: block;
+  width: 100%;
+  font-size: inherit;
+  font-weight: inherit;
+  letter-spacing: inherit;
+  text-align: center;
+  white-space: nowrap;
 }
 
 .landing-title em {
@@ -1173,26 +1194,38 @@ html.is-night .landing-theme-icon.is-moon {
   line-height: 1.35;
 }
 
+.install-steps {
+  position: relative;
+}
+
 .install-step-page {
   display: flex;
   flex-direction: column;
   box-sizing: border-box;
   width: min(100%, 1080px);
-  height: 100%;
-  min-height: 100%;
+  height: 100lvh;
+  min-height: 100lvh;
   margin: 0 auto;
   padding: 28px 40px 36px;
   color: #fff;
 }
 
 .install-step-top {
+  position: sticky;
+  top: calc(env(safe-area-inset-top) + (var(--landing-nav) - var(--landing-mark)) / 2);
+  z-index: 4;
   display: flex;
+  align-items: flex-start;
   justify-content: center;
   width: 100%;
+  height: 0;
+  pointer-events: none;
 }
 
-.install-step-page .landing-switch {
+.install-step-top .landing-switch {
+  flex: none;
   margin: 0;
+  pointer-events: auto;
 }
 
 .install-page {
@@ -1272,27 +1305,109 @@ html:not(.is-night) .apple-step-shot img.is-dark {
   display: none;
 }
 
+/* Scroll morph draws one flying copy. The page images stay in flow but hide
+   so the same screenshot is not seen twice. */
+.apple-step-shot.is-shot-ghost img {
+  visibility: hidden;
+  opacity: 0;
+}
+
+.install-shot-morph {
+  position: fixed;
+  z-index: 5;
+  left: 0;
+  top: 0;
+  margin: 0;
+  pointer-events: none;
+  visibility: hidden;
+  transform-origin: 0 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.install-shot-morph img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center;
+  user-select: none;
+  -webkit-user-drag: none;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .install-shot-morph {
+    display: none;
+  }
+}
+
 .landing-switch {
+  --switch-pad: 2px;
+  --switch-gap: 4px;
+  position: relative;
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 6px;
+  align-items: center;
+  gap: var(--switch-gap);
+  box-sizing: border-box;
   width: min(100%, 280px);
+  height: var(--landing-mark);
   margin: 18px 0 0;
-  padding: 4px;
+  padding: var(--switch-pad);
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.14);
 }
 
+.landing-switch-thumb {
+  position: absolute;
+  z-index: 0;
+  top: var(--switch-pad);
+  bottom: var(--switch-pad);
+  border-radius: 999px;
+  background: #fff;
+  pointer-events: none;
+  transition: background-color var(--theme-fade) var(--ease-in-out);
+}
+
+html.is-night .landing-switch-thumb {
+  background: var(--accent);
+}
+
+.landing-switch[data-platform='android'] .landing-switch-thumb {
+  left: var(--switch-pad);
+  right: calc(50% + var(--switch-gap) / 2);
+  transition:
+    left 0.3s cubic-bezier(0.33, 1, 0.32, 1),
+    right 0.52s cubic-bezier(0.22, 1, 0.36, 1) 0.08s,
+    background-color var(--theme-fade) var(--ease-in-out);
+}
+
+.landing-switch[data-platform='ios'] .landing-switch-thumb {
+  left: calc(50% + var(--switch-gap) / 2);
+  right: var(--switch-pad);
+  transition:
+    right 0.3s cubic-bezier(0.33, 1, 0.32, 1),
+    left 0.52s cubic-bezier(0.22, 1, 0.36, 1) 0.08s,
+    background-color var(--theme-fade) var(--ease-in-out);
+}
+
 .landing-switch button {
+  position: relative;
+  z-index: 1;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  height: 36px;
+  gap: 4px;
+  height: calc(var(--landing-mark) - 2 * var(--switch-pad));
+  min-height: 0;
   border-radius: 999px;
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 700;
   color: rgba(255, 255, 255, 0.82);
+  transition: color 0.2s ease;
 }
 
 .landing-switch .landing-store-icon {
@@ -1301,8 +1416,94 @@ html:not(.is-night) .apple-step-shot img.is-dark {
 }
 
 .landing-switch button[aria-selected='true'] {
-  background: #fff;
   color: #1c1c1e;
+  transition-delay: 0.16s;
+}
+
+html.is-night .landing-switch button[aria-selected='true'] {
+  color: #fff;
+}
+
+.landing-theme-switch {
+  width: auto;
+  margin: 0;
+  transition: background-color var(--theme-fade) var(--ease-in-out);
+}
+
+.landing-theme-side {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: calc(var(--landing-mark) - 2 * var(--switch-pad));
+  height: calc(var(--landing-mark) - 2 * var(--switch-pad));
+  color: rgba(255, 255, 255, 0.82);
+  transition: color 0.2s ease;
+}
+
+.landing-theme-switch[data-theme='day'] .landing-theme-side.is-sun,
+.landing-theme-switch[data-theme='night'] .landing-theme-side.is-moon {
+  color: #1c1c1e;
+  transition-delay: 0.08s;
+}
+
+html.is-night .landing-theme-switch[data-theme='day'] .landing-theme-side.is-sun,
+html.is-night .landing-theme-switch[data-theme='night'] .landing-theme-side.is-moon {
+  color: #fff;
+}
+
+.landing-theme-switch[data-theme='day'] .landing-switch-thumb {
+  left: var(--switch-pad);
+  right: calc(50% + var(--switch-gap) / 2);
+  transition:
+    left 0.14s cubic-bezier(0.33, 1, 0.32, 1),
+    right 0.22s cubic-bezier(0.22, 1, 0.36, 1) 0.04s,
+    background-color var(--theme-fade) var(--ease-in-out);
+}
+
+.landing-theme-switch[data-theme='night'] .landing-switch-thumb {
+  left: calc(50% + var(--switch-gap) / 2);
+  right: var(--switch-pad);
+  transition:
+    right 0.14s cubic-bezier(0.33, 1, 0.32, 1),
+    left 0.22s cubic-bezier(0.22, 1, 0.36, 1) 0.04s,
+    background-color var(--theme-fade) var(--ease-in-out);
+}
+
+html:not(.is-night) .screen.landing.is-desktop.is-lowered .landing-theme.is-pin .landing-theme-switch,
+html:not(.is-night) .screen.landing.is-desktop.is-raised .landing-nav .landing-theme-switch {
+  background: rgba(28, 28, 30, 0.08);
+}
+
+html:not(.is-night) .screen.landing.is-desktop.is-lowered .landing-theme.is-pin .landing-theme-side,
+html:not(.is-night) .screen.landing.is-desktop.is-raised .landing-nav .landing-theme-side {
+  color: rgba(28, 28, 30, 0.55);
+}
+
+html:not(.is-night) .screen.landing.is-desktop.is-lowered .landing-theme.is-pin .landing-theme-switch[data-theme='day'] .landing-theme-side.is-sun,
+html:not(.is-night) .screen.landing.is-desktop.is-lowered .landing-theme.is-pin .landing-theme-switch[data-theme='night'] .landing-theme-side.is-moon,
+html:not(.is-night) .screen.landing.is-desktop.is-raised .landing-nav .landing-theme-switch[data-theme='day'] .landing-theme-side.is-sun,
+html:not(.is-night) .screen.landing.is-desktop.is-raised .landing-nav .landing-theme-switch[data-theme='night'] .landing-theme-side.is-moon {
+  color: #1c1c1e;
+}
+
+.install-page.is-swap .scroll-float.landing-float {
+  overflow: visible;
+}
+
+.install-page.is-swap .apple-step-shot,
+.install-page.is-swap .landing-qr {
+  animation: install-swap-fade 0.42s ease-out both;
+}
+
+@keyframes install-swap-fade {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
 }
 
 .landing-qr {
@@ -1330,17 +1531,85 @@ html:not(.is-night) .apple-step-shot img.is-dark {
 }
 
 @media (max-width: 759px) {
+  .install-step-page {
+    padding: 68px 20px 24px;
+  }
+
+  .install-step-top {
+    top: calc(8px + env(safe-area-inset-top) + (13px * 1.05 * 2 - var(--landing-mark)) / 2);
+    box-sizing: border-box;
+    width: 100%;
+    padding-right: calc(16px + var(--landing-corner) * 0.28 + 92px);
+    padding-left: calc(16px + var(--landing-corner) * 0.28 + 86px);
+  }
+
+  .install-page,
+  .install-page.has-shot.is-shot-left,
+  .install-page.has-shot.is-shot-right,
   .install-page.has-qr {
     grid-template-columns: minmax(0, 1fr);
     align-content: center;
     justify-items: center;
-    gap: 16px;
+    gap: 14px;
+  }
+
+  .install-page.has-shot.is-shot-left,
+  .install-page.has-shot.is-shot-right {
+    height: 100%;
+    min-height: 0;
+    grid-template-rows: minmax(0, 1fr) auto;
+    align-items: stretch;
+    align-content: stretch;
+    justify-items: center;
+  }
+
+  .install-page .apple-step-shot,
+  .install-page .landing-qr {
+    order: -1;
+  }
+
+  .install-page .apple-step-shot {
+    position: relative;
+    align-self: stretch;
+    justify-self: center;
+    width: min(280px, 72vw);
+    height: 100%;
+    min-height: 0;
+    max-width: none;
+    max-height: none;
+  }
+
+  .install-page .apple-step-shot img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    margin: 0 auto;
+    object-fit: contain;
+  }
+
+  .install-page-copy {
+    max-width: 26rem;
+    text-align: center;
+  }
+
+  .install-page h3 {
+    font-size: clamp(28px, 8vw, 36px);
+  }
+
+  .install-page p.scroll-float,
+  .install-page-copy p {
+    margin-top: 10px;
+    font-size: 15px;
   }
 
   .install-page.has-qr .install-page-copy {
     display: flex;
     flex-direction: column;
     align-items: center;
+    min-height: 0;
     text-align: center;
   }
 
@@ -1349,19 +1618,165 @@ html:not(.is-night) .apple-step-shot img.is-dark {
     margin-left: auto;
   }
 
-  .install-page.has-qr h3 {
-    font-size: 32px;
-  }
-
   .install-step-page:has(.landing-qr) {
-    padding: 16px 22px 18px;
+    padding: 68px 20px 24px;
   }
 
   .landing-qr {
-    width: min(100%, 176px);
+    width: min(100%, 168px);
     padding: 12px;
     border-radius: 26px;
   }
+
+  .install-step-top .landing-switch {
+    width: max-content;
+    max-width: 100%;
+    height: var(--landing-mark);
+  }
+
+  .install-step-top .landing-switch button {
+    width: calc(var(--landing-mark) - 2 * var(--switch-pad));
+    height: calc(var(--landing-mark) - 2 * var(--switch-pad));
+    min-width: 0;
+    max-height: none;
+    padding: 0;
+    overflow: hidden;
+    line-height: 1;
+  }
+
+  .install-step-top .landing-switch .landing-switch-label {
+    display: none;
+  }
+
+  .install-step-top .landing-switch .landing-store-icon {
+    width: 16px;
+    height: 16px;
+  }
+
+  .install-step-top .landing-switch .landing-store-icon svg {
+    display: block;
+    width: 16px;
+    height: 16px;
+  }
+}
+
+.screen.landing:not(.is-desktop) .install-step-page {
+  padding: 68px 20px 24px;
+}
+
+.screen.landing:not(.is-desktop) .install-step-top {
+  top: calc(16px + env(safe-area-inset-top) + (13px * 1.05 * 2 - var(--landing-mark)) / 2);
+  box-sizing: border-box;
+  width: 100%;
+  padding-right: 112px;
+  padding-left: 104px;
+}
+
+.screen.landing:not(.is-desktop) .install-page,
+.screen.landing:not(.is-desktop) .install-page.has-shot.is-shot-left,
+.screen.landing:not(.is-desktop) .install-page.has-shot.is-shot-right,
+.screen.landing:not(.is-desktop) .install-page.has-qr {
+  grid-template-columns: minmax(0, 1fr);
+  align-content: center;
+  justify-items: center;
+  gap: 14px;
+}
+
+.screen.landing:not(.is-desktop) .install-page.has-shot.is-shot-left,
+.screen.landing:not(.is-desktop) .install-page.has-shot.is-shot-right {
+  height: 100%;
+  min-height: 0;
+  grid-template-rows: auto auto;
+  align-items: center;
+  align-content: start;
+  justify-items: center;
+  gap: 20px;
+  box-sizing: border-box;
+  padding-top: clamp(32px, 10svh, 88px);
+}
+
+.screen.landing.is-hint-closed:not(.is-desktop) .install-page.has-shot.is-shot-left,
+.screen.landing.is-hint-closed:not(.is-desktop) .install-page.has-shot.is-shot-right {
+  align-content: center;
+  padding-top: 0;
+}
+
+.screen.landing:not(.is-desktop) .install-page .apple-step-shot,
+.screen.landing:not(.is-desktop) .install-page .landing-qr {
+  order: -1;
+}
+
+.screen.landing:not(.is-desktop) .install-page .apple-step-shot {
+  position: relative;
+  align-self: center;
+  justify-self: center;
+  width: auto;
+  height: auto;
+  min-height: 0;
+  max-width: none;
+  max-height: none;
+}
+
+.screen.landing:not(.is-desktop) .install-page .apple-step-shot img {
+  position: static;
+  width: auto;
+  height: auto;
+  max-width: min(300px, 78vw);
+  max-height: min(42svh, 360px);
+  margin: 0 auto;
+}
+
+.screen.landing:not(.is-desktop) .install-page-copy {
+  max-width: 26rem;
+  text-align: center;
+}
+
+.screen.landing:not(.is-desktop) .install-page h3 {
+  font-size: clamp(28px, 8vw, 36px);
+}
+
+.screen.landing:not(.is-desktop) .install-page p.scroll-float,
+.screen.landing:not(.is-desktop) .install-page-copy p {
+  margin: 10px auto 0;
+  font-size: 15px;
+}
+
+.screen.landing:not(.is-desktop) .install-page.has-qr .install-page-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 0;
+  text-align: center;
+}
+
+.screen.landing:not(.is-desktop) .landing-qr {
+  width: min(100%, 168px);
+  padding: 12px;
+  border-radius: 26px;
+}
+
+.screen.landing:not(.is-desktop) .install-step-top .landing-switch {
+  width: max-content;
+  max-width: 100%;
+  height: var(--landing-mark);
+}
+
+.screen.landing:not(.is-desktop) .install-step-top .landing-switch button {
+  width: calc(var(--landing-mark) - 2 * var(--switch-pad));
+  height: calc(var(--landing-mark) - 2 * var(--switch-pad));
+  min-width: 0;
+  padding: 0;
+  line-height: 1;
+}
+
+.screen.landing:not(.is-desktop) .install-step-top .landing-switch .landing-switch-label {
+  display: none;
+}
+
+.screen.landing:not(.is-desktop) .install-step-top .landing-switch .landing-store-icon,
+.screen.landing:not(.is-desktop) .install-step-top .landing-switch .landing-store-icon svg {
+  width: 16px;
+  height: 16px;
 }
 
 .landing-note {
@@ -1500,20 +1915,11 @@ html:not(.is-night) .apple-step-shot img.is-dark {
   }
 
   .landing-hero-media {
-    inset: 0;
-    width: 100%;
-    height: 100%;
+    inset: calc(var(--hero-shrink) * 3.25%);
+    width: auto;
+    height: auto;
     border-radius: calc(var(--hero-shrink) * 52px);
-    transform: scale(calc(1 - var(--hero-shrink) * 0.065));
-  }
-
-  .landing-hero-media video {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    filter: blur(1px);
-    transform: scale(1.01);
+    --hero-blur: 1px;
   }
 
   .landing-hero-copy {
@@ -1531,15 +1937,28 @@ html:not(.is-night) .apple-step-shot img.is-dark {
     max-height: 100%;
     box-sizing: border-box;
     margin: 0;
-    padding: 0 20px calc(16px + var(--safe-area-max-inset-bottom, 0px));
+    padding: calc(64px + env(safe-area-inset-top, 0px)) 20px calc(16px + var(--safe-area-max-inset-bottom, 0px));
     gap: 0;
   }
 
   .landing-hero-copy .landing-title {
     align-self: center;
-    font-size: clamp(36px, 10vw, 48px);
-    line-height: 1.02;
-    white-space: pre-line;
+    width: 100%;
+    font-size: clamp(44px, 12vw, 76px);
+    line-height: 1;
+    white-space: normal;
+  }
+
+  .landing-hero-copy .landing-title.is-plain {
+    align-self: center;
+    justify-self: stretch;
+    width: 100%;
+    margin: 0;
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+    text-align: center;
   }
 
   .landing-hero-actions {
@@ -1559,11 +1978,15 @@ html:not(.is-night) .apple-step-shot img.is-dark {
     min-width: 0;
   }
 
-  .landing-hero-actions .btn {
+  .landing-hero-actions .btn,
+  .landing-hero-actions .btn.is-android,
+  .landing-hero-actions .btn.is-ios {
     height: 52px;
     padding: 0 20px;
     font-size: 16px;
     gap: 8px;
+    background: var(--accent);
+    color: #fff;
   }
 
   .landing-store-icon {
@@ -1600,6 +2023,10 @@ html:not(.is-night) .apple-step-shot img.is-dark {
     height: auto;
     margin-top: 8px;
   }
+
+  .landing-theme.is-pin {
+    margin-top: calc(8px + (13px * 1.05 * 2 - var(--landing-mark)) / 2);
+  }
 }
 
 .screen.landing:not(.is-desktop) .landing-sheet,
@@ -1607,39 +2034,24 @@ html:not(.is-night) .apple-step-shot img.is-dark {
   background: var(--bg);
 }
 
-html.is-night .screen.landing:not(.is-desktop) .landing-sheet,
-html.is-night .screen.landing:not(.is-desktop) .landing-hero-frame {
-  background: #141414;
-}
-
 .screen.landing:not(.is-desktop) .landing-hero-frame {
   width: 100%;
-  height: 100%;
+  height: calc(100lvh + var(--landing-overhang, 0px));
   max-height: none;
-  min-height: 100%;
+  min-height: calc(100lvh + var(--landing-overhang, 0px));
 }
 
 .screen.landing:not(.is-desktop) .landing-hero-media {
-  inset: 0;
-  width: 100%;
-  height: 100%;
+  inset: calc(var(--hero-shrink) * 3.25%);
+  width: auto;
+  height: auto;
   border-radius: calc(var(--hero-shrink) * 52px);
-  transform: scale(calc(1 - var(--hero-shrink) * 0.065));
-}
-
-.screen.landing:not(.is-desktop) .landing-hero-media video {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  filter: blur(6px);
-  transform: scale(1.08);
+  --hero-blur: 6px;
 }
 
 .screen.landing:not(.is-desktop) .landing-hero-copy {
   position: absolute;
-  inset: 0;
+  inset: var(--landing-overhang, 0px) 0 0;
   display: grid;
   grid-template-rows: 1fr auto;
   grid-template-columns: minmax(0, 1fr);
@@ -1652,15 +2064,28 @@ html.is-night .screen.landing:not(.is-desktop) .landing-hero-frame {
   max-height: 100%;
   box-sizing: border-box;
   margin: 0;
-  padding: 0 20px calc(16px + var(--safe-area-max-inset-bottom, 0px));
+  padding: calc(64px + env(safe-area-inset-top, 0px)) 20px calc(16px + var(--safe-area-max-inset-bottom, 0px));
   gap: 0;
 }
 
 .screen.landing:not(.is-desktop) .landing-hero-copy .landing-title {
   align-self: center;
-  font-size: clamp(36px, 10vw, 48px);
-  line-height: 1.02;
-  white-space: pre-line;
+  width: 100%;
+  font-size: clamp(44px, 12vw, 76px);
+  line-height: 1;
+  white-space: normal;
+}
+
+.screen.landing:not(.is-desktop) .landing-hero-copy .landing-title.is-plain {
+  align-self: center;
+  justify-self: stretch;
+  width: 100%;
+  margin: 0;
+  font-size: 52px;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  text-align: center;
 }
 
 .screen.landing:not(.is-desktop) .landing-hero-actions {
@@ -1687,19 +2112,120 @@ html.is-night .screen.landing:not(.is-desktop) .landing-hero-frame {
   gap: 8px;
 }
 
-html:not(.is-night) .screen.landing:not(.is-desktop) .landing-hero-actions .btn {
+.screen.landing:not(.is-desktop) .landing-hero-actions .btn,
+.screen.landing:not(.is-desktop) .landing-hero-actions .btn.is-android,
+.screen.landing:not(.is-desktop) .landing-hero-actions .btn.is-ios,
+html.is-night .screen.landing:not(.is-desktop) .landing-hero-actions .btn,
+html.is-night .screen.landing:not(.is-desktop) .landing-hero-actions .btn.is-ios {
   background: var(--accent);
   color: #fff;
-}
-
-html.is-night .screen.landing:not(.is-desktop) .landing-hero-actions .btn {
-  background: #1c1c1e;
-  color: #dfdfdf;
 }
 
 .screen.landing:not(.is-desktop) .landing-store-icon {
   width: 18px;
   height: 18px;
+}
+
+.ios-share-hint {
+  position: fixed;
+  z-index: 20;
+  left: 50%;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 2px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: max-content;
+  margin: 0;
+  color: var(--accent);
+  pointer-events: none;
+  user-select: none;
+  transform: translateX(calc(-50% - 5px));
+}
+
+.ios-share-hint-pill {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 12px 28px 10px;
+  border-radius: 18px;
+  background: var(--accent);
+  color: #fff;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 22px;
+  letter-spacing: -0.02em;
+}
+
+.ios-share-hint-close {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 11px;
+  background: transparent;
+  color: #fff;
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.ios-share-hint-close svg {
+  display: block;
+  width: 12px;
+  height: 12px;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  fill: none;
+}
+
+.ios-share-hint-line {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.ios-share-hint-text {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 22px;
+}
+
+.ios-share-hint-icon {
+  display: block;
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+
+.ios-share-hint-tip {
+  display: block;
+  width: 19px;
+  height: 8px;
+  margin-top: -1px;
+}
+
+html:not(.is-night) .ios-share-hint-pill {
+  background: #fff;
+  color: var(--accent);
+}
+
+html:not(.is-night) .ios-share-hint-close {
+  color: var(--accent);
+}
+
+html:not(.is-night) .ios-share-hint-tip {
+  color: #fff;
 }
 
 .screen.landing:not(.is-desktop) .landing-nav.is-top {
@@ -1747,6 +2273,71 @@ html.is-night .screen.landing:not(.is-desktop) .landing-hero-actions .btn {
   font-size: 22px;
 }
 
+.screen.landing:not(.is-desktop) .landing-nav:not(.is-top) {
+  --nav-tuck: 30dvh;
+  top: auto;
+  bottom: 0;
+  height: 50dvh;
+}
+
+.screen.landing:not(.is-desktop).is-raised .landing-nav:not(.is-top) {
+  background: var(--bg);
+}
+
+.screen.landing:not(.is-desktop) .landing-nav:not(.is-top) .landing-nav-slide {
+  grid-template-columns: 1fr;
+  grid-template-areas: 'links';
+  place-items: center;
+  padding: 0 0 env(safe-area-inset-bottom);
+  transform: translateY(calc((1 - var(--menu-bottom)) * var(--nav-tuck)));
+}
+
+.screen.landing:not(.is-desktop) .landing-nav:not(.is-top) .landing-brand,
+.screen.landing:not(.is-desktop) .landing-nav:not(.is-top) .landing-theme {
+  visibility: hidden;
+}
+
+.screen.landing:not(.is-desktop) .landing-nav:not(.is-top) .landing-nav-track {
+  position: absolute;
+  inset: 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 22px;
+  transform: translateY(-2.5vh);
+  width: auto;
+  max-width: none;
+  height: auto;
+  margin: 0;
+  overflow: visible;
+}
+
+.screen.landing:not(.is-desktop) .landing-nav:not(.is-top) .landing-nav-track > button {
+  font-size: 22px;
+}
+
+.screen.landing:not(.is-desktop).is-raised:not(.is-closing) .landing-nav:not(.is-top) .landing-nav-track > button {
+  animation: landing-nav-in 0.42s cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+.screen.landing:not(.is-desktop).is-raised:not(.is-closing) .landing-nav:not(.is-top) .landing-nav-track > button:nth-child(1) { animation-delay: 0.38s; }
+.screen.landing:not(.is-desktop).is-raised:not(.is-closing) .landing-nav:not(.is-top) .landing-nav-track > button:nth-child(2) { animation-delay: 0.54s; }
+.screen.landing:not(.is-desktop).is-raised:not(.is-closing) .landing-nav:not(.is-top) .landing-nav-track > button:nth-child(3) { animation-delay: 0.7s; }
+.screen.landing:not(.is-desktop).is-raised:not(.is-closing) .landing-nav:not(.is-top) .landing-nav-track > button:nth-child(4) { animation-delay: 0.86s; }
+
+.screen.landing:not(.is-desktop).is-raised:not(.is-closing) .landing-nav:not(.is-top) .landing-nav-bar {
+  animation: landing-nav-bar-in 0.36s cubic-bezier(0.4, 0, 0.2, 1) 0.5s both;
+}
+
+.screen.landing:not(.is-desktop).is-raised.is-closing .landing-nav:not(.is-top) .landing-nav-track > button {
+  animation: landing-nav-out 0.28s cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+.screen.landing:not(.is-desktop).is-raised.is-closing .landing-nav:not(.is-top) .landing-nav-track > button:nth-child(1) { animation-delay: 0.24s; }
+.screen.landing:not(.is-desktop).is-raised.is-closing .landing-nav:not(.is-top) .landing-nav-track > button:nth-child(2) { animation-delay: 0.16s; }
+.screen.landing:not(.is-desktop).is-raised.is-closing .landing-nav:not(.is-top) .landing-nav-track > button:nth-child(3) { animation-delay: 0.08s; }
+.screen.landing:not(.is-desktop).is-raised.is-closing .landing-nav:not(.is-top) .landing-nav-track > button:nth-child(4) { animation-delay: 0s; }
+
 html:not(.is-night) .screen.landing:not(.is-desktop) .landing-nav {
   --nav-fill: #fff;
 }
@@ -1764,7 +2355,8 @@ html:not(.is-night) .screen.landing:not(.is-desktop) .landing-nav-bar {
     font-size: 11px;
   }
 
-  .screen.landing:not(.is-desktop) .landing-nav.is-top .landing-nav-track > button {
+  .screen.landing:not(.is-desktop) .landing-nav.is-top .landing-nav-track > button,
+  .screen.landing:not(.is-desktop) .landing-nav:not(.is-top) .landing-nav-track > button {
     font-size: 18px;
   }
 }
@@ -2005,7 +2597,9 @@ button.site-intro-hit:active {
   }
 
   .landing-store-icon,
-  .install-page {
+  .install-page,
+  .landing-switch-thumb,
+  .landing-switch button {
     transition: none;
     animation: none;
   }
@@ -2028,7 +2622,10 @@ button.site-intro-hit:active {
   .screen.landing:not(.is-desktop).is-lowered:not(.is-closing) .landing-nav.is-top .landing-theme,
   .screen.landing:not(.is-desktop).is-lowered:not(.is-closing) .landing-nav.is-top .landing-nav-track > button,
   .screen.landing:not(.is-desktop).is-lowered.is-closing .landing-nav.is-top .landing-nav-track > button,
-  .screen.landing:not(.is-desktop).is-lowered:not(.is-closing) .landing-nav.is-top .landing-nav-bar {
+  .screen.landing:not(.is-desktop).is-lowered:not(.is-closing) .landing-nav.is-top .landing-nav-bar,
+  .screen.landing:not(.is-desktop).is-raised:not(.is-closing) .landing-nav:not(.is-top) .landing-nav-track > button,
+  .screen.landing:not(.is-desktop).is-raised.is-closing .landing-nav:not(.is-top) .landing-nav-track > button,
+  .screen.landing:not(.is-desktop).is-raised:not(.is-closing) .landing-nav:not(.is-top) .landing-nav-bar {
     animation: none;
     opacity: 1;
   }
