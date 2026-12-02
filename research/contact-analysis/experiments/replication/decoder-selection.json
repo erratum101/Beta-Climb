@@ -1,0 +1,149 @@
+{
+  "selection": "Observed development and validation, then froze selected before testing. Best validation F1 was the contour variant. Chose the simpler bbox variant within one percentage point to reuse existing features. All rows here are shortlisted examples. Validation revisited during simplification; its scores are not independent test estimates.",
+  "inputs": "Same cached automated wall and pose; no LEDs, no route input, no source-video names used as features. Five development videos; four validation videos from two other participants.",
+  "f1": {
+    "working_tree": {
+      "rule": "Unmodified inherited decoder.",
+      "dev": {
+        "all": 0.7155963302752294,
+        "hands": 0.6440677966101694,
+        "feet": 0.8
+      },
+      "validation": {
+        "all": 0.70042194092827,
+        "hands": 0.6716417910447762,
+        "feet": 0.7378640776699029
+      }
+    },
+    "other_limb": {
+      "rule": "Add the largest hold posterior from another limb, smoothed over 9 samples. Weight 1.",
+      "dev": {
+        "all": 0.7304347826086957,
+        "hands": 0.6666666666666666,
+        "feet": 0.8104575163398693
+      },
+      "validation": {
+        "all": 0.717741935483871,
+        "hands": 0.6573426573426573,
+        "feet": 0.8
+      }
+    },
+    "peak": {
+      "rule": "Add maximum 11-sample mean posterior for this hold and limb over the clip, minus 0.5.",
+      "dev": {
+        "all": 0.7418397626112759,
+        "hands": 0.6775956284153005,
+        "feet": 0.8181818181818182
+      },
+      "validation": {
+        "all": 0.726530612244898,
+        "hands": 0.6618705035971223,
+        "feet": 0.8113207547169812
+      }
+    },
+    "polygon_penalty": {
+      "rule": "Subtract 4 times the corrected fingertip or toe distance to the hold contour in torso lengths, clipped at 1.",
+      "dev": {
+        "all": 0.7044025157232704,
+        "hands": 0.650887573964497,
+        "feet": 0.7651006711409396
+      },
+      "validation": {
+        "all": 0.5950413223140496,
+        "hands": 0.5362318840579711,
+        "feet": 0.6730769230769231
+      }
+    },
+    "motion_penalty": {
+      "rule": "Subtract max(speed \u2212 0.35, 0), clipped at 3, in torso lengths/s.",
+      "dev": {
+        "all": 0.6981132075471698,
+        "hands": 0.6153846153846154,
+        "feet": 0.7919463087248322
+      },
+      "validation": {
+        "all": 0.7124463519313304,
+        "hands": 0.676923076923077,
+        "feet": 0.7572815533980582
+      }
+    },
+    "bridge_1s": {
+      "rule": "Join valid empty intervals of at most 1 s between uses of the same hold.",
+      "dev": {
+        "all": 0.7476635514018691,
+        "hands": 0.7017543859649122,
+        "feet": 0.8
+      },
+      "validation": {
+        "all": 0.711864406779661,
+        "hands": 0.6917293233082706,
+        "feet": 0.7378640776699029
+      }
+    },
+    "peak_bridge": {
+      "rule": "Combine peak and bridge_1s.",
+      "dev": {
+        "all": 0.7710843373493976,
+        "hands": 0.7303370786516854,
+        "feet": 0.8181818181818182
+      },
+      "validation": {
+        "all": 0.743801652892562,
+        "hands": 0.6911764705882353,
+        "feet": 0.8113207547169812
+      }
+    },
+    "geometric_contour_bridge": {
+      "rule": "Maximum of adjusted learned score and 4 \u00d7 (q \u2212 0.6) + 0.5 \u00d7 color prior. q is 7-sample mean of exp(\u22120.5 \u00d7 (distance / 0.15)\u00b2 \u2212 0.5 \u00d7 speed\u00b2). Apply to 12 candidates only. Then apply bridge_1s.",
+      "dev": {
+        "all": 0.7567567567567568,
+        "hands": 0.7045454545454546,
+        "feet": 0.8152866242038217
+      },
+      "validation": {
+        "all": 0.7622950819672131,
+        "hands": 0.7153284671532847,
+        "feet": 0.822429906542056
+      }
+    },
+    "refit_bridge": {
+      "rule": "Refit the same 18 coefficients per group on exactly the same five development clips using current automatic maps; then apply bridge_1s.",
+      "dev": {
+        "all": 0.7706422018348624,
+        "hands": 0.7176470588235294,
+        "feet": 0.8280254777070064
+      },
+      "validation": {
+        "all": 0.7394957983193278,
+        "hands": 0.696969696969697,
+        "feet": 0.7924528301886793
+      }
+    },
+    "simple_dwell_bridge": {
+      "rule": "Maximum of learned score and 4 \u00d7 (bbox dwell \u00d7 exp(\u22120.5 \u00d7 speed\u00b2) \u2212 0.5). Then apply bridge_1s.",
+      "dev": {
+        "all": 0.746268656716418,
+        "hands": 0.6927374301675978,
+        "feet": 0.8076923076923077
+      },
+      "validation": {
+        "all": 0.7489711934156379,
+        "hands": 0.7205882352941176,
+        "feet": 0.7850467289719626
+      }
+    },
+    "selected": {
+      "rule": "Maximum of the learned score and 4 \u00d7 (min(bbox dwell, exp(\u22120.5 \u00d7 speed\u00b2)) \u2212 0.5) before the route prior. Join empty intervals up to 1 second between the same hold if every pose and camera sample is valid. Keep missing evidence out of observedSec.",
+      "dev": {
+        "all": 0.7315634218289085,
+        "hands": 0.6666666666666666,
+        "feet": 0.8076923076923077
+      },
+      "validation": {
+        "all": 0.7560975609756098,
+        "hands": 0.7153284671532847,
+        "feet": 0.8073394495412844
+      }
+    }
+  }
+}

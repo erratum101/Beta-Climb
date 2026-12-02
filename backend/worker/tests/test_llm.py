@@ -1,33 +1,31 @@
 import json
-import os
 import unittest
-from unittest.mock import patch
 
 import httpx
+from pydantic import SecretStr
 
-from service.llm import DeepSeekChatClient, LLMError
+from infrastructure.chat import ChatCompletionsClient, ChatSettings
+from service.llm import LLMError
 
 
-class DeepSeekChatClientTests(unittest.IsolatedAsyncioTestCase):
-    async def asyncSetUp(self):
-        env = patch.dict(os.environ, {"DEEPSEEK_API_KEY": "mock-token"}, clear=True)
-        env.start()
-        self.addCleanup(env.stop)
-
-    def client(self, handler):
+class ElizaChatClientTests(unittest.IsolatedAsyncioTestCase):
+    def client(self, handler, *, url="https://api.eliza.yandex.net/raw/zai/v1/chat/completions",
+               model="glm-5.3-flash", reasoning_effort="low"):
         http = httpx.AsyncClient(transport=httpx.MockTransport(handler), follow_redirects=True)
         self.addAsyncCleanup(http.aclose)
-        return DeepSeekChatClient(http)
+        settings = ChatSettings(url=url, model=model, reasoning_effort=reasoning_effort,
+                                 oauth_token=SecretStr("mock-token"))
+        return ChatCompletionsClient(http, settings)
 
-    async def test_completion_sends_text_only(self):
+    async def test_completion(self):
         messages = [{"role": "user", "content": "Hello"}]
 
         def handler(request):
-            self.assertEqual(str(request.url), "https://api.deepseek.com/chat/completions")
+            self.assertEqual(str(request.url), "https://api.eliza.yandex.net/raw/zai/v1/chat/completions")
             self.assertEqual(request.method, "POST")
             self.assertEqual(request.headers["Authorization"], "Bearer mock-token")
             self.assertEqual(json.loads(request.content), {
-                "model": "deepseek-chat", "messages": messages, "stream": False,
+                "model": "glm-5.3-flash", "messages": messages, "stream": False, "reasoning_effort": "low",
             })
             return httpx.Response(200, json={"choices": [{"finish_reason": "stop", "message": {"content": "Hi"}}]})
 
@@ -40,27 +38,26 @@ class DeepSeekChatClientTests(unittest.IsolatedAsyncioTestCase):
             seen.append(request.url.host)
             return httpx.Response(307, headers={"Location": "https://example.org/"}, text="mock-token")
 
-        with self.assertRaisesRegex(LLMError, "^DeepSeek returned HTTP 307$") as error:
+        with self.assertRaisesRegex(LLMError, "^Eliza returned HTTP 307$") as error:
             await self.client(redirect).complete([])
         self.assertFalse(error.exception.retryable)
-        self.assertEqual(seen, ["api.deepseek.com"])
+        self.assertEqual(seen, ["api.eliza.yandex.net"])
 
     async def test_rejects_other_origin_before_sending(self):
         for bad_url in [
             "https://example.org/chat",
-            "http://api.deepseek.com/chat",
-            "https://api.deepseek.com:8443/chat",
-            "https://api.eliza.yandex.net/raw/zai/v1/chat/completions",
+            "http://api.eliza.yandex.net/chat",
+            "https://api.eliza.yandex.net:8443/chat",
         ]:
-            with self.subTest(url=bad_url), patch.dict(os.environ, {"LLM__URL": bad_url}):
+            with self.subTest(url=bad_url):
                 with self.assertRaises(LLMError):
-                    self.client(lambda request: self.fail("Request should never be sent"))
+                    self.client(lambda request: self.fail("Request should never be sent"), url=bad_url)
 
     async def test_failure_classification(self):
         for status, retryable in [(401, False), (429, True), (503, True)]:
             with self.subTest(status=status), self.assertRaises(LLMError) as error:
                 await self.client(lambda request: httpx.Response(status, text="mock-token")).complete([])
-            self.assertEqual(str(error.exception), f"DeepSeek returned HTTP {status}")
+            self.assertEqual(str(error.exception), f"Eliza returned HTTP {status}")
             self.assertEqual(error.exception.retryable, retryable)
 
     async def test_rejects_malformed_completion(self):
@@ -72,13 +69,38 @@ class DeepSeekChatClientTests(unittest.IsolatedAsyncioTestCase):
             choice = {"finish_reason": reason, "message": {"content": "partial private analysis"}}
             with self.subTest(reason=reason), self.assertRaises(LLMError) as error:
                 await self.client(lambda request: httpx.Response(200, json={"choices": [choice]})).complete([])
-            self.assertEqual(str(error.exception), "DeepSeek returned an incomplete chat completion")
+            self.assertEqual(str(error.exception), "Eliza returned an incomplete chat completion")
 
-    async def test_uses_configured_model(self):
+    async def test_uses_configured_provider_route_and_model(self):
+        url = "https://api.eliza.yandex.net/raw/another/v1/chat/completions"
+
         def handler(request):
-            self.assertEqual(json.loads(request.content)["model"], "deepseek-reasoner")
+            self.assertEqual(str(request.url), url)
+            self.assertEqual(json.loads(request.content)["model"], "alternative-model")
+            self.assertNotIn("reasoning_effort", json.loads(request.content))
             self.assertEqual(request.headers["Authorization"], "Bearer mock-token")
             return httpx.Response(200, json={"choices": [{"finish_reason": "stop", "message": {"content": "ok"}}]})
 
-        with patch.dict(os.environ, {"LLM__MODEL": "deepseek-reasoner"}):
-            self.assertEqual(await self.client(handler).complete([]), "ok")
+        client = self.client(handler, url=url, model="alternative-model")
+        self.assertEqual(await client.complete([]), "ok")
+
+    async def test_reasoning_effort_only_applies_to_supported_model_and_provider(self):
+        route = "https://api.eliza.yandex.net/raw"
+        for provider, model, effort, expected in [
+            ("zai", "glm-5.3-flash", "high", "high"),
+            ("zai", "glm-5.3-flash", "max", "max"),
+            ("other", "glm-5.3-flash", "high", None),
+            ("zai", "different-model", "high", None),
+        ]:
+            def handler(request):
+                payload = json.loads(request.content)
+                if expected is None:
+                    self.assertNotIn("reasoning_effort", payload)
+                else:
+                    self.assertEqual(payload["reasoning_effort"], expected)
+                return httpx.Response(200, json={"choices": [{"finish_reason": "stop", "message": {"content": "ok"}}]})
+
+            with self.subTest(provider=provider, model=model, effort=effort):
+                client = self.client(handler, url=f"{route}/{provider}/v1/chat/completions",
+                                     model=model, reasoning_effort=effort)
+                self.assertEqual(await client.complete([]), "ok")

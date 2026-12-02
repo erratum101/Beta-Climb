@@ -1,8 +1,10 @@
 """Checks that timing gaps and duplicate predictions cannot inflate quality."""
 
 import unittest
+from pathlib import Path
+from tempfile import TemporaryDirectory
 
-from evaluate import assign, event_score, temporal_iou
+from evaluate import assign, event_score, reference_events, temporal_iou
 from prototype import contact_events, LIMBS
 
 
@@ -30,6 +32,14 @@ class ContactTests(unittest.TestCase):
 
 
 class MetricTests(unittest.TestCase):
+    def test_compact_numeric_hold_label_in_the_public_annotations(self):
+        with TemporaryDirectory() as folder:
+            path = Path(folder) / "usage.csv"
+            path.write_text("p1,startFrame,endFrame,framesOccluded\nlh2,73,166,\nrf w,10,20,\n")
+            events, ignored = reference_events(path, 25, 60)
+        self.assertEqual(events, [{"limb": "lh", "hold_id": 2, "start_s": 73/25, "end_s": 167/25}])
+        self.assertEqual(ignored[0]["label"], "w")
+
     def test_one_to_one_assignment_prioritizes_valid_matches(self):
         self.assertEqual(set(assign([[0.9, 0.51], [0.51, 0.49]], 0.5)), {(0, 1), (1, 0)})
 

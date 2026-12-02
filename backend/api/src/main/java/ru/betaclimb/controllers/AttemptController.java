@@ -48,7 +48,7 @@ public class AttemptController {
     private final AttemptService attempts;
 
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    @Operation(summary = "Загрузить видео попытки", description = "Сохраняет видео и ставит задачу анализа в очередь. "
+    @Operation(summary = "Загрузить видео попытки", description = "Сохраняет видео и запускает выбранный разбор. "
             + "Возвращает текущее состояние попытки; результат можно получить отдельным запросом. "
             + "Повтор запроса с тем же Idempotency-Key и cookie возвращает прежнюю попытку для того же профиля "
             + "без повторной загрузки. Новый ключ нужен для каждой новой попытки.")
@@ -77,12 +77,13 @@ public class AttemptController {
             @Parameter(description = "Дисциплина. Если не задана, берётся первая дисциплина профиля.",
                     schema = @Schema(allowableValues = {"bouldering", "lead", "speed"}))
             @RequestParam(required = false) String discipline,
-            @Parameter(description = "Кадр в формате JPEG для дополнительного разбора при review=true.")
+            @Parameter(description = "Кадр в формате JPEG для быстрого разбора при review=true.")
             @RequestParam(required = false) MultipartFile frame,
-            @Parameter(description = "Длительность видео в секундах для дополнительного разбора при review=true. "
+            @Parameter(description = "Длительность видео в секундах для быстрого разбора при review=true. "
                     + "Если не указана, в разбор передаётся 0.", example = "42.5")
             @RequestParam(required = false) Double durationSec,
-            @Parameter(description = "Запустить дополнительный разбор новой попытки. По умолчанию false.")
+            @Parameter(description = "Запросить быстрый разбор приложенного кадра. Если он недоступен, "
+                    + "видео обрабатывает очередь. По умолчанию false.")
             @RequestParam(required = false, defaultValue = "false") boolean review,
             @Parameter(description = "UUID ключа идемпотентности. Сохраняйте ключ при повторе запроса "
                     + "и создавайте новый для новой попытки.", example = "550e8400-e29b-41d4-a716-446655440000")

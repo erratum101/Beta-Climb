@@ -10,20 +10,25 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.mock.web.MockMultipartFile;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.transaction.annotation.Transactional;
 import ru.betaclimb.repositories.ProfileRepository;
+import ru.betaclimb.services.VideoStorage;
 
 import java.util.UUID;
 import java.util.stream.Stream;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-@SpringBootTest(properties = "DB_SCHEMA=betaclimb")
+@SpringBootTest(properties = {"DB_SCHEMA=betaclimb", "deepseek.api-key="})
 @AutoConfigureMockMvc
 @Import(PostgresTestConfiguration.class)
 class ApiApplicationTests {
@@ -43,9 +48,36 @@ class ApiApplicationTests {
     @Autowired
     private ProfileRepository repository;
 
+    @MockitoBean
+    private VideoStorage storage;
+
     @BeforeEach
     void clearProfiles() {
         repository.deleteAll();
+    }
+
+    @Test
+    @Transactional
+    void frameWithoutConfiguredReviewKeyQueuesTheVideo() throws Exception {
+        String location = mvc.perform(post("/api/profiles").contentType(MediaType.APPLICATION_JSON).content(PROFILE))
+                .andExpect(status().isCreated())
+                .andReturn().getResponse().getHeader("Location");
+        repository.flush();
+        String profileId = location.substring(location.lastIndexOf('/') + 1);
+        UUID requestId = UUID.randomUUID();
+
+        mvc.perform(multipart("/api/attempts")
+                        .file(new MockMultipartFile("file", "climb.mp4", "video/mp4", new byte[]{1, 2}))
+                        .file(new MockMultipartFile("frame", "frame.jpg", "image/jpeg", new byte[]{3, 4}))
+                        .param("profileId", profileId).param("review", "true").header("Idempotency-Key", requestId))
+                .andExpect(status().isAccepted())
+                .andExpect(jsonPath("$.status").value("processing"));
+
+        assertThat(jdbcTemplate.queryForObject(
+                "SELECT t.type FROM tasks t JOIN videos v ON v.id = t.video_id WHERE v.request_id = ?",
+                String.class,
+                requestId
+        )).isEqualTo("prepare_video");
     }
 
     @Test

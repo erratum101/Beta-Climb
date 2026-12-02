@@ -1,0 +1,19 @@
+{
+  "choice": "median.mp.sequence",
+  "criteria": "Validation micro F1, both limbs above baseline. Prefer the simpler architecture within one percentage point. Median image, full-frame holds, original MediaPipe, 18 feature temporal association with track validity guards.",
+  "selectedOn": [
+    "p5_orange",
+    "p5_green",
+    "p8_orange",
+    "p8_green"
+  ],
+  "fileSha256": {
+    "sequence.py": "c063f8efcc87ba9cb1b8566d76dce6a17a9bbcb8915b10cf38c48c73237e1f1e",
+    "coefficients.json": "f17220d0d0ca172cdb8c874c6140204d6580a2daf3b31fec9856e9fe75031256",
+    "detection_variants.py": "7b14bd81ed444020cef4832db6128e6ea8e0c6bbd692b55ef51791f352975e58"
+  },
+  "implementationNotes": "Prior to inspecting any final-test scores the worker retained its existing invariant from the passing-over-a-hold regression test. Predicted spans with no sample below one torso length per second are suppressed. Direct polygon proximity controls advice eligibility, independently of predicting a tentative event. The final grader compares the integrated implementation with cached original worker results.",
+  "workerDecoderSha256": "112ff75b96e6fef616b5dce4a9f6aae961f997febc3363511a32025fa40fcb9e",
+  "postSelectionCameraFix": "After scoring the frozen finalist, an independent synthetic camera-shift regression showed that a 0.4 s shift between two 2 Hz checks could be missed. The product checks each 10 Hz pose frame. Same classifier, thresholds and map. test-frozen.json records the original comparison; test-product.json records the final implementation.",
+  "releaseDecoderSha256": "004c0910c214a1bd512b3ce41bdc30d0dfe8206eac11d784e6df91f5d5d45829"
+}

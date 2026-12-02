@@ -1,0 +1,1948 @@
+{
+  "source": "https://zenodo.org/records/15196867",
+  "baselineRevision": "18962fc",
+  "currentSourceSHA256": {
+    "analysis.py": "83d9151bbe0e9a4537476b988d18fbf44b3a0a75f486d0e6f4e7095820a6a3dc",
+    "hold_sequence.py": "004c0910c214a1bd512b3ce41bdc30d0dfe8206eac11d784e6df91f5d5d45829",
+    "vision.py": "f506d79c3121a257f9a80e76d696a34458abf860d7a9f7f0d4bfa1985aa07376"
+  },
+  "originalArchive": {
+    "all": [
+      "p10_green",
+      "p10_orange",
+      "p1_green",
+      "p1_orange",
+      "p2a_green",
+      "p2a_orange",
+      "p2b_green",
+      "p2b_orange",
+      "p3_green",
+      "p3_orange",
+      "p4_green",
+      "p4_orange",
+      "p5_green",
+      "p5_orange",
+      "p6_green",
+      "p6_orange",
+      "p7_green",
+      "p7_orange",
+      "p8_green",
+      "p8_orange",
+      "p9_green",
+      "p9_orange"
+    ],
+    "extra": [
+      "p2a_green",
+      "p2b_green",
+      "p2b_orange",
+      "p3_green",
+      "p4_orange",
+      "p6_green",
+      "p7_orange"
+    ]
+  },
+  "protocol": "All 22 distinct original 720x1280 recordings, first min(60s, clip duration), manual annotations at 25 Hz. Matched one-to-one IoU >=.30 spatial and >=.50 temporal for exact hold/limb. p4/green development source is the historical trimmed clip. No parameter changes. 6 prior participant-held-out + 7 additional attempts by development athletes = 13 clips unused to fit or choose model. All-22 includes model development and selection.",
+  "pools": {
+    "dev": {
+      "n": 5,
+      "names": [
+        "p2a_orange",
+        "p3_orange",
+        "p4_green",
+        "p6_orange",
+        "p7_green"
+      ],
+      "baseline": {
+        "all": {
+          "tp": 89,
+          "fp": 60,
+          "fn": 89,
+          "precision": 0.5973154362416108,
+          "recall": 0.5,
+          "f1": 0.5443425076452599,
+          "macro_clip_f1": 0.5660085172423008
+        },
+        "hands": {
+          "tp": 47,
+          "fp": 43,
+          "fn": 42,
+          "precision": 0.5222222222222223,
+          "recall": 0.5280898876404494,
+          "f1": 0.5251396648044693,
+          "macro_clip_f1": 0.5471266636589218
+        },
+        "feet": {
+          "tp": 42,
+          "fp": 17,
+          "fn": 47,
+          "precision": 0.711864406779661,
+          "recall": 0.47191011235955055,
+          "f1": 0.5675675675675675,
+          "macro_clip_f1": 0.574286359530262
+        }
+      },
+      "current": {
+        "all": {
+          "tp": 117,
+          "fp": 32,
+          "fn": 61,
+          "precision": 0.785234899328859,
+          "recall": 0.6573033707865169,
+          "f1": 0.7155963302752294,
+          "macro_clip_f1": 0.7214876338815062
+        },
+        "hands": {
+          "tp": 57,
+          "fp": 31,
+          "fn": 32,
+          "precision": 0.6477272727272727,
+          "recall": 0.6404494382022472,
+          "f1": 0.6440677966101694,
+          "macro_clip_f1": 0.6509250309092953
+        },
+        "feet": {
+          "tp": 60,
+          "fp": 1,
+          "fn": 29,
+          "precision": 0.9836065573770492,
+          "recall": 0.6741573033707865,
+          "f1": 0.8,
+          "macro_clip_f1": 0.8028540305010893
+        }
+      },
+      "improved": 5,
+      "equal": 0
+    },
+    "validation": {
+      "n": 4,
+      "names": [
+        "p5_orange",
+        "p5_green",
+        "p8_orange",
+        "p8_green"
+      ],
+      "baseline": {
+        "all": {
+          "tp": 53,
+          "fp": 75,
+          "fn": 78,
+          "precision": 0.4140625,
+          "recall": 0.40458015267175573,
+          "f1": 0.4092664092664093,
+          "macro_clip_f1": 0.44513479797884953
+        },
+        "hands": {
+          "tp": 35,
+          "fp": 45,
+          "fn": 35,
+          "precision": 0.4375,
+          "recall": 0.5,
+          "f1": 0.4666666666666667,
+          "macro_clip_f1": 0.5085164835164835
+        },
+        "feet": {
+          "tp": 18,
+          "fp": 30,
+          "fn": 43,
+          "precision": 0.375,
+          "recall": 0.29508196721311475,
+          "f1": 0.3302752293577982,
+          "macro_clip_f1": 0.3580662815445424
+        }
+      },
+      "current": {
+        "all": {
+          "tp": 83,
+          "fp": 23,
+          "fn": 48,
+          "precision": 0.7830188679245284,
+          "recall": 0.6335877862595419,
+          "f1": 0.70042194092827,
+          "macro_clip_f1": 0.7162041326908821
+        },
+        "hands": {
+          "tp": 45,
+          "fp": 19,
+          "fn": 25,
+          "precision": 0.703125,
+          "recall": 0.6428571428571429,
+          "f1": 0.6716417910447762,
+          "macro_clip_f1": 0.6979782830143696
+        },
+        "feet": {
+          "tp": 38,
+          "fp": 4,
+          "fn": 23,
+          "precision": 0.9047619047619048,
+          "recall": 0.6229508196721312,
+          "f1": 0.7378640776699029,
+          "macro_clip_f1": 0.7481481481481482
+        }
+      },
+      "improved": 4,
+      "equal": 0
+    },
+    "test": {
+      "n": 6,
+      "names": [
+        "p1_orange",
+        "p1_green",
+        "p9_orange",
+        "p9_green",
+        "p10_orange",
+        "p10_green"
+      ],
+      "baseline": {
+        "all": {
+          "tp": 91,
+          "fp": 81,
+          "fn": 129,
+          "precision": 0.5290697674418605,
+          "recall": 0.41363636363636364,
+          "f1": 0.4642857142857143,
+          "macro_clip_f1": 0.4750819239566866
+        },
+        "hands": {
+          "tp": 52,
+          "fp": 62,
+          "fn": 58,
+          "precision": 0.45614035087719296,
+          "recall": 0.4727272727272727,
+          "f1": 0.4642857142857143,
+          "macro_clip_f1": 0.48115094053606544
+        },
+        "feet": {
+          "tp": 39,
+          "fp": 19,
+          "fn": 71,
+          "precision": 0.6724137931034483,
+          "recall": 0.35454545454545455,
+          "f1": 0.4642857142857143,
+          "macro_clip_f1": 0.4638075749769903
+        }
+      },
+      "current": {
+        "all": {
+          "tp": 148,
+          "fp": 67,
+          "fn": 72,
+          "precision": 0.6883720930232559,
+          "recall": 0.6727272727272727,
+          "f1": 0.6804597701149425,
+          "macro_clip_f1": 0.6791060925867994
+        },
+        "hands": {
+          "tp": 82,
+          "fp": 55,
+          "fn": 28,
+          "precision": 0.5985401459854015,
+          "recall": 0.7454545454545455,
+          "f1": 0.6639676113360324,
+          "macro_clip_f1": 0.6597272559481863
+        },
+        "feet": {
+          "tp": 66,
+          "fp": 12,
+          "fn": 44,
+          "precision": 0.8461538461538461,
+          "recall": 0.6,
+          "f1": 0.7021276595744681,
+          "macro_clip_f1": 0.7146176094959057
+        }
+      },
+      "improved": 6,
+      "equal": 0
+    },
+    "extra": {
+      "n": 7,
+      "names": [
+        "p2a_green",
+        "p2b_green",
+        "p2b_orange",
+        "p3_green",
+        "p4_orange",
+        "p6_green",
+        "p7_orange"
+      ],
+      "baseline": {
+        "all": {
+          "tp": 102,
+          "fp": 106,
+          "fn": 154,
+          "precision": 0.49038461538461536,
+          "recall": 0.3984375,
+          "f1": 0.4396551724137931,
+          "macro_clip_f1": 0.46232022363489994
+        },
+        "hands": {
+          "tp": 66,
+          "fp": 63,
+          "fn": 70,
+          "precision": 0.5116279069767442,
+          "recall": 0.4852941176470588,
+          "f1": 0.4981132075471698,
+          "macro_clip_f1": 0.5045777879315211
+        },
+        "feet": {
+          "tp": 36,
+          "fp": 43,
+          "fn": 84,
+          "precision": 0.45569620253164556,
+          "recall": 0.3,
+          "f1": 0.36180904522613067,
+          "macro_clip_f1": 0.3974179320149628
+        }
+      },
+      "current": {
+        "all": {
+          "tp": 165,
+          "fp": 51,
+          "fn": 91,
+          "precision": 0.7638888888888888,
+          "recall": 0.64453125,
+          "f1": 0.6991525423728814,
+          "macro_clip_f1": 0.6930416656234071
+        },
+        "hands": {
+          "tp": 95,
+          "fp": 44,
+          "fn": 41,
+          "precision": 0.6834532374100719,
+          "recall": 0.6985294117647058,
+          "f1": 0.6909090909090909,
+          "macro_clip_f1": 0.6828000451693832
+        },
+        "feet": {
+          "tp": 70,
+          "fp": 7,
+          "fn": 50,
+          "precision": 0.9090909090909091,
+          "recall": 0.5833333333333334,
+          "f1": 0.7106598984771574,
+          "macro_clip_f1": 0.7065954283811428
+        }
+      },
+      "improved": 7,
+      "equal": 0
+    },
+    "previous_test_and_extra": {
+      "n": 13,
+      "names": [
+        "p1_orange",
+        "p1_green",
+        "p9_orange",
+        "p9_green",
+        "p10_orange",
+        "p10_green",
+        "p2a_green",
+        "p2b_green",
+        "p2b_orange",
+        "p3_green",
+        "p4_orange",
+        "p6_green",
+        "p7_orange"
+      ],
+      "baseline": {
+        "all": {
+          "tp": 193,
+          "fp": 187,
+          "fn": 283,
+          "precision": 0.5078947368421053,
+          "recall": 0.4054621848739496,
+          "f1": 0.45093457943925236,
+          "macro_clip_f1": 0.4682102391680323
+        },
+        "hands": {
+          "tp": 118,
+          "fp": 125,
+          "fn": 128,
+          "precision": 0.48559670781893005,
+          "recall": 0.4796747967479675,
+          "f1": 0.48261758691206547,
+          "macro_clip_f1": 0.4937653968259262
+        },
+        "feet": {
+          "tp": 75,
+          "fp": 62,
+          "fn": 155,
+          "precision": 0.5474452554744526,
+          "recall": 0.32608695652173914,
+          "f1": 0.4087193460490463,
+          "macro_clip_f1": 0.42805930568974476
+        }
+      },
+      "current": {
+        "all": {
+          "tp": 313,
+          "fp": 118,
+          "fn": 163,
+          "precision": 0.7262180974477959,
+          "recall": 0.657563025210084,
+          "f1": 0.6901874310915105,
+          "macro_clip_f1": 0.6866098626834343
+        },
+        "hands": {
+          "tp": 177,
+          "fp": 99,
+          "fn": 69,
+          "precision": 0.6413043478260869,
+          "recall": 0.7195121951219512,
+          "f1": 0.6781609195402298,
+          "macro_clip_f1": 0.6721510655288306
+        },
+        "feet": {
+          "tp": 136,
+          "fp": 19,
+          "fn": 94,
+          "precision": 0.8774193548387097,
+          "recall": 0.591304347826087,
+          "f1": 0.7064935064935065,
+          "macro_clip_f1": 0.7102979735110332
+        }
+      },
+      "improved": 13,
+      "equal": 0
+    },
+    "all": {
+      "n": 22,
+      "names": [
+        "p2a_orange",
+        "p3_orange",
+        "p4_green",
+        "p6_orange",
+        "p7_green",
+        "p5_orange",
+        "p5_green",
+        "p8_orange",
+        "p8_green",
+        "p1_orange",
+        "p1_green",
+        "p9_orange",
+        "p9_green",
+        "p10_orange",
+        "p10_green",
+        "p2a_green",
+        "p2b_green",
+        "p2b_orange",
+        "p3_green",
+        "p4_orange",
+        "p6_green",
+        "p7_orange"
+      ],
+      "baseline": {
+        "all": {
+          "tp": 335,
+          "fp": 322,
+          "fn": 450,
+          "precision": 0.5098934550989346,
+          "recall": 0.4267515923566879,
+          "f1": 0.4646324549237171,
+          "macro_clip_f1": 0.48624158578687826
+        },
+        "hands": {
+          "tp": 200,
+          "fp": 213,
+          "fn": 205,
+          "precision": 0.48426150121065376,
+          "recall": 0.49382716049382713,
+          "f1": 0.4889975550122249,
+          "macro_clip_f1": 0.5085749732317083
+        },
+        "feet": {
+          "tp": 135,
+          "fp": 109,
+          "fn": 245,
+          "precision": 0.5532786885245902,
+          "recall": 0.35526315789473684,
+          "f1": 0.4326923076923077,
+          "macro_clip_f1": 0.4485667226270982
+        }
+      },
+      "current": {
+        "all": {
+          "tp": 513,
+          "fp": 173,
+          "fn": 272,
+          "precision": 0.7478134110787172,
+          "recall": 0.6535031847133758,
+          "f1": 0.6974847042828008,
+          "macro_clip_f1": 0.6999174052298047
+        },
+        "hands": {
+          "tp": 279,
+          "fp": 149,
+          "fn": 126,
+          "precision": 0.6518691588785047,
+          "recall": 0.6888888888888889,
+          "f1": 0.6698679471788715,
+          "macro_clip_f1": 0.672022824476307
+        },
+        "feet": {
+          "tp": 234,
+          "fp": 24,
+          "fn": 146,
+          "precision": 0.9069767441860465,
+          "recall": 0.6157894736842106,
+          "f1": 0.7335423197492164,
+          "macro_clip_f1": 0.7382152909427941
+        }
+      },
+      "improved": 22,
+      "equal": 0
+    }
+  },
+  "clips": {
+    "p2a_orange": {
+      "split": "dev",
+      "participant": "p2",
+      "seconds": 48.56667,
+      "nHolds": 363,
+      "gtUsedHolds": 25,
+      "mappedUsedHolds": 21,
+      "eventsWithoutMappedHold": 6,
+      "baseline": {
+        "all": {
+          "tp": 20,
+          "fp": 11,
+          "fn": 20,
+          "precision": 0.6451612903225806,
+          "recall": 0.5,
+          "f1": 0.5633802816901409
+        },
+        "hands": {
+          "tp": 10,
+          "fp": 8,
+          "fn": 11,
+          "precision": 0.5555555555555556,
+          "recall": 0.47619047619047616,
+          "f1": 0.5128205128205129
+        },
+        "feet": {
+          "tp": 10,
+          "fp": 3,
+          "fn": 9,
+          "precision": 0.7692307692307693,
+          "recall": 0.5263157894736842,
+          "f1": 0.625
+        }
+      },
+      "current": {
+        "all": {
+          "tp": 21,
+          "fp": 10,
+          "fn": 19,
+          "precision": 0.6774193548387096,
+          "recall": 0.525,
+          "f1": 0.5915492957746479
+        },
+        "hands": {
+          "tp": 10,
+          "fp": 10,
+          "fn": 11,
+          "precision": 0.5,
+          "recall": 0.47619047619047616,
+          "f1": 0.4878048780487805
+        },
+        "feet": {
+          "tp": 11,
+          "fp": 0,
+          "fn": 8,
+          "precision": 1.0,
+          "recall": 0.5789473684210527,
+          "f1": 0.7333333333333334
+        }
+      },
+      "sourceVideoSHA256": "407a84bb7ff9f43f4c5e821bcc0ceb01c003ce842c0b17a54b0c282e8f45e534",
+      "referenceSHA256": {
+        "route": "f9bc889d86ffa901dac241fcf410e76a624f7a9832d27750b25388790ed0bd99",
+        "usage": "dfed839c801db846f3c5b0627f15b97eaa48b4f0f2f02d7f19fdb86209b09884"
+      }
+    },
+    "p3_orange": {
+      "split": "dev",
+      "participant": "p3",
+      "seconds": 38.66667,
+      "nHolds": 308,
+      "gtUsedHolds": 23,
+      "mappedUsedHolds": 21,
+      "eventsWithoutMappedHold": 2,
+      "baseline": {
+        "all": {
+          "tp": 20,
+          "fp": 7,
+          "fn": 15,
+          "precision": 0.7407407407407407,
+          "recall": 0.5714285714285714,
+          "f1": 0.6451612903225806
+        },
+        "hands": {
+          "tp": 9,
+          "fp": 5,
+          "fn": 9,
+          "precision": 0.6428571428571429,
+          "recall": 0.5,
+          "f1": 0.5625000000000001
+        },
+        "feet": {
+          "tp": 11,
+          "fp": 2,
+          "fn": 6,
+          "precision": 0.8461538461538461,
+          "recall": 0.6470588235294118,
+          "f1": 0.7333333333333334
+        }
+      },
+      "current": {
+        "all": {
+          "tp": 21,
+          "fp": 2,
+          "fn": 14,
+          "precision": 0.9130434782608695,
+          "recall": 0.6,
+          "f1": 0.7241379310344828
+        },
+        "hands": {
+          "tp": 11,
+          "fp": 2,
+          "fn": 7,
+          "precision": 0.8461538461538461,
+          "recall": 0.6111111111111112,
+          "f1": 0.7096774193548387
+        },
+        "feet": {
+          "tp": 10,
+          "fp": 0,
+          "fn": 7,
+          "precision": 1.0,
+          "recall": 0.5882352941176471,
+          "f1": 0.7407407407407407
+        }
+      },
+      "sourceVideoSHA256": "e26c583af063660661f45df1d8f6b0929c12f402549e94a5f6b0b793baf140cb",
+      "referenceSHA256": {
+        "route": "a79a5d4ed9d07dc5149e967e4eafcb6683105fb561bbb3d08e17828cc0347f10",
+        "usage": "769a5ddf6fbcb3c9187be0ba25df7944059b1d98f3ad9768e6d5ddb892e5ba84"
+      }
+    },
+    "p4_green": {
+      "split": "dev",
+      "participant": "p4",
+      "seconds": 60.0,
+      "nHolds": 332,
+      "gtUsedHolds": 15,
+      "mappedUsedHolds": 14,
+      "eventsWithoutMappedHold": 2,
+      "baseline": {
+        "all": {
+          "tp": 18,
+          "fp": 1,
+          "fn": 14,
+          "precision": 0.9473684210526315,
+          "recall": 0.5625,
+          "f1": 0.7058823529411765
+        },
+        "hands": {
+          "tp": 13,
+          "fp": 1,
+          "fn": 6,
+          "precision": 0.9285714285714286,
+          "recall": 0.6842105263157895,
+          "f1": 0.7878787878787878
+        },
+        "feet": {
+          "tp": 5,
+          "fp": 0,
+          "fn": 8,
+          "precision": 1.0,
+          "recall": 0.38461538461538464,
+          "f1": 0.5555555555555556
+        }
+      },
+      "current": {
+        "all": {
+          "tp": 26,
+          "fp": 1,
+          "fn": 6,
+          "precision": 0.9629629629629629,
+          "recall": 0.8125,
+          "f1": 0.8813559322033898
+        },
+        "hands": {
+          "tp": 15,
+          "fp": 1,
+          "fn": 4,
+          "precision": 0.9375,
+          "recall": 0.7894736842105263,
+          "f1": 0.8571428571428572
+        },
+        "feet": {
+          "tp": 11,
+          "fp": 0,
+          "fn": 2,
+          "precision": 1.0,
+          "recall": 0.8461538461538461,
+          "f1": 0.9166666666666666
+        }
+      },
+      "sourceVideoSHA256": "42026a4530e52150cbc960fcf57fc2700f026c44cbe7d9a37e9246cc40624c76",
+      "referenceSHA256": {
+        "route": "bfe6059b298c8e2dec98ca0b5c9aa49d12fbf91afbe8d92157bc1ac95dede35b",
+        "usage": "408a9e9b3814bab29c0f090322b9a21eae4d121ddd3d4e6cd80144f79ed44c70"
+      }
+    },
+    "p6_orange": {
+      "split": "dev",
+      "participant": "p6",
+      "seconds": 60.0,
+      "nHolds": 347,
+      "gtUsedHolds": 21,
+      "mappedUsedHolds": 18,
+      "eventsWithoutMappedHold": 3,
+      "baseline": {
+        "all": {
+          "tp": 14,
+          "fp": 37,
+          "fn": 20,
+          "precision": 0.27450980392156865,
+          "recall": 0.4117647058823529,
+          "f1": 0.32941176470588235
+        },
+        "hands": {
+          "tp": 5,
+          "fp": 25,
+          "fn": 9,
+          "precision": 0.16666666666666666,
+          "recall": 0.35714285714285715,
+          "f1": 0.22727272727272724
+        },
+        "feet": {
+          "tp": 9,
+          "fp": 12,
+          "fn": 11,
+          "precision": 0.42857142857142855,
+          "recall": 0.45,
+          "f1": 0.4390243902439024
+        }
+      },
+      "current": {
+        "all": {
+          "tp": 23,
+          "fp": 8,
+          "fn": 11,
+          "precision": 0.7419354838709677,
+          "recall": 0.6764705882352942,
+          "f1": 0.7076923076923077
+        },
+        "hands": {
+          "tp": 9,
+          "fp": 7,
+          "fn": 5,
+          "precision": 0.5625,
+          "recall": 0.6428571428571429,
+          "f1": 0.6000000000000001
+        },
+        "feet": {
+          "tp": 14,
+          "fp": 1,
+          "fn": 6,
+          "precision": 0.9333333333333333,
+          "recall": 0.7,
+          "f1": 0.8
+        }
+      },
+      "sourceVideoSHA256": "b61c77851bff2a67b4f3c5ccb9a8b095f7a5b8d0c7049322ad626c45baa81e9e",
+      "referenceSHA256": {
+        "route": "67e75170442c91e6324c6467ef285760f1849f377b4c4253bc5a0e9dbf077c6a",
+        "usage": "ec7ea2534afdb18a822bb69fa786222a36bc90deba635d8dbfef2ffdc7cf24c2"
+      }
+    },
+    "p7_green": {
+      "split": "dev",
+      "participant": "p7",
+      "seconds": 60.0,
+      "nHolds": 361,
+      "gtUsedHolds": 18,
+      "mappedUsedHolds": 17,
+      "eventsWithoutMappedHold": 2,
+      "baseline": {
+        "all": {
+          "tp": 17,
+          "fp": 4,
+          "fn": 20,
+          "precision": 0.8095238095238095,
+          "recall": 0.4594594594594595,
+          "f1": 0.5862068965517242
+        },
+        "hands": {
+          "tp": 10,
+          "fp": 4,
+          "fn": 7,
+          "precision": 0.7142857142857143,
+          "recall": 0.5882352941176471,
+          "f1": 0.6451612903225806
+        },
+        "feet": {
+          "tp": 7,
+          "fp": 0,
+          "fn": 13,
+          "precision": 1.0,
+          "recall": 0.35,
+          "f1": 0.5185185185185185
+        }
+      },
+      "current": {
+        "all": {
+          "tp": 26,
+          "fp": 11,
+          "fn": 11,
+          "precision": 0.7027027027027027,
+          "recall": 0.7027027027027027,
+          "f1": 0.7027027027027027
+        },
+        "hands": {
+          "tp": 12,
+          "fp": 11,
+          "fn": 5,
+          "precision": 0.5217391304347826,
+          "recall": 0.7058823529411765,
+          "f1": 0.6
+        },
+        "feet": {
+          "tp": 14,
+          "fp": 0,
+          "fn": 6,
+          "precision": 1.0,
+          "recall": 0.7,
+          "f1": 0.8235294117647058
+        }
+      },
+      "sourceVideoSHA256": "81005e226d3a509d8fa6411cff45f9ea474b3a50f674b8c30d81d833af6bd06a",
+      "referenceSHA256": {
+        "route": "ea89f9124e8465af8ffe0deb5ce5177e9bd5b3a3388551198815a766d858a0d6",
+        "usage": "6023aca7e31a6f2b9cfb9c5c48e50c40fe0faf100bb62bc1cb087ea0deed4738"
+      }
+    },
+    "p5_orange": {
+      "split": "validation",
+      "participant": "p5",
+      "seconds": 59.06667,
+      "nHolds": 334,
+      "gtUsedHolds": 26,
+      "mappedUsedHolds": 22,
+      "eventsWithoutMappedHold": 5,
+      "baseline": {
+        "all": {
+          "tp": 7,
+          "fp": 41,
+          "fn": 32,
+          "precision": 0.14583333333333334,
+          "recall": 0.1794871794871795,
+          "f1": 0.16091954022988506
+        },
+        "hands": {
+          "tp": 4,
+          "fp": 21,
+          "fn": 19,
+          "precision": 0.16,
+          "recall": 0.17391304347826086,
+          "f1": 0.16666666666666666
+        },
+        "feet": {
+          "tp": 3,
+          "fp": 20,
+          "fn": 13,
+          "precision": 0.13043478260869565,
+          "recall": 0.1875,
+          "f1": 0.15384615384615383
+        }
+      },
+      "current": {
+        "all": {
+          "tp": 19,
+          "fp": 13,
+          "fn": 20,
+          "precision": 0.59375,
+          "recall": 0.48717948717948717,
+          "f1": 0.5352112676056338
+        },
+        "hands": {
+          "tp": 9,
+          "fp": 11,
+          "fn": 14,
+          "precision": 0.45,
+          "recall": 0.391304347826087,
+          "f1": 0.4186046511627907
+        },
+        "feet": {
+          "tp": 10,
+          "fp": 2,
+          "fn": 6,
+          "precision": 0.8333333333333334,
+          "recall": 0.625,
+          "f1": 0.7142857142857143
+        }
+      },
+      "sourceVideoSHA256": "3c9aa5a954b45e18a40edcb3476633481d5758f96836e8488b640023c366f5aa",
+      "referenceSHA256": {
+        "route": "d8e4de926b2904290d6a9ae0cc7da3fb2ce0c80ebd20fde68e7bd66363105abe",
+        "usage": "941b012edda3f0957805290dee6a4facf27d53294e6d5d3adc2a665b7445c013"
+      }
+    },
+    "p5_green": {
+      "split": "validation",
+      "participant": "p5",
+      "seconds": 60.0,
+      "nHolds": 331,
+      "gtUsedHolds": 12,
+      "mappedUsedHolds": 10,
+      "eventsWithoutMappedHold": 4,
+      "baseline": {
+        "all": {
+          "tp": 13,
+          "fp": 23,
+          "fn": 13,
+          "precision": 0.3611111111111111,
+          "recall": 0.5,
+          "f1": 0.4193548387096774
+        },
+        "hands": {
+          "tp": 8,
+          "fp": 16,
+          "fn": 7,
+          "precision": 0.3333333333333333,
+          "recall": 0.5333333333333333,
+          "f1": 0.4102564102564102
+        },
+        "feet": {
+          "tp": 5,
+          "fp": 7,
+          "fn": 6,
+          "precision": 0.4166666666666667,
+          "recall": 0.45454545454545453,
+          "f1": 0.43478260869565216
+        }
+      },
+      "current": {
+        "all": {
+          "tp": 18,
+          "fp": 1,
+          "fn": 8,
+          "precision": 0.9473684210526315,
+          "recall": 0.6923076923076923,
+          "f1": 0.7999999999999999
+        },
+        "hands": {
+          "tp": 9,
+          "fp": 1,
+          "fn": 6,
+          "precision": 0.9,
+          "recall": 0.6,
+          "f1": 0.7200000000000001
+        },
+        "feet": {
+          "tp": 9,
+          "fp": 0,
+          "fn": 2,
+          "precision": 1.0,
+          "recall": 0.8181818181818182,
+          "f1": 0.9
+        }
+      },
+      "sourceVideoSHA256": "92158754eb221ff98849bc4839b247a02af7052c6c7fff2dfd473b569b8ab703",
+      "referenceSHA256": {
+        "route": "13a7d9d86c0aa2abc2e2a29a71847c9254560fb073deb35e69a7ef203a9863cd",
+        "usage": "1b668674647ec94d8ef15b8ba31f0beb4c8f526e1fc20aa65b1c50dab3d0039c"
+      }
+    },
+    "p8_orange": {
+      "split": "validation",
+      "participant": "p8",
+      "seconds": 39.4,
+      "nHolds": 379,
+      "gtUsedHolds": 23,
+      "mappedUsedHolds": 20,
+      "eventsWithoutMappedHold": 4,
+      "baseline": {
+        "all": {
+          "tp": 16,
+          "fp": 5,
+          "fn": 16,
+          "precision": 0.7619047619047619,
+          "recall": 0.5,
+          "f1": 0.6037735849056604
+        },
+        "hands": {
+          "tp": 10,
+          "fp": 3,
+          "fn": 5,
+          "precision": 0.7692307692307693,
+          "recall": 0.6666666666666666,
+          "f1": 0.7142857142857142
+        },
+        "feet": {
+          "tp": 6,
+          "fp": 2,
+          "fn": 11,
+          "precision": 0.75,
+          "recall": 0.35294117647058826,
+          "f1": 0.48
+        }
+      },
+      "current": {
+        "all": {
+          "tp": 24,
+          "fp": 1,
+          "fn": 8,
+          "precision": 0.96,
+          "recall": 0.75,
+          "f1": 0.8421052631578947
+        },
+        "hands": {
+          "tp": 13,
+          "fp": 1,
+          "fn": 2,
+          "precision": 0.9285714285714286,
+          "recall": 0.8666666666666667,
+          "f1": 0.896551724137931
+        },
+        "feet": {
+          "tp": 11,
+          "fp": 0,
+          "fn": 6,
+          "precision": 1.0,
+          "recall": 0.6470588235294118,
+          "f1": 0.7857142857142858
+        }
+      },
+      "sourceVideoSHA256": "2f36883cefb8b22c5cebd44aee48cb60d4091bd47452849f2b2cbb8ce6e97431",
+      "referenceSHA256": {
+        "route": "0270e65fac80eb15f69d4aca08055621ffb4cc3f6640cdecc06e35de530d125d",
+        "usage": "7fba88bf1cebc6ee068794f0c40df2100146b97091bd23754ce52414d52d5227"
+      }
+    },
+    "p8_green": {
+      "split": "validation",
+      "participant": "p8",
+      "seconds": 60.0,
+      "nHolds": 327,
+      "gtUsedHolds": 17,
+      "mappedUsedHolds": 16,
+      "eventsWithoutMappedHold": 2,
+      "baseline": {
+        "all": {
+          "tp": 17,
+          "fp": 6,
+          "fn": 17,
+          "precision": 0.7391304347826086,
+          "recall": 0.5,
+          "f1": 0.5964912280701754
+        },
+        "hands": {
+          "tp": 13,
+          "fp": 5,
+          "fn": 4,
+          "precision": 0.7222222222222222,
+          "recall": 0.7647058823529411,
+          "f1": 0.7428571428571428
+        },
+        "feet": {
+          "tp": 4,
+          "fp": 1,
+          "fn": 13,
+          "precision": 0.8,
+          "recall": 0.23529411764705882,
+          "f1": 0.3636363636363636
+        }
+      },
+      "current": {
+        "all": {
+          "tp": 22,
+          "fp": 8,
+          "fn": 12,
+          "precision": 0.7333333333333333,
+          "recall": 0.6470588235294118,
+          "f1": 0.6875
+        },
+        "hands": {
+          "tp": 14,
+          "fp": 6,
+          "fn": 3,
+          "precision": 0.7,
+          "recall": 0.8235294117647058,
+          "f1": 0.7567567567567567
+        },
+        "feet": {
+          "tp": 8,
+          "fp": 2,
+          "fn": 9,
+          "precision": 0.8,
+          "recall": 0.47058823529411764,
+          "f1": 0.5925925925925927
+        }
+      },
+      "sourceVideoSHA256": "3a9f35334462021b1f26669591b2734e6030b0570706c55fcec4f5e1a2961c3e",
+      "referenceSHA256": {
+        "route": "d289e97abdf3684d5ed542c4778a175c624b5b00c7918fe43044eed1fd6c35ff",
+        "usage": "746fb086307ad3a23b1ec39ddfb0f19f8af5c9a54615b33a1ba1b2afd5a4e668"
+      }
+    },
+    "p1_orange": {
+      "split": "test",
+      "participant": "p1",
+      "seconds": 60.0,
+      "nHolds": 346,
+      "gtUsedHolds": 17,
+      "mappedUsedHolds": 15,
+      "eventsWithoutMappedHold": 3,
+      "baseline": {
+        "all": {
+          "tp": 8,
+          "fp": 37,
+          "fn": 21,
+          "precision": 0.17777777777777778,
+          "recall": 0.27586206896551724,
+          "f1": 0.2162162162162162
+        },
+        "hands": {
+          "tp": 4,
+          "fp": 25,
+          "fn": 12,
+          "precision": 0.13793103448275862,
+          "recall": 0.25,
+          "f1": 0.17777777777777778
+        },
+        "feet": {
+          "tp": 4,
+          "fp": 12,
+          "fn": 9,
+          "precision": 0.25,
+          "recall": 0.3076923076923077,
+          "f1": 0.27586206896551724
+        }
+      },
+      "current": {
+        "all": {
+          "tp": 18,
+          "fp": 23,
+          "fn": 11,
+          "precision": 0.43902439024390244,
+          "recall": 0.6206896551724138,
+          "f1": 0.5142857142857142
+        },
+        "hands": {
+          "tp": 9,
+          "fp": 17,
+          "fn": 7,
+          "precision": 0.34615384615384615,
+          "recall": 0.5625,
+          "f1": 0.4285714285714286
+        },
+        "feet": {
+          "tp": 9,
+          "fp": 6,
+          "fn": 4,
+          "precision": 0.6,
+          "recall": 0.6923076923076923,
+          "f1": 0.6428571428571429
+        }
+      },
+      "sourceVideoSHA256": "dacc44ce49f10ae5eacf887ad45658d87c1827444b32067619df469cb2b74c92",
+      "referenceSHA256": {
+        "route": "76424eb8fec257fdf0746fdb56500b430bca8ed6574caeadece6261ef8419a3e",
+        "usage": "95be8b400e80be5e500510fbdbcb6add2ae25e66d2b932f78b8c6e9efc5248c3"
+      }
+    },
+    "p1_green": {
+      "split": "test",
+      "participant": "p1",
+      "seconds": 60.0,
+      "nHolds": 334,
+      "gtUsedHolds": 13,
+      "mappedUsedHolds": 12,
+      "eventsWithoutMappedHold": 3,
+      "baseline": {
+        "all": {
+          "tp": 12,
+          "fp": 4,
+          "fn": 14,
+          "precision": 0.75,
+          "recall": 0.46153846153846156,
+          "f1": 0.5714285714285714
+        },
+        "hands": {
+          "tp": 8,
+          "fp": 4,
+          "fn": 6,
+          "precision": 0.6666666666666666,
+          "recall": 0.5714285714285714,
+          "f1": 0.6153846153846153
+        },
+        "feet": {
+          "tp": 4,
+          "fp": 0,
+          "fn": 8,
+          "precision": 1.0,
+          "recall": 0.3333333333333333,
+          "f1": 0.5
+        }
+      },
+      "current": {
+        "all": {
+          "tp": 18,
+          "fp": 7,
+          "fn": 8,
+          "precision": 0.72,
+          "recall": 0.6923076923076923,
+          "f1": 0.7058823529411765
+        },
+        "hands": {
+          "tp": 9,
+          "fp": 7,
+          "fn": 5,
+          "precision": 0.5625,
+          "recall": 0.6428571428571429,
+          "f1": 0.6000000000000001
+        },
+        "feet": {
+          "tp": 9,
+          "fp": 0,
+          "fn": 3,
+          "precision": 1.0,
+          "recall": 0.75,
+          "f1": 0.8571428571428571
+        }
+      },
+      "sourceVideoSHA256": "03597390ad79826fe3b908d51b0da690165f30a9e6a410e6be09934ddd77b5fa",
+      "referenceSHA256": {
+        "route": "355e3bd4cb03f2d73b306290b3c3af04817a4a7f3626d3b477824fe82904b58b",
+        "usage": "adf3383df467af1b7275427de01aefaa9a597598c8dffc5ab14366b800c5028c"
+      }
+    },
+    "p9_orange": {
+      "split": "test",
+      "participant": "p9",
+      "seconds": 53.26667,
+      "nHolds": 387,
+      "gtUsedHolds": 28,
+      "mappedUsedHolds": 23,
+      "eventsWithoutMappedHold": 6,
+      "baseline": {
+        "all": {
+          "tp": 18,
+          "fp": 11,
+          "fn": 26,
+          "precision": 0.6206896551724138,
+          "recall": 0.4090909090909091,
+          "f1": 0.49315068493150693
+        },
+        "hands": {
+          "tp": 9,
+          "fp": 10,
+          "fn": 10,
+          "precision": 0.47368421052631576,
+          "recall": 0.47368421052631576,
+          "f1": 0.47368421052631576
+        },
+        "feet": {
+          "tp": 9,
+          "fp": 1,
+          "fn": 16,
+          "precision": 0.9,
+          "recall": 0.36,
+          "f1": 0.5142857142857143
+        }
+      },
+      "current": {
+        "all": {
+          "tp": 25,
+          "fp": 7,
+          "fn": 19,
+          "precision": 0.78125,
+          "recall": 0.5681818181818182,
+          "f1": 0.6578947368421052
+        },
+        "hands": {
+          "tp": 15,
+          "fp": 6,
+          "fn": 4,
+          "precision": 0.7142857142857143,
+          "recall": 0.7894736842105263,
+          "f1": 0.7500000000000001
+        },
+        "feet": {
+          "tp": 10,
+          "fp": 1,
+          "fn": 15,
+          "precision": 0.9090909090909091,
+          "recall": 0.4,
+          "f1": 0.5555555555555556
+        }
+      },
+      "sourceVideoSHA256": "2447a0f62b6b162c2a17839ec1d1b85305f9215f23b9c82cc87ae9747723c615",
+      "referenceSHA256": {
+        "route": "c3fe1c2a230fa12fc0f06b94ba25b8d2a8605369b8efc255f753ba8070485144",
+        "usage": "b81c9de995a54bf2395e6666d382f9ed7380d5f234c25f5f1e6bd868974ef688"
+      }
+    },
+    "p9_green": {
+      "split": "test",
+      "participant": "p9",
+      "seconds": 59.26667,
+      "nHolds": 353,
+      "gtUsedHolds": 22,
+      "mappedUsedHolds": 21,
+      "eventsWithoutMappedHold": 2,
+      "baseline": {
+        "all": {
+          "tp": 20,
+          "fp": 8,
+          "fn": 23,
+          "precision": 0.7142857142857143,
+          "recall": 0.46511627906976744,
+          "f1": 0.5633802816901409
+        },
+        "hands": {
+          "tp": 12,
+          "fp": 8,
+          "fn": 11,
+          "precision": 0.6,
+          "recall": 0.5217391304347826,
+          "f1": 0.5581395348837209
+        },
+        "feet": {
+          "tp": 8,
+          "fp": 0,
+          "fn": 12,
+          "precision": 1.0,
+          "recall": 0.4,
+          "f1": 0.5714285714285715
+        }
+      },
+      "current": {
+        "all": {
+          "tp": 31,
+          "fp": 8,
+          "fn": 12,
+          "precision": 0.7948717948717948,
+          "recall": 0.7209302325581395,
+          "f1": 0.7560975609756098
+        },
+        "hands": {
+          "tp": 17,
+          "fp": 8,
+          "fn": 6,
+          "precision": 0.68,
+          "recall": 0.7391304347826086,
+          "f1": 0.7083333333333334
+        },
+        "feet": {
+          "tp": 14,
+          "fp": 0,
+          "fn": 6,
+          "precision": 1.0,
+          "recall": 0.7,
+          "f1": 0.8235294117647058
+        }
+      },
+      "sourceVideoSHA256": "754d073b9bbd2c427d753899122bf08a3609de6e2f36128349c226f02217699a",
+      "referenceSHA256": {
+        "route": "4091cdaa94ef9fb34981bd9e01c3c670272ae629dd8c352035de707f7db7a6ae",
+        "usage": "468c8072ba1e20d3ae904dee37db5772711f26727298bc183ff3f0fea7c72218"
+      }
+    },
+    "p10_orange": {
+      "split": "test",
+      "participant": "p10",
+      "seconds": 59.66667,
+      "nHolds": 363,
+      "gtUsedHolds": 27,
+      "mappedUsedHolds": 23,
+      "eventsWithoutMappedHold": 6,
+      "baseline": {
+        "all": {
+          "tp": 18,
+          "fp": 14,
+          "fn": 25,
+          "precision": 0.5625,
+          "recall": 0.4186046511627907,
+          "f1": 0.48
+        },
+        "hands": {
+          "tp": 9,
+          "fp": 9,
+          "fn": 11,
+          "precision": 0.5,
+          "recall": 0.45,
+          "f1": 0.4736842105263158
+        },
+        "feet": {
+          "tp": 9,
+          "fp": 5,
+          "fn": 14,
+          "precision": 0.6428571428571429,
+          "recall": 0.391304347826087,
+          "f1": 0.4864864864864865
+        }
+      },
+      "current": {
+        "all": {
+          "tp": 29,
+          "fp": 12,
+          "fn": 14,
+          "precision": 0.7073170731707317,
+          "recall": 0.6744186046511628,
+          "f1": 0.6904761904761904
+        },
+        "hands": {
+          "tp": 16,
+          "fp": 8,
+          "fn": 4,
+          "precision": 0.6666666666666666,
+          "recall": 0.8,
+          "f1": 0.7272727272727272
+        },
+        "feet": {
+          "tp": 13,
+          "fp": 4,
+          "fn": 10,
+          "precision": 0.7647058823529411,
+          "recall": 0.5652173913043478,
+          "f1": 0.65
+        }
+      },
+      "sourceVideoSHA256": "b7df95593730e1e065416586d7210d2ebab5fb692db2b6cdf5599c06309f8d27",
+      "referenceSHA256": {
+        "route": "7ab66d3515584e725c288381d13585aa9d4dd6a528a53102f83709c0a82a7baa",
+        "usage": "ebc58279ab66ef663c8e1e52fcc88c0a0deeb8ed33b3f1863157acbf14bd73c3"
+      }
+    },
+    "p10_green": {
+      "split": "test",
+      "participant": "p10",
+      "seconds": 60.0,
+      "nHolds": 330,
+      "gtUsedHolds": 19,
+      "mappedUsedHolds": 18,
+      "eventsWithoutMappedHold": 2,
+      "baseline": {
+        "all": {
+          "tp": 15,
+          "fp": 7,
+          "fn": 20,
+          "precision": 0.6818181818181818,
+          "recall": 0.42857142857142855,
+          "f1": 0.5263157894736843
+        },
+        "hands": {
+          "tp": 10,
+          "fp": 6,
+          "fn": 8,
+          "precision": 0.625,
+          "recall": 0.5555555555555556,
+          "f1": 0.5882352941176471
+        },
+        "feet": {
+          "tp": 5,
+          "fp": 1,
+          "fn": 12,
+          "precision": 0.8333333333333334,
+          "recall": 0.29411764705882354,
+          "f1": 0.4347826086956522
+        }
+      },
+      "current": {
+        "all": {
+          "tp": 27,
+          "fp": 10,
+          "fn": 8,
+          "precision": 0.7297297297297297,
+          "recall": 0.7714285714285715,
+          "f1": 0.75
+        },
+        "hands": {
+          "tp": 16,
+          "fp": 9,
+          "fn": 2,
+          "precision": 0.64,
+          "recall": 0.8888888888888888,
+          "f1": 0.7441860465116279
+        },
+        "feet": {
+          "tp": 11,
+          "fp": 1,
+          "fn": 6,
+          "precision": 0.9166666666666666,
+          "recall": 0.6470588235294118,
+          "f1": 0.7586206896551724
+        }
+      },
+      "sourceVideoSHA256": "0adca7b3ce4527c1c5bb0ab3f344cc3f2d1486d5c75f5637bdd6e7d4bdb6ce5f",
+      "referenceSHA256": {
+        "route": "c7766afc3522ce9961a841d82dbc7c87438ac33c5077e65a0e90fbcf78aaae02",
+        "usage": "97064de49cacaac191035332a31a37631075099840d7f6cfbfb3bee14c46d038"
+      }
+    },
+    "p2a_green": {
+      "split": "extra",
+      "participant": "p2",
+      "seconds": 60.0,
+      "nHolds": 350,
+      "gtUsedHolds": 20,
+      "mappedUsedHolds": 19,
+      "eventsWithoutMappedHold": 3,
+      "baseline": {
+        "all": {
+          "tp": 15,
+          "fp": 10,
+          "fn": 20,
+          "precision": 0.6,
+          "recall": 0.42857142857142855,
+          "f1": 0.5
+        },
+        "hands": {
+          "tp": 9,
+          "fp": 10,
+          "fn": 8,
+          "precision": 0.47368421052631576,
+          "recall": 0.5294117647058824,
+          "f1": 0.5
+        },
+        "feet": {
+          "tp": 6,
+          "fp": 0,
+          "fn": 12,
+          "precision": 1.0,
+          "recall": 0.3333333333333333,
+          "f1": 0.5
+        }
+      },
+      "current": {
+        "all": {
+          "tp": 23,
+          "fp": 7,
+          "fn": 12,
+          "precision": 0.7666666666666667,
+          "recall": 0.6571428571428571,
+          "f1": 0.7076923076923077
+        },
+        "hands": {
+          "tp": 13,
+          "fp": 7,
+          "fn": 4,
+          "precision": 0.65,
+          "recall": 0.7647058823529411,
+          "f1": 0.7027027027027027
+        },
+        "feet": {
+          "tp": 10,
+          "fp": 0,
+          "fn": 8,
+          "precision": 1.0,
+          "recall": 0.5555555555555556,
+          "f1": 0.7142857142857143
+        }
+      },
+      "sourceVideoSHA256": "1d1b5bc4ab943c33f2eb867ca82641f50bf60f2af1021664801461aeac5e2c23",
+      "referenceSHA256": {
+        "route": "24f21202a22e09ef6204f958d4e6024e15e46f3006dae079e8576750f7e660fe",
+        "usage": "9e2020406788b3a479b0752025827cd99b4f3dc1332636ad52777cbe1c2e8513"
+      }
+    },
+    "p2b_green": {
+      "split": "extra",
+      "participant": "p2",
+      "seconds": 56.8,
+      "nHolds": 332,
+      "gtUsedHolds": 22,
+      "mappedUsedHolds": 21,
+      "eventsWithoutMappedHold": 2,
+      "baseline": {
+        "all": {
+          "tp": 19,
+          "fp": 4,
+          "fn": 21,
+          "precision": 0.8260869565217391,
+          "recall": 0.475,
+          "f1": 0.6031746031746033
+        },
+        "hands": {
+          "tp": 13,
+          "fp": 4,
+          "fn": 7,
+          "precision": 0.7647058823529411,
+          "recall": 0.65,
+          "f1": 0.7027027027027027
+        },
+        "feet": {
+          "tp": 6,
+          "fp": 0,
+          "fn": 14,
+          "precision": 1.0,
+          "recall": 0.3,
+          "f1": 0.4615384615384615
+        }
+      },
+      "current": {
+        "all": {
+          "tp": 29,
+          "fp": 6,
+          "fn": 11,
+          "precision": 0.8285714285714286,
+          "recall": 0.725,
+          "f1": 0.7733333333333333
+        },
+        "hands": {
+          "tp": 17,
+          "fp": 5,
+          "fn": 3,
+          "precision": 0.7727272727272727,
+          "recall": 0.85,
+          "f1": 0.8095238095238095
+        },
+        "feet": {
+          "tp": 12,
+          "fp": 1,
+          "fn": 8,
+          "precision": 0.9230769230769231,
+          "recall": 0.6,
+          "f1": 0.7272727272727274
+        }
+      },
+      "sourceVideoSHA256": "b8509dc39b22b66ea725b16d9e464ba32929675540b12549f56084da6bfba245",
+      "referenceSHA256": {
+        "route": "353616b4b66070e9581e625209d89e663f091bb75c3537edee2d86364f3404a6",
+        "usage": "e0139bd286d2ee4a27a1178bd76abcf2f9aa609356523e8c303de1358ae4fb9b"
+      }
+    },
+    "p2b_orange": {
+      "split": "extra",
+      "participant": "p2",
+      "seconds": 46.73333,
+      "nHolds": 316,
+      "gtUsedHolds": 27,
+      "mappedUsedHolds": 24,
+      "eventsWithoutMappedHold": 3,
+      "baseline": {
+        "all": {
+          "tp": 8,
+          "fp": 32,
+          "fn": 31,
+          "precision": 0.2,
+          "recall": 0.20512820512820512,
+          "f1": 0.20253164556962025
+        },
+        "hands": {
+          "tp": 6,
+          "fp": 13,
+          "fn": 13,
+          "precision": 0.3157894736842105,
+          "recall": 0.3157894736842105,
+          "f1": 0.3157894736842105
+        },
+        "feet": {
+          "tp": 2,
+          "fp": 19,
+          "fn": 18,
+          "precision": 0.09523809523809523,
+          "recall": 0.1,
+          "f1": 0.0975609756097561
+        }
+      },
+      "current": {
+        "all": {
+          "tp": 24,
+          "fp": 6,
+          "fn": 15,
+          "precision": 0.8,
+          "recall": 0.6153846153846154,
+          "f1": 0.6956521739130435
+        },
+        "hands": {
+          "tp": 13,
+          "fp": 5,
+          "fn": 6,
+          "precision": 0.7222222222222222,
+          "recall": 0.6842105263157895,
+          "f1": 0.7027027027027027
+        },
+        "feet": {
+          "tp": 11,
+          "fp": 1,
+          "fn": 9,
+          "precision": 0.9166666666666666,
+          "recall": 0.55,
+          "f1": 0.6874999999999999
+        }
+      },
+      "sourceVideoSHA256": "db2cff44a645c5cfefae26d8048ebd8643853267fef87fd9400ecabfc0e2605b",
+      "referenceSHA256": {
+        "route": "89cf3fd93befb2cdfdb0ae09f9984d830cfd1a193bac013c01328fa83a9d3bd2",
+        "usage": "df36b433f52e45a602b096d650d34745da8396defa960ac756bc509667f0d2d3"
+      }
+    },
+    "p3_green": {
+      "split": "extra",
+      "participant": "p3",
+      "seconds": 51.23333,
+      "nHolds": 333,
+      "gtUsedHolds": 18,
+      "mappedUsedHolds": 18,
+      "eventsWithoutMappedHold": 0,
+      "baseline": {
+        "all": {
+          "tp": 20,
+          "fp": 6,
+          "fn": 16,
+          "precision": 0.7692307692307693,
+          "recall": 0.5555555555555556,
+          "f1": 0.6451612903225806
+        },
+        "hands": {
+          "tp": 14,
+          "fp": 4,
+          "fn": 7,
+          "precision": 0.7777777777777778,
+          "recall": 0.6666666666666666,
+          "f1": 0.717948717948718
+        },
+        "feet": {
+          "tp": 6,
+          "fp": 2,
+          "fn": 9,
+          "precision": 0.75,
+          "recall": 0.4,
+          "f1": 0.5217391304347827
+        }
+      },
+      "current": {
+        "all": {
+          "tp": 30,
+          "fp": 4,
+          "fn": 6,
+          "precision": 0.8823529411764706,
+          "recall": 0.8333333333333334,
+          "f1": 0.8571428571428571
+        },
+        "hands": {
+          "tp": 20,
+          "fp": 3,
+          "fn": 1,
+          "precision": 0.8695652173913043,
+          "recall": 0.9523809523809523,
+          "f1": 0.909090909090909
+        },
+        "feet": {
+          "tp": 10,
+          "fp": 1,
+          "fn": 5,
+          "precision": 0.9090909090909091,
+          "recall": 0.6666666666666666,
+          "f1": 0.7692307692307692
+        }
+      },
+      "sourceVideoSHA256": "008036bc6436a630d302590e0910bda87f502ca6611d269b18fc93cb27e09708",
+      "referenceSHA256": {
+        "route": "07de687072ef38735fc828b65915a6ad5b400aa9280d596e99c6172b14d528cd",
+        "usage": "c28bea3071240aafffe456d1a7734a7441b9bc29d5934203ab65f77e67493a16"
+      }
+    },
+    "p4_orange": {
+      "split": "extra",
+      "participant": "p4",
+      "seconds": 50.0,
+      "nHolds": 312,
+      "gtUsedHolds": 27,
+      "mappedUsedHolds": 21,
+      "eventsWithoutMappedHold": 7,
+      "baseline": {
+        "all": {
+          "tp": 17,
+          "fp": 5,
+          "fn": 23,
+          "precision": 0.7727272727272727,
+          "recall": 0.425,
+          "f1": 0.5483870967741935
+        },
+        "hands": {
+          "tp": 11,
+          "fp": 3,
+          "fn": 14,
+          "precision": 0.7857142857142857,
+          "recall": 0.44,
+          "f1": 0.5641025641025641
+        },
+        "feet": {
+          "tp": 6,
+          "fp": 2,
+          "fn": 9,
+          "precision": 0.75,
+          "recall": 0.4,
+          "f1": 0.5217391304347827
+        }
+      },
+      "current": {
+        "all": {
+          "tp": 19,
+          "fp": 7,
+          "fn": 21,
+          "precision": 0.7307692307692307,
+          "recall": 0.475,
+          "f1": 0.5757575757575758
+        },
+        "hands": {
+          "tp": 12,
+          "fp": 4,
+          "fn": 13,
+          "precision": 0.75,
+          "recall": 0.48,
+          "f1": 0.5853658536585366
+        },
+        "feet": {
+          "tp": 7,
+          "fp": 3,
+          "fn": 8,
+          "precision": 0.7,
+          "recall": 0.4666666666666667,
+          "f1": 0.56
+        }
+      },
+      "sourceVideoSHA256": "88f1bf60d70085721feb34927e03c893214f0982fa4c54b66b2cfba0632eb1eb",
+      "referenceSHA256": {
+        "route": "ab363e827ce3835154f5a37fb9b16aef64ce61659e8c6ec7a9e06aef56d01f59",
+        "usage": "8e5fddb29c4fa5d1d1586103b0e6f42722ff91644309b34f83e5150096586221"
+      }
+    },
+    "p6_green": {
+      "split": "extra",
+      "participant": "p6",
+      "seconds": 60.0,
+      "nHolds": 375,
+      "gtUsedHolds": 16,
+      "mappedUsedHolds": 15,
+      "eventsWithoutMappedHold": 1,
+      "baseline": {
+        "all": {
+          "tp": 12,
+          "fp": 11,
+          "fn": 14,
+          "precision": 0.5217391304347826,
+          "recall": 0.46153846153846156,
+          "f1": 0.4897959183673469
+        },
+        "hands": {
+          "tp": 9,
+          "fp": 10,
+          "fn": 5,
+          "precision": 0.47368421052631576,
+          "recall": 0.6428571428571429,
+          "f1": 0.5454545454545454
+        },
+        "feet": {
+          "tp": 3,
+          "fp": 1,
+          "fn": 9,
+          "precision": 0.75,
+          "recall": 0.25,
+          "f1": 0.375
+        }
+      },
+      "current": {
+        "all": {
+          "tp": 15,
+          "fp": 12,
+          "fn": 11,
+          "precision": 0.5555555555555556,
+          "recall": 0.5769230769230769,
+          "f1": 0.5660377358490566
+        },
+        "hands": {
+          "tp": 8,
+          "fp": 11,
+          "fn": 6,
+          "precision": 0.42105263157894735,
+          "recall": 0.5714285714285714,
+          "f1": 0.48484848484848486
+        },
+        "feet": {
+          "tp": 7,
+          "fp": 1,
+          "fn": 5,
+          "precision": 0.875,
+          "recall": 0.5833333333333334,
+          "f1": 0.7000000000000001
+        }
+      },
+      "sourceVideoSHA256": "d07d85fcfe3cd37d0d4627027b2bc030b8ee9bf1e678fb5905d3667db8f5aacb",
+      "referenceSHA256": {
+        "route": "a686bafb61b2ac446d3db14520bb5d15f41b3b81f9e9295e42e6c87ab4284ac2",
+        "usage": "08e9232da28b18b3d8543f159645005c782e72c47f7be86d0a0eb7af5d4a9060"
+      }
+    },
+    "p7_orange": {
+      "split": "extra",
+      "participant": "p7",
+      "seconds": 57.33333,
+      "nHolds": 316,
+      "gtUsedHolds": 24,
+      "mappedUsedHolds": 21,
+      "eventsWithoutMappedHold": 4,
+      "baseline": {
+        "all": {
+          "tp": 11,
+          "fp": 38,
+          "fn": 29,
+          "precision": 0.22448979591836735,
+          "recall": 0.275,
+          "f1": 0.24719101123595505
+        },
+        "hands": {
+          "tp": 4,
+          "fp": 19,
+          "fn": 16,
+          "precision": 0.17391304347826086,
+          "recall": 0.2,
+          "f1": 0.18604651162790697
+        },
+        "feet": {
+          "tp": 7,
+          "fp": 19,
+          "fn": 13,
+          "precision": 0.2692307692307692,
+          "recall": 0.35,
+          "f1": 0.3043478260869565
+        }
+      },
+      "current": {
+        "all": {
+          "tp": 25,
+          "fp": 9,
+          "fn": 15,
+          "precision": 0.7352941176470589,
+          "recall": 0.625,
+          "f1": 0.6756756756756757
+        },
+        "hands": {
+          "tp": 12,
+          "fp": 9,
+          "fn": 8,
+          "precision": 0.5714285714285714,
+          "recall": 0.6,
+          "f1": 0.5853658536585366
+        },
+        "feet": {
+          "tp": 13,
+          "fp": 0,
+          "fn": 7,
+          "precision": 1.0,
+          "recall": 0.65,
+          "f1": 0.787878787878788
+        }
+      },
+      "sourceVideoSHA256": "488b7bbed46e27c2c995f68b6c13fb01f2a88af2a047f0f0dc552dbca1d4a191",
+      "referenceSHA256": {
+        "route": "39c77a206cca433f5f722c25ea698b5d109f91531111121f4d20d60ce9fcfdb2",
+        "usage": "7d34bb9f63a77f89d94017d627a24aae3fc4b8fffe767b229cb30f4091e5c955"
+      }
+    }
+  }
+}

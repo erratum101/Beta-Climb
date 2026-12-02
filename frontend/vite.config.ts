@@ -130,7 +130,7 @@ export default defineConfig({
     port: 5173,
     proxy: {
       '/api': {
-        target: 'https://beta-climb-production.up.railway.app',
+        target: process.env.BETA_API_TARGET || 'https://beta-climb-production.up.railway.app',
         changeOrigin: true,
         configure: (proxy) => {
           proxy.on('proxyRes', (proxyRes) => {

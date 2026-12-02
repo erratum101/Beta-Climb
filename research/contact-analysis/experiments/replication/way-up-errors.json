@@ -1,0 +1,249 @@
+{
+  "clips": [
+    "p1_orange",
+    "p1_green",
+    "p9_orange",
+    "p9_green",
+    "p10_orange",
+    "p10_green",
+    "p2a_green",
+    "p2b_green",
+    "p2b_orange",
+    "p3_green",
+    "p4_orange",
+    "p6_green",
+    "p7_orange"
+  ],
+  "counts": {
+    "baseline": {
+      "all/duration/2_to_under_5s": {
+        "reference": 217,
+        "tp": 150
+      },
+      "all/duration/at_least_5s": {
+        "reference": 195,
+        "tp": 142
+      },
+      "all/duration/under_2s": {
+        "reference": 64,
+        "tp": 21
+      },
+      "all/false_negatives": {
+        "hold_missing_from_automatic_map": 42,
+        "same_limb_never_assigned_this_hold": 72,
+        "same_pair_only_at_disjoint_times": 6,
+        "same_pair_temporal_iou_below_0.50": 43
+      },
+      "all/false_positives": {
+        "other_unmatched_prediction": 14,
+        "predicted_hold_has_no_reference_map_match": 17,
+        "same_limb_different_hold_with_temporal_iou_0.50": 4,
+        "same_pair_temporal_iou_below_0.50": 83
+      },
+      "all/occlusion/at_least_half_marked": {
+        "reference": 127,
+        "tp": 84
+      },
+      "all/occlusion/no_marked_occlusion": {
+        "reference": 212,
+        "tp": 122
+      },
+      "all/occlusion/under_half_marked": {
+        "reference": 137,
+        "tp": 107
+      },
+      "feet/duration/2_to_under_5s": {
+        "reference": 119,
+        "tp": 73
+      },
+      "feet/duration/at_least_5s": {
+        "reference": 78,
+        "tp": 54
+      },
+      "feet/duration/under_2s": {
+        "reference": 33,
+        "tp": 9
+      },
+      "feet/false_negatives": {
+        "hold_missing_from_automatic_map": 38,
+        "same_limb_never_assigned_this_hold": 47,
+        "same_pair_only_at_disjoint_times": 1,
+        "same_pair_temporal_iou_below_0.50": 8
+      },
+      "feet/false_positives": {
+        "predicted_hold_has_no_reference_map_match": 6,
+        "same_pair_temporal_iou_below_0.50": 13
+      },
+      "feet/occlusion/at_least_half_marked": {
+        "reference": 2,
+        "tp": 0
+      },
+      "feet/occlusion/no_marked_occlusion": {
+        "reference": 198,
+        "tp": 114
+      },
+      "feet/occlusion/under_half_marked": {
+        "reference": 30,
+        "tp": 22
+      },
+      "hands/duration/2_to_under_5s": {
+        "reference": 98,
+        "tp": 77
+      },
+      "hands/duration/at_least_5s": {
+        "reference": 117,
+        "tp": 88
+      },
+      "hands/duration/under_2s": {
+        "reference": 31,
+        "tp": 12
+      },
+      "hands/false_negatives": {
+        "hold_missing_from_automatic_map": 4,
+        "same_limb_never_assigned_this_hold": 25,
+        "same_pair_only_at_disjoint_times": 5,
+        "same_pair_temporal_iou_below_0.50": 35
+      },
+      "hands/false_positives": {
+        "other_unmatched_prediction": 14,
+        "predicted_hold_has_no_reference_map_match": 11,
+        "same_limb_different_hold_with_temporal_iou_0.50": 4,
+        "same_pair_temporal_iou_below_0.50": 70
+      },
+      "hands/occlusion/at_least_half_marked": {
+        "reference": 125,
+        "tp": 84
+      },
+      "hands/occlusion/no_marked_occlusion": {
+        "reference": 14,
+        "tp": 8
+      },
+      "hands/occlusion/under_half_marked": {
+        "reference": 107,
+        "tp": 85
+      }
+    },
+    "candidate": {
+      "all/duration/2_to_under_5s": {
+        "reference": 217,
+        "tp": 159
+      },
+      "all/duration/at_least_5s": {
+        "reference": 195,
+        "tp": 150
+      },
+      "all/duration/under_2s": {
+        "reference": 64,
+        "tp": 22
+      },
+      "all/false_negatives": {
+        "hold_missing_from_automatic_map": 42,
+        "same_limb_never_assigned_this_hold": 61,
+        "same_pair_only_at_disjoint_times": 6,
+        "same_pair_temporal_iou_below_0.50": 36
+      },
+      "all/false_positives": {
+        "other_unmatched_prediction": 16,
+        "predicted_hold_has_no_reference_map_match": 21,
+        "same_limb_different_hold_with_temporal_iou_0.50": 5,
+        "same_pair_temporal_iou_below_0.50": 58
+      },
+      "all/occlusion/at_least_half_marked": {
+        "reference": 127,
+        "tp": 85
+      },
+      "all/occlusion/no_marked_occlusion": {
+        "reference": 212,
+        "tp": 134
+      },
+      "all/occlusion/under_half_marked": {
+        "reference": 137,
+        "tp": 112
+      },
+      "feet/duration/2_to_under_5s": {
+        "reference": 119,
+        "tp": 79
+      },
+      "feet/duration/at_least_5s": {
+        "reference": 78,
+        "tp": 59
+      },
+      "feet/duration/under_2s": {
+        "reference": 33,
+        "tp": 10
+      },
+      "feet/false_negatives": {
+        "hold_missing_from_automatic_map": 38,
+        "same_limb_never_assigned_this_hold": 36,
+        "same_pair_only_at_disjoint_times": 1,
+        "same_pair_temporal_iou_below_0.50": 7
+      },
+      "feet/false_positives": {
+        "other_unmatched_prediction": 4,
+        "predicted_hold_has_no_reference_map_match": 10,
+        "same_pair_temporal_iou_below_0.50": 11
+      },
+      "feet/occlusion/at_least_half_marked": {
+        "reference": 2,
+        "tp": 0
+      },
+      "feet/occlusion/no_marked_occlusion": {
+        "reference": 198,
+        "tp": 126
+      },
+      "feet/occlusion/under_half_marked": {
+        "reference": 30,
+        "tp": 22
+      },
+      "hands/duration/2_to_under_5s": {
+        "reference": 98,
+        "tp": 80
+      },
+      "hands/duration/at_least_5s": {
+        "reference": 117,
+        "tp": 91
+      },
+      "hands/duration/under_2s": {
+        "reference": 31,
+        "tp": 12
+      },
+      "hands/false_negatives": {
+        "hold_missing_from_automatic_map": 4,
+        "same_limb_never_assigned_this_hold": 25,
+        "same_pair_only_at_disjoint_times": 5,
+        "same_pair_temporal_iou_below_0.50": 29
+      },
+      "hands/false_positives": {
+        "other_unmatched_prediction": 12,
+        "predicted_hold_has_no_reference_map_match": 11,
+        "same_limb_different_hold_with_temporal_iou_0.50": 5,
+        "same_pair_temporal_iou_below_0.50": 47
+      },
+      "hands/occlusion/at_least_half_marked": {
+        "reference": 125,
+        "tp": 85
+      },
+      "hands/occlusion/no_marked_occlusion": {
+        "reference": 14,
+        "tp": 8
+      },
+      "hands/occlusion/under_half_marked": {
+        "reference": 107,
+        "tp": 90
+      }
+    }
+  },
+  "duration": "Duration of the ground-truth event clipped to the evaluated video, in seconds. Groups apply to recall.",
+  "falsePositiveOrder": [
+    "unmapped prediction",
+    "one-to-one collision",
+    "same pair with insufficient temporal IoU",
+    "simultaneous different limb on this hold",
+    "simultaneous different hold for this limb",
+    "other"
+  ],
+  "interpretation": "Error groups describe observable relationships to the annotations. A different limb or hold at the same time does not establish causation.",
+  "matching": "One global exact limb/hold one-to-one match per clip. Categories subdivide those matches without rerunning assignment.",
+  "occlusion": "Coach marks frames where over half of the extremity is hidden. Count these frames as a fraction of the scored interval.",
+  "occlusionSource": "https://zenodo.org/records/15196867"
+}

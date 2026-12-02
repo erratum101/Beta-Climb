@@ -1,0 +1,1118 @@
+{
+  "source": "https://doi.org/10.5281/zenodo.15196867",
+  "protocol": "Five development and validation recordings that extend past 60 s. Each upload is the independent continuation after the 60 s cut. Full-frame poses and wall estimates were cached from the worker. Run a second copy of the same MediaPipe heavy model only on missing, camera-aligned samples. Contact scores use the selected temporal decoder, unchanged throughout.",
+  "geometry": "Portrait, width W. Square crop at top spans columns 0..W, rows 0..W. Padded crop begins at y=-round(0.23W), with replicated edge pixels. Zoom removes round(0.10W) from each side, uses remaining width as its height, starts at y=0. Translate landmarks to full-frame normalized coordinates before matching. A lower square was also probed independently in IMAGE mode and yielded zero detections across all 481 missing samples.",
+  "selection": "Model returns up to two bodies. Require at least 3 of 4 torso joints with visibility AND presence >= 0.5; four torso joints inside frame. With a valid track in the past second, candidate torso center must lie within 0.20 \u00d7 frame width of its last position. Cold starts require two consecutive candidates agreeing within 0.15 \u00d7 width. Reject multiple plausible people. The duplicate variant permits two when centers are within half a torso length. No replacement of observed full-frame poses.",
+  "decision": "Keep the zoom fallback experimental: it improves recall but adds more false positives than true positives on selection data, and foot F1 declines. It did not advance to held-out data. These results estimate neither generalization nor sensitivity to other people.",
+  "clips": {
+    "p4_green-60s": {
+      "split": "dev",
+      "pose_samples": 328,
+      "missing_aligned": 327,
+      "reference_events": 15,
+      "reference_events_with_mapped_hold": 9,
+      "variants": {
+        "full_frame": {
+          "added_pose_samples": 0,
+          "scores": {
+            "all": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 15,
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0
+            },
+            "hands": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 8,
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0
+            },
+            "feet": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 7,
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0
+            }
+          }
+        },
+        "square_image": {
+          "added_pose_samples": 162,
+          "scores": {
+            "all": {
+              "tp": 1,
+              "fp": 7,
+              "fn": 14,
+              "precision": 0.125,
+              "recall": 0.06666666666666667,
+              "f1": 0.08695652173913045
+            },
+            "hands": {
+              "tp": 1,
+              "fp": 2,
+              "fn": 7,
+              "precision": 0.3333333333333333,
+              "recall": 0.125,
+              "f1": 0.18181818181818182
+            },
+            "feet": {
+              "tp": 0,
+              "fp": 5,
+              "fn": 7,
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0
+            }
+          }
+        },
+        "square_video": {
+          "added_pose_samples": 263,
+          "scores": {
+            "all": {
+              "tp": 1,
+              "fp": 10,
+              "fn": 14,
+              "precision": 0.09090909090909091,
+              "recall": 0.06666666666666667,
+              "f1": 0.07692307692307691
+            },
+            "hands": {
+              "tp": 1,
+              "fp": 3,
+              "fn": 7,
+              "precision": 0.25,
+              "recall": 0.125,
+              "f1": 0.16666666666666666
+            },
+            "feet": {
+              "tp": 0,
+              "fp": 7,
+              "fn": 7,
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0
+            }
+          }
+        },
+        "padded_video": {
+          "added_pose_samples": 226,
+          "scores": {
+            "all": {
+              "tp": 0,
+              "fp": 11,
+              "fn": 15,
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0
+            },
+            "hands": {
+              "tp": 0,
+              "fp": 4,
+              "fn": 8,
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0
+            },
+            "feet": {
+              "tp": 0,
+              "fp": 7,
+              "fn": 7,
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0
+            }
+          }
+        },
+        "zoom_video": {
+          "added_pose_samples": 281,
+          "scores": {
+            "all": {
+              "tp": 2,
+              "fp": 10,
+              "fn": 13,
+              "precision": 0.16666666666666666,
+              "recall": 0.13333333333333333,
+              "f1": 0.14814814814814814
+            },
+            "hands": {
+              "tp": 1,
+              "fp": 3,
+              "fn": 7,
+              "precision": 0.25,
+              "recall": 0.125,
+              "f1": 0.16666666666666666
+            },
+            "feet": {
+              "tp": 1,
+              "fp": 7,
+              "fn": 6,
+              "precision": 0.125,
+              "recall": 0.14285714285714285,
+              "f1": 0.13333333333333333
+            }
+          }
+        },
+        "zoom_video_with_duplicate_gate": {
+          "added_pose_samples": 288,
+          "scores": {
+            "all": {
+              "tp": 2,
+              "fp": 9,
+              "fn": 13,
+              "precision": 0.18181818181818182,
+              "recall": 0.13333333333333333,
+              "f1": 0.15384615384615383
+            },
+            "hands": {
+              "tp": 1,
+              "fp": 3,
+              "fn": 7,
+              "precision": 0.25,
+              "recall": 0.125,
+              "f1": 0.16666666666666666
+            },
+            "feet": {
+              "tp": 1,
+              "fp": 6,
+              "fn": 6,
+              "precision": 0.14285714285714285,
+              "recall": 0.14285714285714285,
+              "f1": 0.14285714285714285
+            }
+          }
+        }
+      }
+    },
+    "p6_orange-60s": {
+      "split": "dev",
+      "pose_samples": 142,
+      "missing_aligned": 0,
+      "reference_events": 9,
+      "reference_events_with_mapped_hold": 3,
+      "variants": {
+        "full_frame": {
+          "added_pose_samples": 0,
+          "scores": {
+            "all": {
+              "tp": 0,
+              "fp": 3,
+              "fn": 9,
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0
+            },
+            "hands": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 5,
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0
+            },
+            "feet": {
+              "tp": 0,
+              "fp": 3,
+              "fn": 4,
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0
+            }
+          }
+        },
+        "square_image": {
+          "added_pose_samples": 0,
+          "scores": {
+            "all": {
+              "tp": 0,
+              "fp": 3,
+              "fn": 9,
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0
+            },
+            "hands": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 5,
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0
+            },
+            "feet": {
+              "tp": 0,
+              "fp": 3,
+              "fn": 4,
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0
+            }
+          }
+        },
+        "square_video": {
+          "added_pose_samples": 0,
+          "scores": {
+            "all": {
+              "tp": 0,
+              "fp": 3,
+              "fn": 9,
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0
+            },
+            "hands": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 5,
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0
+            },
+            "feet": {
+              "tp": 0,
+              "fp": 3,
+              "fn": 4,
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0
+            }
+          }
+        },
+        "padded_video": {
+          "added_pose_samples": 0,
+          "scores": {
+            "all": {
+              "tp": 0,
+              "fp": 3,
+              "fn": 9,
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0
+            },
+            "hands": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 5,
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0
+            },
+            "feet": {
+              "tp": 0,
+              "fp": 3,
+              "fn": 4,
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0
+            }
+          }
+        },
+        "zoom_video": {
+          "added_pose_samples": 0,
+          "scores": {
+            "all": {
+              "tp": 0,
+              "fp": 3,
+              "fn": 9,
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0
+            },
+            "hands": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 5,
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0
+            },
+            "feet": {
+              "tp": 0,
+              "fp": 3,
+              "fn": 4,
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0
+            }
+          }
+        },
+        "zoom_video_with_duplicate_gate": {
+          "added_pose_samples": 0,
+          "scores": {
+            "all": {
+              "tp": 0,
+              "fp": 3,
+              "fn": 9,
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0
+            },
+            "hands": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 5,
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0
+            },
+            "feet": {
+              "tp": 0,
+              "fp": 3,
+              "fn": 4,
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0
+            }
+          }
+        }
+      }
+    },
+    "p7_green-60s": {
+      "split": "dev",
+      "pose_samples": 203,
+      "missing_aligned": 140,
+      "reference_events": 14,
+      "reference_events_with_mapped_hold": 12,
+      "variants": {
+        "full_frame": {
+          "added_pose_samples": 0,
+          "scores": {
+            "all": {
+              "tp": 1,
+              "fp": 4,
+              "fn": 13,
+              "precision": 0.2,
+              "recall": 0.07142857142857142,
+              "f1": 0.10526315789473682
+            },
+            "hands": {
+              "tp": 1,
+              "fp": 1,
+              "fn": 7,
+              "precision": 0.5,
+              "recall": 0.125,
+              "f1": 0.2
+            },
+            "feet": {
+              "tp": 0,
+              "fp": 3,
+              "fn": 6,
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0
+            }
+          }
+        },
+        "square_image": {
+          "added_pose_samples": 80,
+          "scores": {
+            "all": {
+              "tp": 3,
+              "fp": 7,
+              "fn": 11,
+              "precision": 0.3,
+              "recall": 0.21428571428571427,
+              "f1": 0.25
+            },
+            "hands": {
+              "tp": 2,
+              "fp": 2,
+              "fn": 6,
+              "precision": 0.5,
+              "recall": 0.25,
+              "f1": 0.3333333333333333
+            },
+            "feet": {
+              "tp": 1,
+              "fp": 5,
+              "fn": 5,
+              "precision": 0.16666666666666666,
+              "recall": 0.16666666666666666,
+              "f1": 0.16666666666666666
+            }
+          }
+        },
+        "square_video": {
+          "added_pose_samples": 98,
+          "scores": {
+            "all": {
+              "tp": 3,
+              "fp": 9,
+              "fn": 11,
+              "precision": 0.25,
+              "recall": 0.21428571428571427,
+              "f1": 0.23076923076923075
+            },
+            "hands": {
+              "tp": 2,
+              "fp": 3,
+              "fn": 6,
+              "precision": 0.4,
+              "recall": 0.25,
+              "f1": 0.3076923076923077
+            },
+            "feet": {
+              "tp": 1,
+              "fp": 6,
+              "fn": 5,
+              "precision": 0.14285714285714285,
+              "recall": 0.16666666666666666,
+              "f1": 0.15384615384615383
+            }
+          }
+        },
+        "padded_video": {
+          "added_pose_samples": 93,
+          "scores": {
+            "all": {
+              "tp": 4,
+              "fp": 8,
+              "fn": 10,
+              "precision": 0.3333333333333333,
+              "recall": 0.2857142857142857,
+              "f1": 0.30769230769230765
+            },
+            "hands": {
+              "tp": 3,
+              "fp": 3,
+              "fn": 5,
+              "precision": 0.5,
+              "recall": 0.375,
+              "f1": 0.42857142857142855
+            },
+            "feet": {
+              "tp": 1,
+              "fp": 5,
+              "fn": 5,
+              "precision": 0.16666666666666666,
+              "recall": 0.16666666666666666,
+              "f1": 0.16666666666666666
+            }
+          }
+        },
+        "zoom_video": {
+          "added_pose_samples": 96,
+          "scores": {
+            "all": {
+              "tp": 4,
+              "fp": 9,
+              "fn": 10,
+              "precision": 0.3076923076923077,
+              "recall": 0.2857142857142857,
+              "f1": 0.29629629629629634
+            },
+            "hands": {
+              "tp": 3,
+              "fp": 4,
+              "fn": 5,
+              "precision": 0.42857142857142855,
+              "recall": 0.375,
+              "f1": 0.39999999999999997
+            },
+            "feet": {
+              "tp": 1,
+              "fp": 5,
+              "fn": 5,
+              "precision": 0.16666666666666666,
+              "recall": 0.16666666666666666,
+              "f1": 0.16666666666666666
+            }
+          }
+        },
+        "zoom_video_with_duplicate_gate": {
+          "added_pose_samples": 101,
+          "scores": {
+            "all": {
+              "tp": 5,
+              "fp": 11,
+              "fn": 9,
+              "precision": 0.3125,
+              "recall": 0.35714285714285715,
+              "f1": 0.3333333333333333
+            },
+            "hands": {
+              "tp": 4,
+              "fp": 4,
+              "fn": 4,
+              "precision": 0.5,
+              "recall": 0.5,
+              "f1": 0.5
+            },
+            "feet": {
+              "tp": 1,
+              "fp": 7,
+              "fn": 5,
+              "precision": 0.125,
+              "recall": 0.16666666666666666,
+              "f1": 0.14285714285714288
+            }
+          }
+        }
+      }
+    },
+    "p5_green-60s": {
+      "split": "validation",
+      "pose_samples": 330,
+      "missing_aligned": 0,
+      "reference_events": 14,
+      "reference_events_with_mapped_hold": 12,
+      "variants": {
+        "full_frame": {
+          "added_pose_samples": 0,
+          "scores": {
+            "all": {
+              "tp": 7,
+              "fp": 4,
+              "fn": 7,
+              "precision": 0.6363636363636364,
+              "recall": 0.5,
+              "f1": 0.56
+            },
+            "hands": {
+              "tp": 3,
+              "fp": 2,
+              "fn": 7,
+              "precision": 0.6,
+              "recall": 0.3,
+              "f1": 0.4
+            },
+            "feet": {
+              "tp": 4,
+              "fp": 2,
+              "fn": 0,
+              "precision": 0.6666666666666666,
+              "recall": 1.0,
+              "f1": 0.8
+            }
+          }
+        },
+        "square_image": {
+          "added_pose_samples": 0,
+          "scores": {
+            "all": {
+              "tp": 7,
+              "fp": 4,
+              "fn": 7,
+              "precision": 0.6363636363636364,
+              "recall": 0.5,
+              "f1": 0.56
+            },
+            "hands": {
+              "tp": 3,
+              "fp": 2,
+              "fn": 7,
+              "precision": 0.6,
+              "recall": 0.3,
+              "f1": 0.4
+            },
+            "feet": {
+              "tp": 4,
+              "fp": 2,
+              "fn": 0,
+              "precision": 0.6666666666666666,
+              "recall": 1.0,
+              "f1": 0.8
+            }
+          }
+        },
+        "square_video": {
+          "added_pose_samples": 0,
+          "scores": {
+            "all": {
+              "tp": 7,
+              "fp": 4,
+              "fn": 7,
+              "precision": 0.6363636363636364,
+              "recall": 0.5,
+              "f1": 0.56
+            },
+            "hands": {
+              "tp": 3,
+              "fp": 2,
+              "fn": 7,
+              "precision": 0.6,
+              "recall": 0.3,
+              "f1": 0.4
+            },
+            "feet": {
+              "tp": 4,
+              "fp": 2,
+              "fn": 0,
+              "precision": 0.6666666666666666,
+              "recall": 1.0,
+              "f1": 0.8
+            }
+          }
+        },
+        "padded_video": {
+          "added_pose_samples": 0,
+          "scores": {
+            "all": {
+              "tp": 7,
+              "fp": 4,
+              "fn": 7,
+              "precision": 0.6363636363636364,
+              "recall": 0.5,
+              "f1": 0.56
+            },
+            "hands": {
+              "tp": 3,
+              "fp": 2,
+              "fn": 7,
+              "precision": 0.6,
+              "recall": 0.3,
+              "f1": 0.4
+            },
+            "feet": {
+              "tp": 4,
+              "fp": 2,
+              "fn": 0,
+              "precision": 0.6666666666666666,
+              "recall": 1.0,
+              "f1": 0.8
+            }
+          }
+        },
+        "zoom_video": {
+          "added_pose_samples": 0,
+          "scores": {
+            "all": {
+              "tp": 7,
+              "fp": 4,
+              "fn": 7,
+              "precision": 0.6363636363636364,
+              "recall": 0.5,
+              "f1": 0.56
+            },
+            "hands": {
+              "tp": 3,
+              "fp": 2,
+              "fn": 7,
+              "precision": 0.6,
+              "recall": 0.3,
+              "f1": 0.4
+            },
+            "feet": {
+              "tp": 4,
+              "fp": 2,
+              "fn": 0,
+              "precision": 0.6666666666666666,
+              "recall": 1.0,
+              "f1": 0.8
+            }
+          }
+        },
+        "zoom_video_with_duplicate_gate": {
+          "added_pose_samples": 0,
+          "scores": {
+            "all": {
+              "tp": 7,
+              "fp": 4,
+              "fn": 7,
+              "precision": 0.6363636363636364,
+              "recall": 0.5,
+              "f1": 0.56
+            },
+            "hands": {
+              "tp": 3,
+              "fp": 2,
+              "fn": 7,
+              "precision": 0.6,
+              "recall": 0.3,
+              "f1": 0.4
+            },
+            "feet": {
+              "tp": 4,
+              "fp": 2,
+              "fn": 0,
+              "precision": 0.6666666666666666,
+              "recall": 1.0,
+              "f1": 0.8
+            }
+          }
+        }
+      }
+    },
+    "p8_green-60s": {
+      "split": "validation",
+      "pose_samples": 175,
+      "missing_aligned": 14,
+      "reference_events": 14,
+      "reference_events_with_mapped_hold": 14,
+      "variants": {
+        "full_frame": {
+          "added_pose_samples": 0,
+          "scores": {
+            "all": {
+              "tp": 8,
+              "fp": 1,
+              "fn": 6,
+              "precision": 0.8888888888888888,
+              "recall": 0.5714285714285714,
+              "f1": 0.6956521739130435
+            },
+            "hands": {
+              "tp": 3,
+              "fp": 1,
+              "fn": 5,
+              "precision": 0.75,
+              "recall": 0.375,
+              "f1": 0.5
+            },
+            "feet": {
+              "tp": 5,
+              "fp": 0,
+              "fn": 1,
+              "precision": 1.0,
+              "recall": 0.8333333333333334,
+              "f1": 0.9090909090909091
+            }
+          }
+        },
+        "square_image": {
+          "added_pose_samples": 10,
+          "scores": {
+            "all": {
+              "tp": 9,
+              "fp": 0,
+              "fn": 5,
+              "precision": 1.0,
+              "recall": 0.6428571428571429,
+              "f1": 0.782608695652174
+            },
+            "hands": {
+              "tp": 4,
+              "fp": 0,
+              "fn": 4,
+              "precision": 1.0,
+              "recall": 0.5,
+              "f1": 0.6666666666666666
+            },
+            "feet": {
+              "tp": 5,
+              "fp": 0,
+              "fn": 1,
+              "precision": 1.0,
+              "recall": 0.8333333333333334,
+              "f1": 0.9090909090909091
+            }
+          }
+        },
+        "square_video": {
+          "added_pose_samples": 10,
+          "scores": {
+            "all": {
+              "tp": 9,
+              "fp": 0,
+              "fn": 5,
+              "precision": 1.0,
+              "recall": 0.6428571428571429,
+              "f1": 0.782608695652174
+            },
+            "hands": {
+              "tp": 4,
+              "fp": 0,
+              "fn": 4,
+              "precision": 1.0,
+              "recall": 0.5,
+              "f1": 0.6666666666666666
+            },
+            "feet": {
+              "tp": 5,
+              "fp": 0,
+              "fn": 1,
+              "precision": 1.0,
+              "recall": 0.8333333333333334,
+              "f1": 0.9090909090909091
+            }
+          }
+        },
+        "padded_video": {
+          "added_pose_samples": 13,
+          "scores": {
+            "all": {
+              "tp": 9,
+              "fp": 0,
+              "fn": 5,
+              "precision": 1.0,
+              "recall": 0.6428571428571429,
+              "f1": 0.782608695652174
+            },
+            "hands": {
+              "tp": 4,
+              "fp": 0,
+              "fn": 4,
+              "precision": 1.0,
+              "recall": 0.5,
+              "f1": 0.6666666666666666
+            },
+            "feet": {
+              "tp": 5,
+              "fp": 0,
+              "fn": 1,
+              "precision": 1.0,
+              "recall": 0.8333333333333334,
+              "f1": 0.9090909090909091
+            }
+          }
+        },
+        "zoom_video": {
+          "added_pose_samples": 13,
+          "scores": {
+            "all": {
+              "tp": 9,
+              "fp": 0,
+              "fn": 5,
+              "precision": 1.0,
+              "recall": 0.6428571428571429,
+              "f1": 0.782608695652174
+            },
+            "hands": {
+              "tp": 4,
+              "fp": 0,
+              "fn": 4,
+              "precision": 1.0,
+              "recall": 0.5,
+              "f1": 0.6666666666666666
+            },
+            "feet": {
+              "tp": 5,
+              "fp": 0,
+              "fn": 1,
+              "precision": 1.0,
+              "recall": 0.8333333333333334,
+              "f1": 0.9090909090909091
+            }
+          }
+        },
+        "zoom_video_with_duplicate_gate": {
+          "added_pose_samples": 13,
+          "scores": {
+            "all": {
+              "tp": 9,
+              "fp": 0,
+              "fn": 5,
+              "precision": 1.0,
+              "recall": 0.6428571428571429,
+              "f1": 0.782608695652174
+            },
+            "hands": {
+              "tp": 4,
+              "fp": 0,
+              "fn": 4,
+              "precision": 1.0,
+              "recall": 0.5,
+              "f1": 0.6666666666666666
+            },
+            "feet": {
+              "tp": 5,
+              "fp": 0,
+              "fn": 1,
+              "precision": 1.0,
+              "recall": 0.8333333333333334,
+              "f1": 0.9090909090909091
+            }
+          }
+        }
+      }
+    }
+  },
+  "summary": {
+    "full_frame": {
+      "added_pose_samples": 0,
+      "metrics": {
+        "all": {
+          "tp": 16,
+          "fp": 12,
+          "fn": 50,
+          "precision": 0.5714285714285714,
+          "recall": 0.24242424242424243,
+          "f1": 0.3404255319148936,
+          "macro_clip_f1": 0.27218306636155604
+        },
+        "hands": {
+          "tp": 7,
+          "fp": 4,
+          "fn": 32,
+          "precision": 0.6363636363636364,
+          "recall": 0.1794871794871795,
+          "f1": 0.28,
+          "macro_clip_f1": 0.22000000000000003
+        },
+        "feet": {
+          "tp": 9,
+          "fp": 8,
+          "fn": 18,
+          "precision": 0.5294117647058824,
+          "recall": 0.3333333333333333,
+          "f1": 0.4090909090909091,
+          "macro_clip_f1": 0.3418181818181818
+        }
+      }
+    },
+    "square_image": {
+      "added_pose_samples": 252,
+      "metrics": {
+        "all": {
+          "tp": 20,
+          "fp": 21,
+          "fn": 46,
+          "precision": 0.4878048780487805,
+          "recall": 0.30303030303030304,
+          "f1": 0.37383177570093457,
+          "macro_clip_f1": 0.3359130434782609
+        },
+        "hands": {
+          "tp": 10,
+          "fp": 6,
+          "fn": 29,
+          "precision": 0.625,
+          "recall": 0.2564102564102564,
+          "f1": 0.36363636363636365,
+          "macro_clip_f1": 0.31636363636363635
+        },
+        "feet": {
+          "tp": 10,
+          "fp": 15,
+          "fn": 17,
+          "precision": 0.4,
+          "recall": 0.37037037037037035,
+          "f1": 0.38461538461538464,
+          "macro_clip_f1": 0.3751515151515151
+        }
+      }
+    },
+    "square_video": {
+      "added_pose_samples": 371,
+      "metrics": {
+        "all": {
+          "tp": 20,
+          "fp": 26,
+          "fn": 46,
+          "precision": 0.43478260869565216,
+          "recall": 0.30303030303030304,
+          "f1": 0.35714285714285715,
+          "macro_clip_f1": 0.3300602006688963
+        },
+        "hands": {
+          "tp": 10,
+          "fp": 8,
+          "fn": 29,
+          "precision": 0.5555555555555556,
+          "recall": 0.2564102564102564,
+          "f1": 0.3508771929824561,
+          "macro_clip_f1": 0.30820512820512824
+        },
+        "feet": {
+          "tp": 10,
+          "fp": 18,
+          "fn": 17,
+          "precision": 0.35714285714285715,
+          "recall": 0.37037037037037035,
+          "f1": 0.36363636363636365,
+          "macro_clip_f1": 0.37258741258741257
+        }
+      }
+    },
+    "padded_video": {
+      "added_pose_samples": 332,
+      "metrics": {
+        "all": {
+          "tp": 20,
+          "fp": 26,
+          "fn": 46,
+          "precision": 0.43478260869565216,
+          "recall": 0.30303030303030304,
+          "f1": 0.35714285714285715,
+          "macro_clip_f1": 0.3300602006688963
+        },
+        "hands": {
+          "tp": 10,
+          "fp": 9,
+          "fn": 29,
+          "precision": 0.5263157894736842,
+          "recall": 0.2564102564102564,
+          "f1": 0.3448275862068966,
+          "macro_clip_f1": 0.29904761904761906
+        },
+        "feet": {
+          "tp": 10,
+          "fp": 17,
+          "fn": 17,
+          "precision": 0.37037037037037035,
+          "recall": 0.37037037037037035,
+          "f1": 0.37037037037037035,
+          "macro_clip_f1": 0.3751515151515151
+        }
+      }
+    },
+    "zoom_video": {
+      "added_pose_samples": 390,
+      "metrics": {
+        "all": {
+          "tp": 22,
+          "fp": 26,
+          "fn": 44,
+          "precision": 0.4583333333333333,
+          "recall": 0.3333333333333333,
+          "f1": 0.38596491228070173,
+          "macro_clip_f1": 0.3574106280193237
+        },
+        "hands": {
+          "tp": 11,
+          "fp": 9,
+          "fn": 28,
+          "precision": 0.55,
+          "recall": 0.28205128205128205,
+          "f1": 0.3728813559322034,
+          "macro_clip_f1": 0.32666666666666666
+        },
+        "feet": {
+          "tp": 11,
+          "fp": 17,
+          "fn": 16,
+          "precision": 0.39285714285714285,
+          "recall": 0.4074074074074074,
+          "f1": 0.4,
+          "macro_clip_f1": 0.40181818181818185
+        }
+      }
+    },
+    "zoom_video_with_duplicate_gate": {
+      "added_pose_samples": 402,
+      "metrics": {
+        "all": {
+          "tp": 23,
+          "fp": 27,
+          "fn": 43,
+          "precision": 0.46,
+          "recall": 0.3484848484848485,
+          "f1": 0.39655172413793105,
+          "macro_clip_f1": 0.36595763656633223
+        },
+        "hands": {
+          "tp": 12,
+          "fp": 9,
+          "fn": 27,
+          "precision": 0.5714285714285714,
+          "recall": 0.3076923076923077,
+          "f1": 0.4,
+          "macro_clip_f1": 0.3466666666666667
+        },
+        "feet": {
+          "tp": 11,
+          "fp": 18,
+          "fn": 16,
+          "precision": 0.3793103448275862,
+          "recall": 0.4074074074074074,
+          "f1": 0.39285714285714285,
+          "macro_clip_f1": 0.39896103896103896
+        }
+      }
+    }
+  }
+}

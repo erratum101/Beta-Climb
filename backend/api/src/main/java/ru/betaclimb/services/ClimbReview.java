@@ -36,9 +36,11 @@ public class ClimbReview {
     private final AttemptRepository attempts;
     private final ObjectMapper json;
     private final DeepseekProperties properties;
-    private final HttpClient http = HttpClient.newBuilder()
-            .connectTimeout(Duration.ofSeconds(10))
-            .build();
+    private final HttpClient http;
+
+    public boolean available() {
+        return properties.frameReviewAvailable();
+    }
 
     public void start(
             UUID id,
@@ -65,17 +67,6 @@ public class ClimbReview {
         double duration = durationSec > 0 && durationSec < 3600 ? durationSec : 8;
 
         try {
-            if (properties.apiKey().isBlank()) {
-                attempts.publishReview(
-                        id,
-                        "failed",
-                        duration,
-                        "{}",
-                        "Не задан ключ DeepSeek, разбор кадра невозможен."
-                );
-                return;
-            }
-
             attempts.markStage(id, "movement");
             String answer = ask(frame, profile);
 
@@ -124,18 +115,14 @@ public class ClimbReview {
                 Опыт: %s. Дисциплины: %s.
                 """.formatted(profile.experience(), String.join(", ", profile.disciplines()));
 
-        if (frame == null || frame.length == 0) {
-            user.put("content", prompt);
-        } else {
-            ArrayNode content = user.putArray("content");
-            content.addObject()
-                    .put("type", "text")
-                    .put("text", prompt);
-            content.addObject()
-                    .put("type", "image_url")
-                    .putObject("image_url")
-                    .put("url", "data:image/jpeg;base64," + Base64.getEncoder().encodeToString(frame));
-        }
+        ArrayNode promptParts = user.putArray("content");
+        promptParts.addObject()
+                .put("type", "text")
+                .put("text", prompt);
+        promptParts.addObject()
+                .put("type", "image_url")
+                .putObject("image_url")
+                .put("url", "data:image/jpeg;base64," + Base64.getEncoder().encodeToString(frame));
 
         HttpRequest request = HttpRequest.newBuilder(ENDPOINT)
                 .timeout(Duration.ofSeconds(90))

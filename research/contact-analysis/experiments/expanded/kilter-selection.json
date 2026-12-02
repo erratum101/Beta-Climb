@@ -1,0 +1,183 @@
+{
+  "revision": "ce5449e0c9908af77e9cd2d6209a45e354b97b18",
+  "eligible": 83,
+  "rule": "quality good, frame count / native fps <=59.5; deterministic SHA256 beta-climb-v1/id, round-robin uploader with one per distinct route",
+  "rows": [
+    {
+      "id": "Rdk_1sbf8vU",
+      "climb_name": "it’s fine",
+      "climb_angle_deg": 40.0,
+      "source_url": "https://www.youtube.com/watch?v=Rdk_1sbf8vU",
+      "source_uploader": "Giojzi",
+      "source_platform": "youtube",
+      "quality": "good",
+      "fps": 30.0,
+      "frames": 982
+    },
+    {
+      "id": "DTGZbB7klec",
+      "climb_name": "Impressions",
+      "climb_angle_deg": 60.0,
+      "source_url": "https://www.instagram.com/p/DTGZbB7klec/",
+      "source_uploader": "hudsonboardaccount",
+      "source_platform": "instagram",
+      "quality": "good",
+      "fps": 30.0,
+      "frames": 1040
+    },
+    {
+      "id": "DR7P_B5EcPL",
+      "climb_name": "Amagamma",
+      "climb_angle_deg": 40.0,
+      "source_url": "https://www.instagram.com/reel/DR7P_B5EcPL/",
+      "source_uploader": "pancho_board_account",
+      "source_platform": "instagram",
+      "quality": "good",
+      "fps": 30.0,
+      "frames": 667
+    },
+    {
+      "id": "iG6eWNP6Fts",
+      "climb_name": "Try or Dieee",
+      "climb_angle_deg": 40.0,
+      "source_url": "https://www.youtube.com/watch?v=iG6eWNP6Fts",
+      "source_uploader": "BoulderLethics",
+      "source_platform": "youtube",
+      "quality": "good",
+      "fps": 29.97002997002997,
+      "frames": 1147
+    },
+    {
+      "id": "XkEWU6mtQ6g",
+      "climb_name": "Worlds Bicker",
+      "climb_angle_deg": 45.0,
+      "source_url": "https://www.youtube.com/watch?v=XkEWU6mtQ6g",
+      "source_uploader": null,
+      "source_platform": "youtube",
+      "quality": "good",
+      "fps": 30.00058028201706,
+      "frames": 1034
+    },
+    {
+      "id": "DQP80iAEhQM",
+      "climb_name": "$10 beer and massage",
+      "climb_angle_deg": 40.0,
+      "source_url": "https://www.instagram.com/p/DQP80iAEhQM/",
+      "source_uploader": "narclimbs",
+      "source_platform": "instagram",
+      "quality": "good",
+      "fps": 30.0,
+      "frames": 798
+    },
+    {
+      "id": "DQI_6vfjraN",
+      "climb_name": "Tigger!",
+      "climb_angle_deg": 40.0,
+      "source_url": "https://www.instagram.com/p/DQI_6vfjraN/",
+      "source_uploader": "cy_pull_harder",
+      "source_platform": "instagram",
+      "quality": "good",
+      "fps": 30.0,
+      "frames": 1304
+    },
+    {
+      "id": "DJRzpgBJShm",
+      "climb_name": "Children Under the Stairs",
+      "climb_angle_deg": 40.0,
+      "source_url": "https://www.instagram.com/reel/DJRzpgBJShm/",
+      "source_uploader": "vietgirlclimbs",
+      "source_platform": "instagram",
+      "quality": "good",
+      "fps": 30.0,
+      "frames": 810
+    },
+    {
+      "id": "DSdpEXVDhxC",
+      "climb_name": "Intro to Crimps 2.0",
+      "climb_angle_deg": 60.0,
+      "source_url": "https://www.instagram.com/p/DSdpEXVDhxC/",
+      "source_uploader": "tradam.yaks_climbingbeta",
+      "source_platform": "instagram",
+      "quality": "good",
+      "fps": 30.0,
+      "frames": 890
+    },
+    {
+      "id": "xaXYjXPG_u4",
+      "climb_name": "Arrested Particulate",
+      "climb_angle_deg": 25.0,
+      "source_url": "https://www.youtube.com/watch?v=xaXYjXPG_u4",
+      "source_uploader": "Auden Alsop",
+      "source_platform": "youtube",
+      "quality": "good",
+      "fps": 30.0,
+      "frames": 854
+    },
+    {
+      "id": "DS_VQKrj2A7",
+      "climb_name": "BOSHYMAN",
+      "climb_angle_deg": 50.0,
+      "source_url": "https://www.instagram.com/reel/DS_VQKrj2A7/",
+      "source_uploader": "eli.board_",
+      "source_platform": "instagram",
+      "quality": "good",
+      "fps": 30.0,
+      "frames": 1241
+    },
+    {
+      "id": "DRsg1higiYf",
+      "climb_name": "Tyler the Creator = goat",
+      "climb_angle_deg": 40.0,
+      "source_url": "https://www.instagram.com/p/DRsg1higiYf/",
+      "source_uploader": "adri_myer",
+      "source_platform": "instagram",
+      "quality": "good",
+      "fps": 30.0,
+      "frames": 1165
+    },
+    {
+      "id": "_vnaFzeWmUs",
+      "climb_name": "under the dyno",
+      "climb_angle_deg": 40.0,
+      "source_url": "https://www.youtube.com/watch?v=_vnaFzeWmUs",
+      "source_uploader": "Chad",
+      "source_platform": "youtube",
+      "quality": "good",
+      "fps": 60.00911992704059,
+      "frames": 1316
+    },
+    {
+      "id": "C3BxhJYRcS9",
+      "climb_name": "Can You Ear Me Now?",
+      "climb_angle_deg": 40.0,
+      "source_url": "https://www.instagram.com/reel/C3BxhJYRcS9/",
+      "source_uploader": "netters_on_boardsnrocks",
+      "source_platform": "instagram",
+      "quality": "good",
+      "fps": 30.0,
+      "frames": 637
+    },
+    {
+      "id": "DSiIcAmDBki",
+      "climb_name": "Bananahands🍌",
+      "climb_angle_deg": 50.0,
+      "source_url": "https://www.instagram.com/reel/DSiIcAmDBki/",
+      "source_uploader": "prune_martinoty",
+      "source_platform": "instagram",
+      "quality": "good",
+      "fps": 30.0,
+      "frames": 1024
+    },
+    {
+      "id": "DSqnp4lAUQC",
+      "climb_name": "langmack proj 1",
+      "climb_angle_deg": 50.0,
+      "source_url": "https://www.instagram.com/p/DSqnp4lAUQC/",
+      "source_uploader": "adoyle_board",
+      "source_platform": "instagram",
+      "quality": "good",
+      "fps": 30.0,
+      "frames": 731
+    }
+  ]
+}

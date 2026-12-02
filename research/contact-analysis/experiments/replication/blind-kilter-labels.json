@@ -1,0 +1,481 @@
+{
+  "protocol": {
+    "sample": "Alphabetical positions 1, 8, and 16 in the 16 new IDs. 20%, 40%, 60%, and 80% of each video duration rounded to nearest second; all four anatomical limbs at each time.",
+    "labels": "One independent visual pass by an AI assistant without reference to worker results, pose estimates, Real2Sim labels or route databases for these clips. The annotator inspected raw RGB crops at the time and nearby frames, and views of uncovered holds at other times. AI visual interpretation, no human or second adjudication.",
+    "geometry": "Hand-drawn bounds approximate the physical extent of the hold in a clean RGB frame. Coordinates normalized against entire frame. One held position observed repeatedly counts once per point, so samples are not independent events.",
+    "states": "contact = visually identifiable target hold; air = visibly swinging/travelling without support on a hold; occluded = target or distal limb hidden; ambiguous = could not distinguish support, candidate holds or side reliably. Only contact and air enter accuracy.",
+    "comparison": "At t check a half-open predicted event interval [startSec,endSec) for that anatomical limb. A hold hit requires the associated predicted box to overlap the drawn box with IoU >= 0.30. Air match requires no predicted hold for that limb at t. Report hold hits, wrong, absent and air matches separately. Do not count ambiguous or occluded.",
+    "coordinates": "x,y fractions in [0,1], origin top-left; bbox in xyxy order. Centre is the arithmetic centre of the human-readable independent mark. No board map IDs used."
+  },
+  "clips": [
+    {
+      "id": "DPaHl5lj_tg",
+      "sourceSha256": "37ab1e1db62e4adaad7c9568207f4fe2b8ec27a5885f5b8c1c8f6bd3aafa351e",
+      "dimensions": [
+        360,
+        640
+      ],
+      "fps": 30,
+      "holds": {
+        "upper_start": {
+          "bbox": [
+            0.6342593,
+            0.6315104,
+            0.6689815,
+            0.6497396
+          ],
+          "center": [
+            0.6516204,
+            0.640625
+          ]
+        },
+        "round_blue": {
+          "bbox": [
+            0.3310185,
+            0.5091146,
+            0.3587963,
+            0.5234375
+          ],
+          "center": [
+            0.3449074,
+            0.516276
+          ]
+        },
+        "upper_blue": {
+          "bbox": [
+            0.1944444,
+            0.4752604,
+            0.2222222,
+            0.4921875
+          ],
+          "center": [
+            0.2083333,
+            0.483724
+          ]
+        },
+        "near_top": {
+          "bbox": [
+            0.1736111,
+            0.3632812,
+            0.2060185,
+            0.3802083
+          ],
+          "center": [
+            0.1898148,
+            0.3717448
+          ]
+        }
+      },
+      "samples": [
+        {
+          "t": 4,
+          "sourceFrame": 120,
+          "limbs": {
+            "leftHand": {
+              "state": "occluded"
+            },
+            "rightHand": {
+              "state": "contact",
+              "target": "upper_start"
+            },
+            "leftFoot": {
+              "state": "ambiguous"
+            },
+            "rightFoot": {
+              "state": "ambiguous"
+            }
+          }
+        },
+        {
+          "t": 9,
+          "sourceFrame": 270,
+          "limbs": {
+            "leftHand": {
+              "state": "occluded"
+            },
+            "rightHand": {
+              "state": "contact",
+              "target": "round_blue"
+            },
+            "leftFoot": {
+              "state": "ambiguous"
+            },
+            "rightFoot": {
+              "state": "ambiguous"
+            }
+          }
+        },
+        {
+          "t": 13,
+          "sourceFrame": 390,
+          "limbs": {
+            "leftHand": {
+              "state": "contact",
+              "target": "upper_blue"
+            },
+            "rightHand": {
+              "state": "contact",
+              "target": "round_blue"
+            },
+            "leftFoot": {
+              "state": "ambiguous"
+            },
+            "rightFoot": {
+              "state": "ambiguous"
+            }
+          }
+        },
+        {
+          "t": 18,
+          "sourceFrame": 540,
+          "limbs": {
+            "leftHand": {
+              "state": "occluded"
+            },
+            "rightHand": {
+              "state": "contact",
+              "target": "near_top"
+            },
+            "leftFoot": {
+              "state": "ambiguous"
+            },
+            "rightFoot": {
+              "state": "ambiguous"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "DRne5nDggTb",
+      "sourceSha256": "bf9cd6f49f1f5796f0742519db593e2784c321e6c60b421605105f619cfa91f4",
+      "dimensions": [
+        720,
+        1280
+      ],
+      "fps": 30,
+      "holds": {
+        "start_low": {
+          "bbox": [
+            0.2986111,
+            0.6588542,
+            0.337963,
+            0.6783854
+          ],
+          "center": [
+            0.318287,
+            0.6686198
+          ]
+        },
+        "start_high": {
+          "bbox": [
+            0.4652778,
+            0.6445312,
+            0.5023148,
+            0.6627604
+          ],
+          "center": [
+            0.4837963,
+            0.6536458
+          ]
+        },
+        "left_jug": {
+          "bbox": [
+            0.0555556,
+            0.5299479,
+            0.1018519,
+            0.5533854
+          ],
+          "center": [
+            0.0787037,
+            0.5416667
+          ]
+        },
+        "small_white_low": {
+          "bbox": [
+            0.0474537,
+            0.7643229,
+            0.0694444,
+            0.7760417
+          ],
+          "center": [
+            0.0584491,
+            0.7701823
+          ]
+        },
+        "small_blue": {
+          "bbox": [
+            0.375,
+            0.4869792,
+            0.3888889,
+            0.5
+          ],
+          "center": [
+            0.3819444,
+            0.4934896
+          ]
+        },
+        "small_white_high": {
+          "bbox": [
+            0.1087963,
+            0.5247396,
+            0.1296296,
+            0.5351562
+          ],
+          "center": [
+            0.119213,
+            0.5299479
+          ]
+        }
+      },
+      "samples": [
+        {
+          "t": 7,
+          "sourceFrame": 210,
+          "limbs": {
+            "leftHand": {
+              "state": "contact",
+              "target": "start_high"
+            },
+            "rightHand": {
+              "state": "contact",
+              "target": "start_low"
+            },
+            "leftFoot": {
+              "state": "air"
+            },
+            "rightFoot": {
+              "state": "air"
+            }
+          }
+        },
+        {
+          "t": 13,
+          "sourceFrame": 390,
+          "limbs": {
+            "leftHand": {
+              "state": "contact",
+              "target": "left_jug"
+            },
+            "rightHand": {
+              "state": "contact",
+              "target": "start_low"
+            },
+            "leftFoot": {
+              "state": "contact",
+              "target": "small_white_low"
+            },
+            "rightFoot": {
+              "state": "ambiguous"
+            }
+          }
+        },
+        {
+          "t": 20,
+          "sourceFrame": 600,
+          "limbs": {
+            "leftHand": {
+              "state": "contact",
+              "target": "left_jug"
+            },
+            "rightHand": {
+              "state": "contact",
+              "target": "small_blue"
+            },
+            "leftFoot": {
+              "state": "contact",
+              "target": "small_white_low"
+            },
+            "rightFoot": {
+              "state": "contact",
+              "target": "start_low"
+            }
+          }
+        },
+        {
+          "t": 26,
+          "sourceFrame": 780,
+          "limbs": {
+            "leftHand": {
+              "state": "air"
+            },
+            "rightHand": {
+              "state": "occluded"
+            },
+            "leftFoot": {
+              "state": "contact",
+              "target": "small_white_high"
+            },
+            "rightFoot": {
+              "state": "air"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "u2Wp6Gt0fII",
+      "sourceSha256": "f1e2942fcb753b5072d3a356fd45601314c038f541f8150237b2fe1ef1e6bfb7",
+      "dimensions": [
+        1920,
+        1080
+      ],
+      "fps": 60,
+      "holds": {
+        "short_edge": {
+          "bbox": [
+            0.6682927,
+            0.4577007,
+            0.6829268,
+            0.4750542
+          ],
+          "center": [
+            0.6756098,
+            0.4663774
+          ]
+        },
+        "upper_right": {
+          "bbox": [
+            0.7170732,
+            0.2906725,
+            0.7329268,
+            0.3232104
+          ],
+          "center": [
+            0.725,
+            0.3069414
+          ]
+        },
+        "round_foot": {
+          "bbox": [
+            0.6365854,
+            0.5596529,
+            0.6512195,
+            0.5878525
+          ],
+          "center": [
+            0.6439024,
+            0.5737527
+          ]
+        },
+        "high_left": {
+          "bbox": [
+            0.65,
+            0.1670282,
+            0.6695122,
+            0.1930586
+          ],
+          "center": [
+            0.6597561,
+            0.1800434
+          ]
+        },
+        "finish": {
+          "bbox": [
+            0.4682927,
+            0.0715835,
+            0.4902439,
+            0.1019523
+          ],
+          "center": [
+            0.4792683,
+            0.0867679
+          ]
+        },
+        "row_top": {
+          "bbox": [
+            0.5768293,
+            0.1279826,
+            0.6,
+            0.1561822
+          ],
+          "center": [
+            0.5884146,
+            0.1420824
+          ]
+        }
+      },
+      "samples": [
+        {
+          "t": 5,
+          "sourceFrame": 300,
+          "limbs": {
+            "leftHand": {
+              "state": "contact",
+              "target": "short_edge"
+            },
+            "rightHand": {
+              "state": "occluded"
+            },
+            "leftFoot": {
+              "state": "ambiguous"
+            },
+            "rightFoot": {
+              "state": "ambiguous"
+            }
+          }
+        },
+        {
+          "t": 11,
+          "sourceFrame": 660,
+          "limbs": {
+            "leftHand": {
+              "state": "contact",
+              "target": "short_edge"
+            },
+            "rightHand": {
+              "state": "contact",
+              "target": "upper_right"
+            },
+            "leftFoot": {
+              "state": "ambiguous"
+            },
+            "rightFoot": {
+              "state": "occluded"
+            }
+          }
+        },
+        {
+          "t": 16,
+          "sourceFrame": 960,
+          "limbs": {
+            "leftHand": {
+              "state": "contact",
+              "target": "high_left"
+            },
+            "rightHand": {
+              "state": "occluded"
+            },
+            "leftFoot": {
+              "state": "ambiguous"
+            },
+            "rightFoot": {
+              "state": "contact",
+              "target": "round_foot"
+            }
+          }
+        },
+        {
+          "t": 22,
+          "sourceFrame": 1320,
+          "limbs": {
+            "leftHand": {
+              "state": "contact",
+              "target": "finish"
+            },
+            "rightHand": {
+              "state": "contact",
+              "target": "row_top"
+            },
+            "leftFoot": {
+              "state": "air"
+            },
+            "rightFoot": {
+              "state": "air"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

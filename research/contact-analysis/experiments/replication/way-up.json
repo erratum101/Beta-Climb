@@ -1,0 +1,1735 @@
+{
+  "source": "https://zenodo.org/records/15196867",
+  "baseline": "Saved MatchContactsTask events of the previous working tree. Camera assessed at each 10 Hz pose sample.",
+  "candidate": "Replayed current match_contacts on the identical cached wall and pose.",
+  "metric": "One-to-one same limb and hold, box IoU >= 0.30, temporal IoU >= 0.50. Micro-averaged event counts.",
+  "decoderSha256": "9d5d046d61ea79bbe963d74d99ab9108eb70c207965df7789d2ec0d7f66efb21",
+  "summary": {
+    "dev": {
+      "baseline": {
+        "all": {
+          "tp": 117,
+          "fp": 32,
+          "fn": 61,
+          "precision": 0.785234899328859,
+          "recall": 0.6573033707865169,
+          "f1": 0.7155963302752294,
+          "macro_clip_f1": 0.7214876338815062
+        },
+        "hands": {
+          "tp": 57,
+          "fp": 31,
+          "fn": 32,
+          "precision": 0.6477272727272727,
+          "recall": 0.6404494382022472,
+          "f1": 0.6440677966101694,
+          "macro_clip_f1": 0.6509250309092953
+        },
+        "feet": {
+          "tp": 60,
+          "fp": 1,
+          "fn": 29,
+          "precision": 0.9836065573770492,
+          "recall": 0.6741573033707865,
+          "f1": 0.8,
+          "macro_clip_f1": 0.8028540305010893
+        }
+      },
+      "candidate": {
+        "all": {
+          "tp": 124,
+          "fp": 37,
+          "fn": 54,
+          "precision": 0.7701863354037267,
+          "recall": 0.6966292134831461,
+          "f1": 0.7315634218289085,
+          "macro_clip_f1": 0.7347434807332832
+        },
+        "hands": {
+          "tp": 61,
+          "fp": 33,
+          "fn": 28,
+          "precision": 0.648936170212766,
+          "recall": 0.6853932584269663,
+          "f1": 0.6666666666666666,
+          "macro_clip_f1": 0.6700398947457771
+        },
+        "feet": {
+          "tp": 63,
+          "fp": 4,
+          "fn": 26,
+          "precision": 0.9402985074626866,
+          "recall": 0.7078651685393258,
+          "f1": 0.8076923076923077,
+          "macro_clip_f1": 0.8072361647361648
+        }
+      }
+    },
+    "validation": {
+      "baseline": {
+        "all": {
+          "tp": 83,
+          "fp": 23,
+          "fn": 48,
+          "precision": 0.7830188679245284,
+          "recall": 0.6335877862595419,
+          "f1": 0.70042194092827,
+          "macro_clip_f1": 0.7162041326908821
+        },
+        "hands": {
+          "tp": 45,
+          "fp": 19,
+          "fn": 25,
+          "precision": 0.703125,
+          "recall": 0.6428571428571429,
+          "f1": 0.6716417910447762,
+          "macro_clip_f1": 0.6979782830143696
+        },
+        "feet": {
+          "tp": 38,
+          "fp": 4,
+          "fn": 23,
+          "precision": 0.9047619047619048,
+          "recall": 0.6229508196721312,
+          "f1": 0.7378640776699029,
+          "macro_clip_f1": 0.7481481481481482
+        }
+      },
+      "candidate": {
+        "all": {
+          "tp": 93,
+          "fp": 22,
+          "fn": 38,
+          "precision": 0.808695652173913,
+          "recall": 0.7099236641221374,
+          "f1": 0.7560975609756098,
+          "macro_clip_f1": 0.7680175642126061
+        },
+        "hands": {
+          "tp": 49,
+          "fp": 18,
+          "fn": 21,
+          "precision": 0.7313432835820896,
+          "recall": 0.7,
+          "f1": 0.7153284671532847,
+          "macro_clip_f1": 0.7423400673400673
+        },
+        "feet": {
+          "tp": 44,
+          "fp": 4,
+          "fn": 17,
+          "precision": 0.9166666666666666,
+          "recall": 0.7213114754098361,
+          "f1": 0.8073394495412844,
+          "macro_clip_f1": 0.8098589075581055
+        }
+      }
+    },
+    "test": {
+      "baseline": {
+        "all": {
+          "tp": 148,
+          "fp": 67,
+          "fn": 72,
+          "precision": 0.6883720930232559,
+          "recall": 0.6727272727272727,
+          "f1": 0.6804597701149425,
+          "macro_clip_f1": 0.6791060925867994
+        },
+        "hands": {
+          "tp": 82,
+          "fp": 55,
+          "fn": 28,
+          "precision": 0.5985401459854015,
+          "recall": 0.7454545454545455,
+          "f1": 0.6639676113360324,
+          "macro_clip_f1": 0.6597272559481863
+        },
+        "feet": {
+          "tp": 66,
+          "fp": 12,
+          "fn": 44,
+          "precision": 0.8461538461538461,
+          "recall": 0.6,
+          "f1": 0.7021276595744681,
+          "macro_clip_f1": 0.7146176094959057
+        }
+      },
+      "candidate": {
+        "all": {
+          "tp": 157,
+          "fp": 59,
+          "fn": 63,
+          "precision": 0.7268518518518519,
+          "recall": 0.7136363636363636,
+          "f1": 0.7201834862385321,
+          "macro_clip_f1": 0.7178818529509142
+        },
+        "hands": {
+          "tp": 84,
+          "fp": 45,
+          "fn": 26,
+          "precision": 0.6511627906976745,
+          "recall": 0.7636363636363637,
+          "f1": 0.702928870292887,
+          "macro_clip_f1": 0.6962876518170927
+        },
+        "feet": {
+          "tp": 73,
+          "fp": 14,
+          "fn": 37,
+          "precision": 0.8390804597701149,
+          "recall": 0.6636363636363637,
+          "f1": 0.7411167512690355,
+          "macro_clip_f1": 0.7506783068130302
+        }
+      }
+    },
+    "extra": {
+      "baseline": {
+        "all": {
+          "tp": 165,
+          "fp": 51,
+          "fn": 91,
+          "precision": 0.7638888888888888,
+          "recall": 0.64453125,
+          "f1": 0.6991525423728814,
+          "macro_clip_f1": 0.6930416656234071
+        },
+        "hands": {
+          "tp": 95,
+          "fp": 44,
+          "fn": 41,
+          "precision": 0.6834532374100719,
+          "recall": 0.6985294117647058,
+          "f1": 0.6909090909090909,
+          "macro_clip_f1": 0.6828000451693832
+        },
+        "feet": {
+          "tp": 70,
+          "fp": 7,
+          "fn": 50,
+          "precision": 0.9090909090909091,
+          "recall": 0.5833333333333334,
+          "f1": 0.7106598984771574,
+          "macro_clip_f1": 0.7065954283811428
+        }
+      },
+      "candidate": {
+        "all": {
+          "tp": 174,
+          "fp": 41,
+          "fn": 82,
+          "precision": 0.8093023255813954,
+          "recall": 0.6796875,
+          "f1": 0.7388535031847133,
+          "macro_clip_f1": 0.7353699040893321
+        },
+        "hands": {
+          "tp": 99,
+          "fp": 30,
+          "fn": 37,
+          "precision": 0.7674418604651163,
+          "recall": 0.7279411764705882,
+          "f1": 0.7471698113207547,
+          "macro_clip_f1": 0.7424965561947978
+        },
+        "feet": {
+          "tp": 75,
+          "fp": 11,
+          "fn": 45,
+          "precision": 0.872093023255814,
+          "recall": 0.625,
+          "f1": 0.7281553398058253,
+          "macro_clip_f1": 0.724983468460698
+        }
+      }
+    },
+    "test_and_extra": {
+      "baseline": {
+        "all": {
+          "tp": 313,
+          "fp": 118,
+          "fn": 163,
+          "precision": 0.7262180974477959,
+          "recall": 0.657563025210084,
+          "f1": 0.6901874310915105,
+          "macro_clip_f1": 0.6866098626834343
+        },
+        "hands": {
+          "tp": 177,
+          "fp": 99,
+          "fn": 69,
+          "precision": 0.6413043478260869,
+          "recall": 0.7195121951219512,
+          "f1": 0.6781609195402298,
+          "macro_clip_f1": 0.6721510655288306
+        },
+        "feet": {
+          "tp": 136,
+          "fp": 19,
+          "fn": 94,
+          "precision": 0.8774193548387097,
+          "recall": 0.591304347826087,
+          "f1": 0.7064935064935065,
+          "macro_clip_f1": 0.7102979735110332
+        }
+      },
+      "candidate": {
+        "all": {
+          "tp": 331,
+          "fp": 100,
+          "fn": 145,
+          "precision": 0.7679814385150812,
+          "recall": 0.6953781512605042,
+          "f1": 0.7298787210584344,
+          "macro_clip_f1": 0.7272984958716009
+        },
+        "hands": {
+          "tp": 183,
+          "fp": 75,
+          "fn": 63,
+          "precision": 0.7093023255813954,
+          "recall": 0.7439024390243902,
+          "f1": 0.7261904761904762,
+          "macro_clip_f1": 0.7211693695589338
+        },
+        "feet": {
+          "tp": 148,
+          "fp": 25,
+          "fn": 82,
+          "precision": 0.8554913294797688,
+          "recall": 0.6434782608695652,
+          "f1": 0.7344913151364765,
+          "macro_clip_f1": 0.7368426246233128
+        }
+      }
+    },
+    "all": {
+      "baseline": {
+        "all": {
+          "tp": 513,
+          "fp": 173,
+          "fn": 272,
+          "precision": 0.7478134110787172,
+          "recall": 0.6535031847133758,
+          "f1": 0.6974847042828008,
+          "macro_clip_f1": 0.6999174052298047
+        },
+        "hands": {
+          "tp": 279,
+          "fp": 149,
+          "fn": 126,
+          "precision": 0.6518691588785047,
+          "recall": 0.6888888888888889,
+          "f1": 0.6698679471788715,
+          "macro_clip_f1": 0.672022824476307
+        },
+        "feet": {
+          "tp": 234,
+          "fp": 24,
+          "fn": 146,
+          "precision": 0.9069767441860465,
+          "recall": 0.6157894736842106,
+          "f1": 0.7335423197492164,
+          "macro_clip_f1": 0.7382152909427941
+        }
+      },
+      "candidate": {
+        "all": {
+          "tp": 548,
+          "fp": 159,
+          "fn": 237,
+          "precision": 0.7751060820367751,
+          "recall": 0.6980891719745222,
+          "f1": 0.7345844504021448,
+          "macro_clip_f1": 0.7363940048567114
+        },
+        "hands": {
+          "tp": 293,
+          "fp": 126,
+          "fn": 112,
+          "precision": 0.6992840095465394,
+          "recall": 0.7234567901234568,
+          "f1": 0.7111650485436893,
+          "macro_clip_f1": 0.7133982521525134
+        },
+        "feet": {
+          "tp": 255,
+          "fp": 33,
+          "fn": 125,
+          "precision": 0.8854166666666666,
+          "recall": 0.6710526315789473,
+          "f1": 0.7634730538922155,
+          "macro_clip_f1": 0.7661168442734688
+        }
+      }
+    }
+  },
+  "clips": {
+    "p2a_orange": {
+      "split": "dev",
+      "sha256": {
+        "segment_holds": "3fa8bca3744d5ed7eb5028bdbf51a876cab6875ccafcf9f3950b0d589e9c11d9",
+        "track_pose": "3c8792444660ac246833b73004584ce8b8140a8052804126c013197ea269c752",
+        "match_contacts": "c716f0b2eb099cfd691ae7a175318cc95afbc9c36a99c81796286453a58971a5",
+        "holdUsage.csv": "dfed839c801db846f3c5b0627f15b97eaa48b4f0f2f02d7f19fdb86209b09884",
+        "routeAnnotation.json": "f9bc889d86ffa901dac241fcf410e76a624f7a9832d27750b25388790ed0bd99"
+      },
+      "baseline": {
+        "all": {
+          "tp": 21,
+          "fp": 10,
+          "fn": 19,
+          "precision": 0.6774193548387096,
+          "recall": 0.525,
+          "f1": 0.5915492957746479
+        },
+        "hands": {
+          "tp": 10,
+          "fp": 10,
+          "fn": 11,
+          "precision": 0.5,
+          "recall": 0.47619047619047616,
+          "f1": 0.4878048780487805
+        },
+        "feet": {
+          "tp": 11,
+          "fp": 0,
+          "fn": 8,
+          "precision": 1.0,
+          "recall": 0.5789473684210527,
+          "f1": 0.7333333333333334
+        }
+      },
+      "candidate": {
+        "all": {
+          "tp": 26,
+          "fp": 10,
+          "fn": 14,
+          "precision": 0.7222222222222222,
+          "recall": 0.65,
+          "f1": 0.6842105263157895
+        },
+        "hands": {
+          "tp": 13,
+          "fp": 10,
+          "fn": 8,
+          "precision": 0.5652173913043478,
+          "recall": 0.6190476190476191,
+          "f1": 0.5909090909090909
+        },
+        "feet": {
+          "tp": 13,
+          "fp": 0,
+          "fn": 6,
+          "precision": 1.0,
+          "recall": 0.6842105263157895,
+          "f1": 0.8125000000000001
+        }
+      }
+    },
+    "p3_orange": {
+      "split": "dev",
+      "sha256": {
+        "segment_holds": "27c0ac2de880e97c635053f594c8cbb99a82e9f7c90a08e9b3d4f6313cde0d72",
+        "track_pose": "26c12d6d7e8feb4546c639ee44cd1b7f9aeecd43acefb908350e1eccc1ef3121",
+        "match_contacts": "00a5f41baa2aa5e7f88610267cee6f02a3800f753f0369e99aeef615f78da209",
+        "holdUsage.csv": "769a5ddf6fbcb3c9187be0ba25df7944059b1d98f3ad9768e6d5ddb892e5ba84",
+        "routeAnnotation.json": "a79a5d4ed9d07dc5149e967e4eafcb6683105fb561bbb3d08e17828cc0347f10"
+      },
+      "baseline": {
+        "all": {
+          "tp": 21,
+          "fp": 2,
+          "fn": 14,
+          "precision": 0.9130434782608695,
+          "recall": 0.6,
+          "f1": 0.7241379310344828
+        },
+        "hands": {
+          "tp": 11,
+          "fp": 2,
+          "fn": 7,
+          "precision": 0.8461538461538461,
+          "recall": 0.6111111111111112,
+          "f1": 0.7096774193548387
+        },
+        "feet": {
+          "tp": 10,
+          "fp": 0,
+          "fn": 7,
+          "precision": 1.0,
+          "recall": 0.5882352941176471,
+          "f1": 0.7407407407407407
+        }
+      },
+      "candidate": {
+        "all": {
+          "tp": 22,
+          "fp": 6,
+          "fn": 13,
+          "precision": 0.7857142857142857,
+          "recall": 0.6285714285714286,
+          "f1": 0.6984126984126985
+        },
+        "hands": {
+          "tp": 11,
+          "fp": 6,
+          "fn": 7,
+          "precision": 0.6470588235294118,
+          "recall": 0.6111111111111112,
+          "f1": 0.6285714285714287
+        },
+        "feet": {
+          "tp": 11,
+          "fp": 0,
+          "fn": 6,
+          "precision": 1.0,
+          "recall": 0.6470588235294118,
+          "f1": 0.7857142857142858
+        }
+      }
+    },
+    "p4_green": {
+      "split": "dev",
+      "sha256": {
+        "segment_holds": "f702f30e8bde3c379d341391eb5851c18af44835e5f81f4b7dcb637d551f6952",
+        "track_pose": "f6d2f8dcb0e933188900e01676975a4ae778564202353e1d703649ca9faffac8",
+        "match_contacts": "3751d92df034157e5add91856e4c954c94cd154e0a282497b96f104a6682adbd",
+        "holdUsage.csv": "408a9e9b3814bab29c0f090322b9a21eae4d121ddd3d4e6cd80144f79ed44c70",
+        "routeAnnotation.json": "bfe6059b298c8e2dec98ca0b5c9aa49d12fbf91afbe8d92157bc1ac95dede35b"
+      },
+      "baseline": {
+        "all": {
+          "tp": 26,
+          "fp": 1,
+          "fn": 6,
+          "precision": 0.9629629629629629,
+          "recall": 0.8125,
+          "f1": 0.8813559322033898
+        },
+        "hands": {
+          "tp": 15,
+          "fp": 1,
+          "fn": 4,
+          "precision": 0.9375,
+          "recall": 0.7894736842105263,
+          "f1": 0.8571428571428572
+        },
+        "feet": {
+          "tp": 11,
+          "fp": 0,
+          "fn": 2,
+          "precision": 1.0,
+          "recall": 0.8461538461538461,
+          "f1": 0.9166666666666666
+        }
+      },
+      "candidate": {
+        "all": {
+          "tp": 25,
+          "fp": 1,
+          "fn": 7,
+          "precision": 0.9615384615384616,
+          "recall": 0.78125,
+          "f1": 0.8620689655172413
+        },
+        "hands": {
+          "tp": 15,
+          "fp": 0,
+          "fn": 4,
+          "precision": 1.0,
+          "recall": 0.7894736842105263,
+          "f1": 0.8823529411764706
+        },
+        "feet": {
+          "tp": 10,
+          "fp": 1,
+          "fn": 3,
+          "precision": 0.9090909090909091,
+          "recall": 0.7692307692307693,
+          "f1": 0.8333333333333333
+        }
+      }
+    },
+    "p6_orange": {
+      "split": "dev",
+      "sha256": {
+        "segment_holds": "5084e05e82d9a18bbbec3536f5d82684eef1cf8eff530aeef1b7fd460e1b2888",
+        "track_pose": "597f261bf068af0d9d4911f769127e445ad59211b1944644c4941c4f4aa5d540",
+        "match_contacts": "bc5b5b7f48500b0d6fa7ff6c3648a439dab4d84c6966cb22300a1ad0454cc851",
+        "holdUsage.csv": "ec7ea2534afdb18a822bb69fa786222a36bc90deba635d8dbfef2ffdc7cf24c2",
+        "routeAnnotation.json": "67e75170442c91e6324c6467ef285760f1849f377b4c4253bc5a0e9dbf077c6a"
+      },
+      "baseline": {
+        "all": {
+          "tp": 23,
+          "fp": 8,
+          "fn": 11,
+          "precision": 0.7419354838709677,
+          "recall": 0.6764705882352942,
+          "f1": 0.7076923076923077
+        },
+        "hands": {
+          "tp": 9,
+          "fp": 7,
+          "fn": 5,
+          "precision": 0.5625,
+          "recall": 0.6428571428571429,
+          "f1": 0.6000000000000001
+        },
+        "feet": {
+          "tp": 14,
+          "fp": 1,
+          "fn": 6,
+          "precision": 0.9333333333333333,
+          "recall": 0.7,
+          "f1": 0.8
+        }
+      },
+      "candidate": {
+        "all": {
+          "tp": 20,
+          "fp": 15,
+          "fn": 14,
+          "precision": 0.5714285714285714,
+          "recall": 0.5882352941176471,
+          "f1": 0.5797101449275363
+        },
+        "hands": {
+          "tp": 8,
+          "fp": 12,
+          "fn": 6,
+          "precision": 0.4,
+          "recall": 0.5714285714285714,
+          "f1": 0.47058823529411764
+        },
+        "feet": {
+          "tp": 12,
+          "fp": 3,
+          "fn": 8,
+          "precision": 0.8,
+          "recall": 0.6,
+          "f1": 0.6857142857142857
+        }
+      }
+    },
+    "p7_green": {
+      "split": "dev",
+      "sha256": {
+        "segment_holds": "6df7afd6ac3417e4fc50bc1a4550cd59ca08f4cc14e0853174717ff1996214d7",
+        "track_pose": "01840c3ca9159788b332a5f8507190287dbb30a8fbe4c479b7fcd208ef9274a7",
+        "match_contacts": "02dbdefde40978f08b4a8a4cef5b2fc4260d923c748a663561edc1c72dcc11f5",
+        "holdUsage.csv": "6023aca7e31a6f2b9cfb9c5c48e50c40fe0faf100bb62bc1cb087ea0deed4738",
+        "routeAnnotation.json": "ea89f9124e8465af8ffe0deb5ce5177e9bd5b3a3388551198815a766d858a0d6"
+      },
+      "baseline": {
+        "all": {
+          "tp": 26,
+          "fp": 11,
+          "fn": 11,
+          "precision": 0.7027027027027027,
+          "recall": 0.7027027027027027,
+          "f1": 0.7027027027027027
+        },
+        "hands": {
+          "tp": 12,
+          "fp": 11,
+          "fn": 5,
+          "precision": 0.5217391304347826,
+          "recall": 0.7058823529411765,
+          "f1": 0.6
+        },
+        "feet": {
+          "tp": 14,
+          "fp": 0,
+          "fn": 6,
+          "precision": 1.0,
+          "recall": 0.7,
+          "f1": 0.8235294117647058
+        }
+      },
+      "candidate": {
+        "all": {
+          "tp": 31,
+          "fp": 5,
+          "fn": 6,
+          "precision": 0.8611111111111112,
+          "recall": 0.8378378378378378,
+          "f1": 0.8493150684931507
+        },
+        "hands": {
+          "tp": 14,
+          "fp": 5,
+          "fn": 3,
+          "precision": 0.7368421052631579,
+          "recall": 0.8235294117647058,
+          "f1": 0.7777777777777778
+        },
+        "feet": {
+          "tp": 17,
+          "fp": 0,
+          "fn": 3,
+          "precision": 1.0,
+          "recall": 0.85,
+          "f1": 0.9189189189189189
+        }
+      }
+    },
+    "p5_orange": {
+      "split": "validation",
+      "sha256": {
+        "segment_holds": "7a015a62d3c54a75e37932b6d104215e171a8b03df9a3b500e0e577777335db0",
+        "track_pose": "dd1113863e2a06c2ed3cead68b8121a1b4427b63dedcc1794035b72ce1e498f3",
+        "match_contacts": "35fde47c2c09dc335c16306379c2e90ff6950912f4d5eb6db45df01f13315f51",
+        "holdUsage.csv": "941b012edda3f0957805290dee6a4facf27d53294e6d5d3adc2a665b7445c013",
+        "routeAnnotation.json": "d8e4de926b2904290d6a9ae0cc7da3fb2ce0c80ebd20fde68e7bd66363105abe"
+      },
+      "baseline": {
+        "all": {
+          "tp": 19,
+          "fp": 13,
+          "fn": 20,
+          "precision": 0.59375,
+          "recall": 0.48717948717948717,
+          "f1": 0.5352112676056338
+        },
+        "hands": {
+          "tp": 9,
+          "fp": 11,
+          "fn": 14,
+          "precision": 0.45,
+          "recall": 0.391304347826087,
+          "f1": 0.4186046511627907
+        },
+        "feet": {
+          "tp": 10,
+          "fp": 2,
+          "fn": 6,
+          "precision": 0.8333333333333334,
+          "recall": 0.625,
+          "f1": 0.7142857142857143
+        }
+      },
+      "candidate": {
+        "all": {
+          "tp": 21,
+          "fp": 13,
+          "fn": 18,
+          "precision": 0.6176470588235294,
+          "recall": 0.5384615384615384,
+          "f1": 0.5753424657534247
+        },
+        "hands": {
+          "tp": 10,
+          "fp": 11,
+          "fn": 13,
+          "precision": 0.47619047619047616,
+          "recall": 0.43478260869565216,
+          "f1": 0.4545454545454545
+        },
+        "feet": {
+          "tp": 11,
+          "fp": 2,
+          "fn": 5,
+          "precision": 0.8461538461538461,
+          "recall": 0.6875,
+          "f1": 0.7586206896551724
+        }
+      }
+    },
+    "p5_green": {
+      "split": "validation",
+      "sha256": {
+        "segment_holds": "71a90e7d9639e65e5f903ee8dafcb24133324820e525ed2df516e62f3eb08eec",
+        "track_pose": "fb932eb4eef701b7d85ffe90309811138e7467b3cff7f31c1eb579a147493b96",
+        "match_contacts": "adcff30f0ae759601f094cdd0c9c7c32cf7009a269f755f4ab8a08497237fa68",
+        "holdUsage.csv": "1b668674647ec94d8ef15b8ba31f0beb4c8f526e1fc20aa65b1c50dab3d0039c",
+        "routeAnnotation.json": "13a7d9d86c0aa2abc2e2a29a71847c9254560fb073deb35e69a7ef203a9863cd"
+      },
+      "baseline": {
+        "all": {
+          "tp": 18,
+          "fp": 1,
+          "fn": 8,
+          "precision": 0.9473684210526315,
+          "recall": 0.6923076923076923,
+          "f1": 0.7999999999999999
+        },
+        "hands": {
+          "tp": 9,
+          "fp": 1,
+          "fn": 6,
+          "precision": 0.9,
+          "recall": 0.6,
+          "f1": 0.7200000000000001
+        },
+        "feet": {
+          "tp": 9,
+          "fp": 0,
+          "fn": 2,
+          "precision": 1.0,
+          "recall": 0.8181818181818182,
+          "f1": 0.9
+        }
+      },
+      "candidate": {
+        "all": {
+          "tp": 19,
+          "fp": 1,
+          "fn": 7,
+          "precision": 0.95,
+          "recall": 0.7307692307692307,
+          "f1": 0.8260869565217392
+        },
+        "hands": {
+          "tp": 11,
+          "fp": 1,
+          "fn": 4,
+          "precision": 0.9166666666666666,
+          "recall": 0.7333333333333333,
+          "f1": 0.8148148148148148
+        },
+        "feet": {
+          "tp": 8,
+          "fp": 0,
+          "fn": 3,
+          "precision": 1.0,
+          "recall": 0.7272727272727273,
+          "f1": 0.8421052631578948
+        }
+      }
+    },
+    "p8_orange": {
+      "split": "validation",
+      "sha256": {
+        "segment_holds": "40522b328a87e778dbd4a1db4881c570cd056fb19fe6320dd91c54b4b653cece",
+        "track_pose": "287db53acbd832f53d359abcea59828c29687bcf506ec4b4d6c344ed6459d687",
+        "match_contacts": "f91be84f406e3b420eb5e335557ee26101f092d1c60425cbfe5b84bac570906a",
+        "holdUsage.csv": "7fba88bf1cebc6ee068794f0c40df2100146b97091bd23754ce52414d52d5227",
+        "routeAnnotation.json": "0270e65fac80eb15f69d4aca08055621ffb4cc3f6640cdecc06e35de530d125d"
+      },
+      "baseline": {
+        "all": {
+          "tp": 24,
+          "fp": 1,
+          "fn": 8,
+          "precision": 0.96,
+          "recall": 0.75,
+          "f1": 0.8421052631578947
+        },
+        "hands": {
+          "tp": 13,
+          "fp": 1,
+          "fn": 2,
+          "precision": 0.9285714285714286,
+          "recall": 0.8666666666666667,
+          "f1": 0.896551724137931
+        },
+        "feet": {
+          "tp": 11,
+          "fp": 0,
+          "fn": 6,
+          "precision": 1.0,
+          "recall": 0.6470588235294118,
+          "f1": 0.7857142857142858
+        }
+      },
+      "candidate": {
+        "all": {
+          "tp": 26,
+          "fp": 3,
+          "fn": 6,
+          "precision": 0.896551724137931,
+          "recall": 0.8125,
+          "f1": 0.8524590163934426
+        },
+        "hands": {
+          "tp": 13,
+          "fp": 2,
+          "fn": 2,
+          "precision": 0.8666666666666667,
+          "recall": 0.8666666666666667,
+          "f1": 0.8666666666666667
+        },
+        "feet": {
+          "tp": 13,
+          "fp": 1,
+          "fn": 4,
+          "precision": 0.9285714285714286,
+          "recall": 0.7647058823529411,
+          "f1": 0.8387096774193549
+        }
+      }
+    },
+    "p8_green": {
+      "split": "validation",
+      "sha256": {
+        "segment_holds": "0fe9c2c885d37244483294d34d06053676db181c8a2636375b244a6c2e5bda12",
+        "track_pose": "d60f6d583bef9c4792088b57b55a10bbc8e95194992cdda3bf0a4f685cebb5cc",
+        "match_contacts": "6a24295a8a4b210518b1015ffbbbb2eaf8634b88aac7134f927fc033b17e4c02",
+        "holdUsage.csv": "746fb086307ad3a23b1ec39ddfb0f19f8af5c9a54615b33a1ba1b2afd5a4e668",
+        "routeAnnotation.json": "d289e97abdf3684d5ed542c4778a175c624b5b00c7918fe43044eed1fd6c35ff"
+      },
+      "baseline": {
+        "all": {
+          "tp": 22,
+          "fp": 8,
+          "fn": 12,
+          "precision": 0.7333333333333333,
+          "recall": 0.6470588235294118,
+          "f1": 0.6875
+        },
+        "hands": {
+          "tp": 14,
+          "fp": 6,
+          "fn": 3,
+          "precision": 0.7,
+          "recall": 0.8235294117647058,
+          "f1": 0.7567567567567567
+        },
+        "feet": {
+          "tp": 8,
+          "fp": 2,
+          "fn": 9,
+          "precision": 0.8,
+          "recall": 0.47058823529411764,
+          "f1": 0.5925925925925927
+        }
+      },
+      "candidate": {
+        "all": {
+          "tp": 27,
+          "fp": 5,
+          "fn": 7,
+          "precision": 0.84375,
+          "recall": 0.7941176470588235,
+          "f1": 0.8181818181818182
+        },
+        "hands": {
+          "tp": 15,
+          "fp": 4,
+          "fn": 2,
+          "precision": 0.7894736842105263,
+          "recall": 0.8823529411764706,
+          "f1": 0.8333333333333333
+        },
+        "feet": {
+          "tp": 12,
+          "fp": 1,
+          "fn": 5,
+          "precision": 0.9230769230769231,
+          "recall": 0.7058823529411765,
+          "f1": 0.8000000000000002
+        }
+      }
+    },
+    "p1_orange": {
+      "split": "test",
+      "sha256": {
+        "segment_holds": "a3761b95457b9ecee43d752a3c440deba914d7c57b35e647d166b3154af85191",
+        "track_pose": "7b11a83ce2f207714a8598c4177bdf885df500a73317a23a148b00cff27386f6",
+        "match_contacts": "ad3f0e71e2b9816368c7529a940812b151f00916d4f860ad5e19838eb8c1787b",
+        "holdUsage.csv": "95be8b400e80be5e500510fbdbcb6add2ae25e66d2b932f78b8c6e9efc5248c3",
+        "routeAnnotation.json": "76424eb8fec257fdf0746fdb56500b430bca8ed6574caeadece6261ef8419a3e"
+      },
+      "baseline": {
+        "all": {
+          "tp": 18,
+          "fp": 23,
+          "fn": 11,
+          "precision": 0.43902439024390244,
+          "recall": 0.6206896551724138,
+          "f1": 0.5142857142857142
+        },
+        "hands": {
+          "tp": 9,
+          "fp": 17,
+          "fn": 7,
+          "precision": 0.34615384615384615,
+          "recall": 0.5625,
+          "f1": 0.4285714285714286
+        },
+        "feet": {
+          "tp": 9,
+          "fp": 6,
+          "fn": 4,
+          "precision": 0.6,
+          "recall": 0.6923076923076923,
+          "f1": 0.6428571428571429
+        }
+      },
+      "candidate": {
+        "all": {
+          "tp": 19,
+          "fp": 20,
+          "fn": 10,
+          "precision": 0.48717948717948717,
+          "recall": 0.6551724137931034,
+          "f1": 0.5588235294117647
+        },
+        "hands": {
+          "tp": 10,
+          "fp": 13,
+          "fn": 6,
+          "precision": 0.43478260869565216,
+          "recall": 0.625,
+          "f1": 0.5128205128205128
+        },
+        "feet": {
+          "tp": 9,
+          "fp": 7,
+          "fn": 4,
+          "precision": 0.5625,
+          "recall": 0.6923076923076923,
+          "f1": 0.6206896551724138
+        }
+      }
+    },
+    "p1_green": {
+      "split": "test",
+      "sha256": {
+        "segment_holds": "750f8893bd5e7197b4f6185365a27f77fa4b99edb60a1d99e7efddfb680e2b87",
+        "track_pose": "46cc9907c2b871cd50e812c19e81dadfcdf6d73cb68437737a801ca03d40ae6c",
+        "match_contacts": "873a7eec32652d63c55ab291bd32421f05bb38f3deb3bedf01a8ad31e745e917",
+        "holdUsage.csv": "adf3383df467af1b7275427de01aefaa9a597598c8dffc5ab14366b800c5028c",
+        "routeAnnotation.json": "355e3bd4cb03f2d73b306290b3c3af04817a4a7f3626d3b477824fe82904b58b"
+      },
+      "baseline": {
+        "all": {
+          "tp": 18,
+          "fp": 7,
+          "fn": 8,
+          "precision": 0.72,
+          "recall": 0.6923076923076923,
+          "f1": 0.7058823529411765
+        },
+        "hands": {
+          "tp": 9,
+          "fp": 7,
+          "fn": 5,
+          "precision": 0.5625,
+          "recall": 0.6428571428571429,
+          "f1": 0.6000000000000001
+        },
+        "feet": {
+          "tp": 9,
+          "fp": 0,
+          "fn": 3,
+          "precision": 1.0,
+          "recall": 0.75,
+          "f1": 0.8571428571428571
+        }
+      },
+      "candidate": {
+        "all": {
+          "tp": 18,
+          "fp": 5,
+          "fn": 8,
+          "precision": 0.782608695652174,
+          "recall": 0.6923076923076923,
+          "f1": 0.7346938775510203
+        },
+        "hands": {
+          "tp": 9,
+          "fp": 5,
+          "fn": 5,
+          "precision": 0.6428571428571429,
+          "recall": 0.6428571428571429,
+          "f1": 0.6428571428571429
+        },
+        "feet": {
+          "tp": 9,
+          "fp": 0,
+          "fn": 3,
+          "precision": 1.0,
+          "recall": 0.75,
+          "f1": 0.8571428571428571
+        }
+      }
+    },
+    "p9_orange": {
+      "split": "test",
+      "sha256": {
+        "segment_holds": "0404f97426c482de1f3f84987231e3a42eed58a675b666ef53daf9d9db08f614",
+        "track_pose": "a5b33f4fcc85b6ce8b815eee6d0382b3960c5333d957b8b0925350043c42d5d2",
+        "match_contacts": "d365d6eb3f66f137b5808a52dc8b70a595f0f5a3a7a6b89d9da1b2ae17dfb40f",
+        "holdUsage.csv": "b81c9de995a54bf2395e6666d382f9ed7380d5f234c25f5f1e6bd868974ef688",
+        "routeAnnotation.json": "c3fe1c2a230fa12fc0f06b94ba25b8d2a8605369b8efc255f753ba8070485144"
+      },
+      "baseline": {
+        "all": {
+          "tp": 25,
+          "fp": 7,
+          "fn": 19,
+          "precision": 0.78125,
+          "recall": 0.5681818181818182,
+          "f1": 0.6578947368421052
+        },
+        "hands": {
+          "tp": 15,
+          "fp": 6,
+          "fn": 4,
+          "precision": 0.7142857142857143,
+          "recall": 0.7894736842105263,
+          "f1": 0.7500000000000001
+        },
+        "feet": {
+          "tp": 10,
+          "fp": 1,
+          "fn": 15,
+          "precision": 0.9090909090909091,
+          "recall": 0.4,
+          "f1": 0.5555555555555556
+        }
+      },
+      "candidate": {
+        "all": {
+          "tp": 27,
+          "fp": 8,
+          "fn": 17,
+          "precision": 0.7714285714285715,
+          "recall": 0.6136363636363636,
+          "f1": 0.6835443037974683
+        },
+        "hands": {
+          "tp": 15,
+          "fp": 6,
+          "fn": 4,
+          "precision": 0.7142857142857143,
+          "recall": 0.7894736842105263,
+          "f1": 0.7500000000000001
+        },
+        "feet": {
+          "tp": 12,
+          "fp": 2,
+          "fn": 13,
+          "precision": 0.8571428571428571,
+          "recall": 0.48,
+          "f1": 0.6153846153846153
+        }
+      }
+    },
+    "p9_green": {
+      "split": "test",
+      "sha256": {
+        "segment_holds": "bee74c6db2a785c7aecb6ad943e355091c2a296a9c2d848077f6425be762cc57",
+        "track_pose": "76f46825ffed928a8eed614e96de272f21016abf913658e54ad26360fc290ec5",
+        "match_contacts": "dc7f4eada07dc5d9db5418bf227e1345c7b5f0bf70dbeb652e0e8342650f57c9",
+        "holdUsage.csv": "468c8072ba1e20d3ae904dee37db5772711f26727298bc183ff3f0fea7c72218",
+        "routeAnnotation.json": "4091cdaa94ef9fb34981bd9e01c3c670272ae629dd8c352035de707f7db7a6ae"
+      },
+      "baseline": {
+        "all": {
+          "tp": 31,
+          "fp": 8,
+          "fn": 12,
+          "precision": 0.7948717948717948,
+          "recall": 0.7209302325581395,
+          "f1": 0.7560975609756098
+        },
+        "hands": {
+          "tp": 17,
+          "fp": 8,
+          "fn": 6,
+          "precision": 0.68,
+          "recall": 0.7391304347826086,
+          "f1": 0.7083333333333334
+        },
+        "feet": {
+          "tp": 14,
+          "fp": 0,
+          "fn": 6,
+          "precision": 1.0,
+          "recall": 0.7,
+          "f1": 0.8235294117647058
+        }
+      },
+      "candidate": {
+        "all": {
+          "tp": 32,
+          "fp": 7,
+          "fn": 11,
+          "precision": 0.8205128205128205,
+          "recall": 0.7441860465116279,
+          "f1": 0.7804878048780488
+        },
+        "hands": {
+          "tp": 18,
+          "fp": 6,
+          "fn": 5,
+          "precision": 0.75,
+          "recall": 0.782608695652174,
+          "f1": 0.7659574468085107
+        },
+        "feet": {
+          "tp": 14,
+          "fp": 1,
+          "fn": 6,
+          "precision": 0.9333333333333333,
+          "recall": 0.7,
+          "f1": 0.8
+        }
+      }
+    },
+    "p10_orange": {
+      "split": "test",
+      "sha256": {
+        "segment_holds": "4a9e29682ac2ec59e7b026b69c33ff93239080bfd0cffdfa6671386e8c9f9a09",
+        "track_pose": "b66321ec7d36af95362fbbe02db260178e84b4a997ba071e3de8c67953c44d2f",
+        "match_contacts": "1308716204e9d34eaca9d646a719779fc98f0fad99ff65ebe3e63a6cbf45a58d",
+        "holdUsage.csv": "ebc58279ab66ef663c8e1e52fcc88c0a0deeb8ed33b3f1863157acbf14bd73c3",
+        "routeAnnotation.json": "7ab66d3515584e725c288381d13585aa9d4dd6a528a53102f83709c0a82a7baa"
+      },
+      "baseline": {
+        "all": {
+          "tp": 29,
+          "fp": 12,
+          "fn": 14,
+          "precision": 0.7073170731707317,
+          "recall": 0.6744186046511628,
+          "f1": 0.6904761904761904
+        },
+        "hands": {
+          "tp": 16,
+          "fp": 8,
+          "fn": 4,
+          "precision": 0.6666666666666666,
+          "recall": 0.8,
+          "f1": 0.7272727272727272
+        },
+        "feet": {
+          "tp": 13,
+          "fp": 4,
+          "fn": 10,
+          "precision": 0.7647058823529411,
+          "recall": 0.5652173913043478,
+          "f1": 0.65
+        }
+      },
+      "candidate": {
+        "all": {
+          "tp": 32,
+          "fp": 11,
+          "fn": 11,
+          "precision": 0.7441860465116279,
+          "recall": 0.7441860465116279,
+          "f1": 0.7441860465116278
+        },
+        "hands": {
+          "tp": 16,
+          "fp": 7,
+          "fn": 4,
+          "precision": 0.6956521739130435,
+          "recall": 0.8,
+          "f1": 0.7441860465116279
+        },
+        "feet": {
+          "tp": 16,
+          "fp": 4,
+          "fn": 7,
+          "precision": 0.8,
+          "recall": 0.6956521739130435,
+          "f1": 0.7441860465116279
+        }
+      }
+    },
+    "p10_green": {
+      "split": "test",
+      "sha256": {
+        "segment_holds": "afa0d570b4f6d1af1de1d5a0214d028674605fe563d4689ec7d981b1ab79e56f",
+        "track_pose": "1839a93c6285232b814438e03ac5326544be9e2554268ccf84dcc8f19a4a418c",
+        "match_contacts": "e15881fbad290dcfa034771e07ca755e3196b4b0f2f2c428742c05cb076f74e0",
+        "holdUsage.csv": "97064de49cacaac191035332a31a37631075099840d7f6cfbfb3bee14c46d038",
+        "routeAnnotation.json": "c7766afc3522ce9961a841d82dbc7c87438ac33c5077e65a0e90fbcf78aaae02"
+      },
+      "baseline": {
+        "all": {
+          "tp": 27,
+          "fp": 10,
+          "fn": 8,
+          "precision": 0.7297297297297297,
+          "recall": 0.7714285714285715,
+          "f1": 0.75
+        },
+        "hands": {
+          "tp": 16,
+          "fp": 9,
+          "fn": 2,
+          "precision": 0.64,
+          "recall": 0.8888888888888888,
+          "f1": 0.7441860465116279
+        },
+        "feet": {
+          "tp": 11,
+          "fp": 1,
+          "fn": 6,
+          "precision": 0.9166666666666666,
+          "recall": 0.6470588235294118,
+          "f1": 0.7586206896551724
+        }
+      },
+      "candidate": {
+        "all": {
+          "tp": 29,
+          "fp": 8,
+          "fn": 6,
+          "precision": 0.7837837837837838,
+          "recall": 0.8285714285714286,
+          "f1": 0.8055555555555555
+        },
+        "hands": {
+          "tp": 16,
+          "fp": 8,
+          "fn": 2,
+          "precision": 0.6666666666666666,
+          "recall": 0.8888888888888888,
+          "f1": 0.761904761904762
+        },
+        "feet": {
+          "tp": 13,
+          "fp": 0,
+          "fn": 4,
+          "precision": 1.0,
+          "recall": 0.7647058823529411,
+          "f1": 0.8666666666666666
+        }
+      }
+    },
+    "p2a_green": {
+      "split": "extra",
+      "sha256": {
+        "segment_holds": "66fe1b50518f8b5263572ea96d229e8a428c826f0273183ba08d8073644e7248",
+        "track_pose": "9e7d4738f443bc8341c9a38df106e658d718858652345406603f6d1b62de9289",
+        "match_contacts": "9438a1996c34f813c3ca8c529738c15c7af2f4c64704a3d580cdfa4b36153f2e",
+        "holdUsage.csv": "9e2020406788b3a479b0752025827cd99b4f3dc1332636ad52777cbe1c2e8513",
+        "routeAnnotation.json": "24f21202a22e09ef6204f958d4e6024e15e46f3006dae079e8576750f7e660fe"
+      },
+      "baseline": {
+        "all": {
+          "tp": 23,
+          "fp": 7,
+          "fn": 12,
+          "precision": 0.7666666666666667,
+          "recall": 0.6571428571428571,
+          "f1": 0.7076923076923077
+        },
+        "hands": {
+          "tp": 13,
+          "fp": 7,
+          "fn": 4,
+          "precision": 0.65,
+          "recall": 0.7647058823529411,
+          "f1": 0.7027027027027027
+        },
+        "feet": {
+          "tp": 10,
+          "fp": 0,
+          "fn": 8,
+          "precision": 1.0,
+          "recall": 0.5555555555555556,
+          "f1": 0.7142857142857143
+        }
+      },
+      "candidate": {
+        "all": {
+          "tp": 26,
+          "fp": 5,
+          "fn": 9,
+          "precision": 0.8387096774193549,
+          "recall": 0.7428571428571429,
+          "f1": 0.787878787878788
+        },
+        "hands": {
+          "tp": 14,
+          "fp": 4,
+          "fn": 3,
+          "precision": 0.7777777777777778,
+          "recall": 0.8235294117647058,
+          "f1": 0.7999999999999999
+        },
+        "feet": {
+          "tp": 12,
+          "fp": 1,
+          "fn": 6,
+          "precision": 0.9230769230769231,
+          "recall": 0.6666666666666666,
+          "f1": 0.7741935483870968
+        }
+      }
+    },
+    "p2b_green": {
+      "split": "extra",
+      "sha256": {
+        "segment_holds": "640dc26219893da9c1684eef695f6cf7f0c3af558fa9830b616aa6cdc6e85050",
+        "track_pose": "abe982282f575407167c12f6820b499c9425c31f639edbd2043c8a0889bb1841",
+        "match_contacts": "3619e3fffc739e81a3d1ebac3d7af49bd0be7d582dc5e7d859e70ea1b27ac508",
+        "holdUsage.csv": "e0139bd286d2ee4a27a1178bd76abcf2f9aa609356523e8c303de1358ae4fb9b",
+        "routeAnnotation.json": "353616b4b66070e9581e625209d89e663f091bb75c3537edee2d86364f3404a6"
+      },
+      "baseline": {
+        "all": {
+          "tp": 29,
+          "fp": 6,
+          "fn": 11,
+          "precision": 0.8285714285714286,
+          "recall": 0.725,
+          "f1": 0.7733333333333333
+        },
+        "hands": {
+          "tp": 17,
+          "fp": 5,
+          "fn": 3,
+          "precision": 0.7727272727272727,
+          "recall": 0.85,
+          "f1": 0.8095238095238095
+        },
+        "feet": {
+          "tp": 12,
+          "fp": 1,
+          "fn": 8,
+          "precision": 0.9230769230769231,
+          "recall": 0.6,
+          "f1": 0.7272727272727274
+        }
+      },
+      "candidate": {
+        "all": {
+          "tp": 30,
+          "fp": 4,
+          "fn": 10,
+          "precision": 0.8823529411764706,
+          "recall": 0.75,
+          "f1": 0.8108108108108107
+        },
+        "hands": {
+          "tp": 17,
+          "fp": 3,
+          "fn": 3,
+          "precision": 0.85,
+          "recall": 0.85,
+          "f1": 0.85
+        },
+        "feet": {
+          "tp": 13,
+          "fp": 1,
+          "fn": 7,
+          "precision": 0.9285714285714286,
+          "recall": 0.65,
+          "f1": 0.7647058823529412
+        }
+      }
+    },
+    "p2b_orange": {
+      "split": "extra",
+      "sha256": {
+        "segment_holds": "8247f8b33f117c5e1bec5ac287c2994a6d65bae0358850fb9259c75aafa50e04",
+        "track_pose": "0e6dfba789449b6ec9934b2517378cb235bdc3d0d4326b1a11bb5083dcefe173",
+        "match_contacts": "27a9d99e24d680775955707855bbf8c7f9f893a1dd28c660eb40670d58ee4242",
+        "holdUsage.csv": "df36b433f52e45a602b096d650d34745da8396defa960ac756bc509667f0d2d3",
+        "routeAnnotation.json": "89cf3fd93befb2cdfdb0ae09f9984d830cfd1a193bac013c01328fa83a9d3bd2"
+      },
+      "baseline": {
+        "all": {
+          "tp": 24,
+          "fp": 6,
+          "fn": 15,
+          "precision": 0.8,
+          "recall": 0.6153846153846154,
+          "f1": 0.6956521739130435
+        },
+        "hands": {
+          "tp": 13,
+          "fp": 5,
+          "fn": 6,
+          "precision": 0.7222222222222222,
+          "recall": 0.6842105263157895,
+          "f1": 0.7027027027027027
+        },
+        "feet": {
+          "tp": 11,
+          "fp": 1,
+          "fn": 9,
+          "precision": 0.9166666666666666,
+          "recall": 0.55,
+          "f1": 0.6874999999999999
+        }
+      },
+      "candidate": {
+        "all": {
+          "tp": 25,
+          "fp": 3,
+          "fn": 14,
+          "precision": 0.8928571428571429,
+          "recall": 0.6410256410256411,
+          "f1": 0.746268656716418
+        },
+        "hands": {
+          "tp": 14,
+          "fp": 2,
+          "fn": 5,
+          "precision": 0.875,
+          "recall": 0.7368421052631579,
+          "f1": 0.7999999999999999
+        },
+        "feet": {
+          "tp": 11,
+          "fp": 1,
+          "fn": 9,
+          "precision": 0.9166666666666666,
+          "recall": 0.55,
+          "f1": 0.6874999999999999
+        }
+      }
+    },
+    "p3_green": {
+      "split": "extra",
+      "sha256": {
+        "segment_holds": "2c8630ad460aec90fa0ba009a0a06a92a191c159c90de32a65a0ed4750961a20",
+        "track_pose": "64c2a63e78f5b57c9ef45ecc1eef10fc889be55ac45c281a2cb7e31cf1a361b1",
+        "match_contacts": "798a7ca3c7c97ba5685e4a436d5eef37d17814f6124efcdeeeda7994cac30dbb",
+        "holdUsage.csv": "c28bea3071240aafffe456d1a7734a7441b9bc29d5934203ab65f77e67493a16",
+        "routeAnnotation.json": "07de687072ef38735fc828b65915a6ad5b400aa9280d596e99c6172b14d528cd"
+      },
+      "baseline": {
+        "all": {
+          "tp": 30,
+          "fp": 4,
+          "fn": 6,
+          "precision": 0.8823529411764706,
+          "recall": 0.8333333333333334,
+          "f1": 0.8571428571428571
+        },
+        "hands": {
+          "tp": 20,
+          "fp": 3,
+          "fn": 1,
+          "precision": 0.8695652173913043,
+          "recall": 0.9523809523809523,
+          "f1": 0.909090909090909
+        },
+        "feet": {
+          "tp": 10,
+          "fp": 1,
+          "fn": 5,
+          "precision": 0.9090909090909091,
+          "recall": 0.6666666666666666,
+          "f1": 0.7692307692307692
+        }
+      },
+      "candidate": {
+        "all": {
+          "tp": 32,
+          "fp": 2,
+          "fn": 4,
+          "precision": 0.9411764705882353,
+          "recall": 0.8888888888888888,
+          "f1": 0.9142857142857143
+        },
+        "hands": {
+          "tp": 21,
+          "fp": 1,
+          "fn": 0,
+          "precision": 0.9545454545454546,
+          "recall": 1.0,
+          "f1": 0.9767441860465117
+        },
+        "feet": {
+          "tp": 11,
+          "fp": 1,
+          "fn": 4,
+          "precision": 0.9166666666666666,
+          "recall": 0.7333333333333333,
+          "f1": 0.8148148148148148
+        }
+      }
+    },
+    "p4_orange": {
+      "split": "extra",
+      "sha256": {
+        "segment_holds": "3e76fbc8a4b31986a9d74d4ffe4c384a91504dd55cd19fcfe1523f26b51220b7",
+        "track_pose": "4c23decef5142c5c110bc994e6b40e1737873271dad1248f19adafddd8e2814c",
+        "match_contacts": "33d3505707f3c817760106c5949f84bb8775d34c0761dc6052eb023d21ad11c9",
+        "holdUsage.csv": "8e5fddb29c4fa5d1d1586103b0e6f42722ff91644309b34f83e5150096586221",
+        "routeAnnotation.json": "ab363e827ce3835154f5a37fb9b16aef64ce61659e8c6ec7a9e06aef56d01f59"
+      },
+      "baseline": {
+        "all": {
+          "tp": 19,
+          "fp": 7,
+          "fn": 21,
+          "precision": 0.7307692307692307,
+          "recall": 0.475,
+          "f1": 0.5757575757575758
+        },
+        "hands": {
+          "tp": 12,
+          "fp": 4,
+          "fn": 13,
+          "precision": 0.75,
+          "recall": 0.48,
+          "f1": 0.5853658536585366
+        },
+        "feet": {
+          "tp": 7,
+          "fp": 3,
+          "fn": 8,
+          "precision": 0.7,
+          "recall": 0.4666666666666667,
+          "f1": 0.56
+        }
+      },
+      "candidate": {
+        "all": {
+          "tp": 19,
+          "fp": 9,
+          "fn": 21,
+          "precision": 0.6785714285714286,
+          "recall": 0.475,
+          "f1": 0.5588235294117648
+        },
+        "hands": {
+          "tp": 12,
+          "fp": 4,
+          "fn": 13,
+          "precision": 0.75,
+          "recall": 0.48,
+          "f1": 0.5853658536585366
+        },
+        "feet": {
+          "tp": 7,
+          "fp": 5,
+          "fn": 8,
+          "precision": 0.5833333333333334,
+          "recall": 0.4666666666666667,
+          "f1": 0.5185185185185186
+        }
+      }
+    },
+    "p6_green": {
+      "split": "extra",
+      "sha256": {
+        "segment_holds": "f80cfd5446692d4179835beb61673806cee7c8b2286315dd04696c8b64c715a6",
+        "track_pose": "2b149030e117355d770bbe614db004dbedcb6d2124d12d9e153db00cdc1de8a0",
+        "match_contacts": "ff3112a96e2f69798021186dc2cb267ca69a579a797dc300e4d4a6fb1338994f",
+        "holdUsage.csv": "08e9232da28b18b3d8543f159645005c782e72c47f7be86d0a0eb7af5d4a9060",
+        "routeAnnotation.json": "a686bafb61b2ac446d3db14520bb5d15f41b3b81f9e9295e42e6c87ab4284ac2"
+      },
+      "baseline": {
+        "all": {
+          "tp": 15,
+          "fp": 12,
+          "fn": 11,
+          "precision": 0.5555555555555556,
+          "recall": 0.5769230769230769,
+          "f1": 0.5660377358490566
+        },
+        "hands": {
+          "tp": 8,
+          "fp": 11,
+          "fn": 6,
+          "precision": 0.42105263157894735,
+          "recall": 0.5714285714285714,
+          "f1": 0.48484848484848486
+        },
+        "feet": {
+          "tp": 7,
+          "fp": 1,
+          "fn": 5,
+          "precision": 0.875,
+          "recall": 0.5833333333333334,
+          "f1": 0.7000000000000001
+        }
+      },
+      "candidate": {
+        "all": {
+          "tp": 17,
+          "fp": 9,
+          "fn": 9,
+          "precision": 0.6538461538461539,
+          "recall": 0.6538461538461539,
+          "f1": 0.6538461538461539
+        },
+        "hands": {
+          "tp": 9,
+          "fp": 7,
+          "fn": 5,
+          "precision": 0.5625,
+          "recall": 0.6428571428571429,
+          "f1": 0.6000000000000001
+        },
+        "feet": {
+          "tp": 8,
+          "fp": 2,
+          "fn": 4,
+          "precision": 0.8,
+          "recall": 0.6666666666666666,
+          "f1": 0.7272727272727272
+        }
+      }
+    },
+    "p7_orange": {
+      "split": "extra",
+      "sha256": {
+        "segment_holds": "02206aa90cd6b0b5b8ff6ef544f1b5391184c134fe64af57fe726cba099688af",
+        "track_pose": "08bd4b1da8a88a6f2c1d71612967511f095d996d3feea474736b459cd93bb020",
+        "match_contacts": "7397c774b8d601ffe211ef10974e50bfdbc89aafa605043d527912f533b04768",
+        "holdUsage.csv": "7d34bb9f63a77f89d94017d627a24aae3fc4b8fffe767b229cb30f4091e5c955",
+        "routeAnnotation.json": "39c77a206cca433f5f722c25ea698b5d109f91531111121f4d20d60ce9fcfdb2"
+      },
+      "baseline": {
+        "all": {
+          "tp": 25,
+          "fp": 9,
+          "fn": 15,
+          "precision": 0.7352941176470589,
+          "recall": 0.625,
+          "f1": 0.6756756756756757
+        },
+        "hands": {
+          "tp": 12,
+          "fp": 9,
+          "fn": 8,
+          "precision": 0.5714285714285714,
+          "recall": 0.6,
+          "f1": 0.5853658536585366
+        },
+        "feet": {
+          "tp": 13,
+          "fp": 0,
+          "fn": 7,
+          "precision": 1.0,
+          "recall": 0.65,
+          "f1": 0.787878787878788
+        }
+      },
+      "candidate": {
+        "all": {
+          "tp": 25,
+          "fp": 9,
+          "fn": 15,
+          "precision": 0.7352941176470589,
+          "recall": 0.625,
+          "f1": 0.6756756756756757
+        },
+        "hands": {
+          "tp": 12,
+          "fp": 9,
+          "fn": 8,
+          "precision": 0.5714285714285714,
+          "recall": 0.6,
+          "f1": 0.5853658536585366
+        },
+        "feet": {
+          "tp": 13,
+          "fp": 0,
+          "fn": 7,
+          "precision": 1.0,
+          "recall": 0.65,
+          "f1": 0.787878787878788
+        }
+      }
+    }
+  }
+}

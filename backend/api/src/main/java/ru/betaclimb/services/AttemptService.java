@@ -16,6 +16,7 @@ import ru.betaclimb.repositories.AttemptRepository;
 import ru.betaclimb.repositories.AttemptRepository.StoredAttempt;
 import tools.jackson.databind.ObjectMapper;
 
+import java.io.IOException;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -143,6 +144,7 @@ public class AttemptService {
         String snapshot = json.writeValueAsString(profile);
         UUID id = UUID.randomUUID();
         String key = "betaclimb/" + id + "/source";
+        byte[] jpeg = reviewRequested && review.available() ? readFrame(frame) : null;
 
         storage.upload(
                 key,
@@ -150,7 +152,7 @@ public class AttemptService {
                 type
         );
 
-        StoredAttempt stored = attempts.insertAndEnqueue(
+        StoredAttempt stored = attempts.insert(
                 owner,
                 requestId,
                 id,
@@ -159,22 +161,13 @@ public class AttemptService {
                 fileName,
                 discipline,
                 snapshot,
+                jpeg == null,
                 () -> discardUnused(key, id)
         );
 
         if (!stored.id().equals(id)) {
             discardUnused(key, id);
-        } else if (reviewRequested) {
-            byte[] jpeg = new byte[0];
-
-            if (frame != null && !frame.isEmpty()) {
-                try {
-                    jpeg = frame.getBytes();
-                } catch (java.io.IOException error) {
-                    jpeg = new byte[0];
-                }
-            }
-
+        } else if (jpeg != null) {
             review.start(
                     stored.id(),
                     jpeg,
@@ -184,6 +177,18 @@ public class AttemptService {
         }
 
         return resultForProfile(stored, profileId);
+    }
+
+    private static byte[] readFrame(MultipartFile frame) {
+        if (frame == null || frame.isEmpty()) {
+            return null;
+        }
+
+        try {
+            return frame.getBytes();
+        } catch (IOException error) {
+            return null;
+        }
     }
 
     private static AttemptData resultForProfile(StoredAttempt stored, UUID profileId) {

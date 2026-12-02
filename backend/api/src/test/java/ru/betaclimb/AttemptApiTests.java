@@ -19,7 +19,12 @@ import ru.betaclimb.services.VideoStorage;
 import ru.betaclimb.services.VideoStorage.StoredObject;
 import tools.jackson.databind.ObjectMapper;
 
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.time.Duration;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.Callable;
 import java.util.concurrent.CyclicBarrier;
@@ -27,9 +32,11 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.awaitility.Awaitility.await;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doAnswer;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -40,7 +47,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-@SpringBootTest(properties = "DB_SCHEMA=betaclimb")
+@SpringBootTest(properties = {"DB_SCHEMA=betaclimb", "deepseek.api-key=fixture", "deepseek.frame-review-enabled=true"})
 @AutoConfigureMockMvc
 @Import(PostgresTestConfiguration.class)
 class AttemptApiTests {
@@ -58,6 +65,61 @@ class AttemptApiTests {
 
     @MockitoBean
     VideoStorage storage;
+
+    @MockitoBean
+    HttpClient modelHttp;
+
+    @Test
+    void frameReviewPublishesOnceWithoutEnqueuingTheVideo() throws Exception {
+        UUID profile = profile();
+        UUID requestId = UUID.randomUUID();
+        Cookie owner = owner(profile);
+        String answer = """
+                {"moments":[{"category":"feet","title":"Стопа","problem":"Положение стопы","action":"Посмотрите на стопу"}]}
+                """;
+        HttpResponse<String> completion = mock();
+        when(completion.statusCode()).thenReturn(200);
+        when(completion.body()).thenReturn(json.writeValueAsString(
+                Map.of("choices", List.of(Map.of("message", Map.of("content", answer))))));
+        when(modelHttp.send(any(HttpRequest.class), org.mockito.ArgumentMatchers.<HttpResponse.BodyHandler<String>>any()))
+                .thenReturn(completion);
+
+        var result = mvc.perform(uploadRequest(profile, requestId, owner)
+                        .file(new MockMultipartFile("frame", "frame.jpg", "image/jpeg", new byte[]{1, 2}))
+                        .param("review", "true").param("durationSec", "10"))
+                .andExpect(status().isAccepted())
+                .andReturn();
+        UUID id = UUID.fromString(json.readTree(result.getResponse().getContentAsString()).path("id").asString());
+
+        await().atMost(Duration.ofSeconds(5)).untilAsserted(() ->
+                mvc.perform(get("/api/attempts/" + id).param("profileId", profile.toString()).cookie(owner))
+                        .andExpect(status().isOk())
+                        .andExpect(jsonPath("$.status").value("ready"))
+                        .andExpect(jsonPath("$.moments[0].title").value("Стопа")));
+        mvc.perform(uploadRequest(profile, requestId, owner))
+                .andExpect(status().isAccepted())
+                .andExpect(jsonPath("$.id").value(id.toString()));
+
+        assertThat(db.queryForObject("SELECT count(*) FROM tasks WHERE video_id = ?", Integer.class, id)).isZero();
+        verify(modelHttp).send(any(HttpRequest.class), any());
+    }
+
+    @Test
+    void missingFrameFallsBackToVideoQueue() throws Exception {
+        UUID profile = profile();
+        UUID requestId = UUID.randomUUID();
+        Cookie owner = owner(profile);
+
+        mvc.perform(uploadRequest(profile, requestId, owner).param("review", "true"))
+                .andExpect(status().isAccepted())
+                .andExpect(jsonPath("$.status").value("processing"));
+
+        assertThat(db.queryForObject(
+                "SELECT t.type FROM tasks t JOIN videos v ON v.id = t.video_id WHERE v.request_id = ?",
+                String.class,
+                requestId
+        )).isEqualTo("prepare_video");
+    }
 
     @Test
     void uploadAndRetryPublishOneTaskAndPrivateResult() throws Exception {

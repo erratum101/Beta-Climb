@@ -1,0 +1,414 @@
+{
+  "schemaVersion": 1,
+  "set": "public-climbing-videos-commons",
+  "description": "Separate cross-venue operational test. Metric counts accepted contacts, visible poses and aligned frames. No four-limb ground truth. Each source video counts once.",
+  "failedDownloadExcluded": [
+    "2020-11-28 - IFSC Euros - Combined W-B - Chloé Caulier.ogv (HTTP 429)"
+  ],
+  "clips": [
+    {
+      "id": "rockspot",
+      "sourceProbe": {
+        "programs": [],
+        "stream_groups": [],
+        "streams": [
+          {
+            "width": 204,
+            "height": 360,
+            "avg_frame_rate": "30/1"
+          }
+        ],
+        "format": {
+          "duration": "45.906000"
+        }
+      },
+      "sourceSha256": "17ae8ad27a6ea993f3cc89a8d5d96b1e6339eb86059089a13069404edc4d0735",
+      "normalized": {
+        "width": 204,
+        "height": 360,
+        "fps": 30.0,
+        "frameCount": 1377,
+        "durationSec": 45.9
+      },
+      "holds": 50,
+      "samples": 459,
+      "poseSamples": 445,
+      "alignedSamples": 5,
+      "alignedAndPoseSamples": 5,
+      "poseCoverage": 0.9695,
+      "alignedCoverage": 0.0109,
+      "alignedAndPoseCoverage": 0.0109,
+      "cameraStates": {
+        "aligned": 5,
+        "shifted": 58,
+        "unverified": 396
+      },
+      "events": 0,
+      "eventsByLimb": {},
+      "route": null,
+      "stageSeconds": {
+        "prepare_video": 1.299,
+        "detect_holds": 3.089,
+        "segment_holds": 2.794,
+        "track_pose": 36.728,
+        "match_contacts": 4.06,
+        "infer_route": 4.364,
+        "find_episodes": 2.336
+      },
+      "totalSec": 54.67,
+      "source": {
+        "id": "rockspot",
+        "title": "Indoor Bouldering V3 Rock Spot.webm",
+        "author": "Cryptic C62",
+        "license": "CC BY-SA 3.0",
+        "source": "https://commons.wikimedia.org/wiki/File:Indoor_Bouldering_V3_Rock_Spot.webm",
+        "download": "https://upload.wikimedia.org/wikipedia/commons/5/5c/Indoor_Bouldering_V3_Rock_Spot.webm",
+        "sha256": "17ae8ad27a6ea993f3cc89a8d5d96b1e6339eb86059089a13069404edc4d0735",
+        "sourceIntervalSec": null
+      },
+      "previouslySmokeTested": true,
+      "preprocessing": "original WebM, runtime normalization"
+    },
+    {
+      "id": "annecy",
+      "sourceProbe": {
+        "programs": [],
+        "stream_groups": [],
+        "streams": [
+          {
+            "width": 1920,
+            "height": 1080,
+            "avg_frame_rate": "2997/125"
+          }
+        ],
+        "format": {
+          "duration": "26.049000"
+        }
+      },
+      "sourceSha256": "7a1c93ce0af9da08baa89c9c4cc0d570ae6bd7d58ecd23282bba749375ea7160",
+      "normalized": {
+        "width": 1280,
+        "height": 720,
+        "fps": 30.0,
+        "frameCount": 751,
+        "durationSec": 25.03333
+      },
+      "holds": 8,
+      "samples": 251,
+      "poseSamples": 216,
+      "alignedSamples": 6,
+      "alignedAndPoseSamples": 4,
+      "poseCoverage": 0.8606,
+      "alignedCoverage": 0.0239,
+      "alignedAndPoseCoverage": 0.0159,
+      "cameraStates": {
+        "aligned": 6,
+        "shifted": 141,
+        "unverified": 104
+      },
+      "events": 0,
+      "eventsByLimb": {},
+      "route": null,
+      "stageSeconds": {
+        "prepare_video": 4.084,
+        "detect_holds": 3.674,
+        "segment_holds": 1.932,
+        "track_pose": 16.518,
+        "match_contacts": 0.944,
+        "infer_route": 1.568,
+        "find_episodes": 1.166
+      },
+      "totalSec": 29.89,
+      "source": {
+        "id": "annecy",
+        "title": "Anna Stohr JMM 2013 Annecy Bloc.webm",
+        "author": "Shev123",
+        "license": "CC0 1.0",
+        "source": "https://commons.wikimedia.org/wiki/File:Anna_Stohr_JMM_2013_Annecy_Bloc.webm",
+        "download": "https://upload.wikimedia.org/wikipedia/commons/c/c1/Anna_Stohr_JMM_2013_Annecy_Bloc.webm",
+        "sha256": "7a1c93ce0af9da08baa89c9c4cc0d570ae6bd7d58ecd23282bba749375ea7160",
+        "sourceIntervalSec": null
+      },
+      "previouslySmokeTested": true,
+      "preprocessing": "original WebM, runtime normalization"
+    },
+    {
+      "id": "moscow",
+      "sourceProbe": {
+        "programs": [],
+        "stream_groups": [],
+        "streams": [
+          {
+            "width": 1920,
+            "height": 1080,
+            "avg_frame_rate": "25/1"
+          }
+        ],
+        "format": {
+          "duration": "19.008000"
+        }
+      },
+      "sourceSha256": "a4a57dc6ed20e5f330c2fe797681c3e348523a691cfa12508ee7fa35c1cb489d",
+      "normalized": {
+        "width": 1280,
+        "height": 720,
+        "fps": 30.0,
+        "frameCount": 570,
+        "durationSec": 19.0
+      },
+      "holds": 1,
+      "samples": 190,
+      "poseSamples": 190,
+      "alignedSamples": 3,
+      "alignedAndPoseSamples": 3,
+      "poseCoverage": 1.0,
+      "alignedCoverage": 0.0158,
+      "alignedAndPoseCoverage": 0.0158,
+      "cameraStates": {
+        "aligned": 3,
+        "shifted": 26,
+        "unverified": 161
+      },
+      "events": 0,
+      "eventsByLimb": {},
+      "route": null,
+      "stageSeconds": {
+        "prepare_video": 2.889,
+        "detect_holds": 2.674,
+        "segment_holds": 1.78,
+        "track_pose": 28.308,
+        "match_contacts": 1.563,
+        "infer_route": 1.178,
+        "find_episodes": 1.379
+      },
+      "totalSec": 39.77,
+      "source": {
+        "id": "moscow",
+        "title": "2020-11-28 - IFSC Euros - Combined M-B - Alex Khazanov - Video 3.webm",
+        "author": "Voltmetro",
+        "license": "CC0 1.0",
+        "source": "https://commons.wikimedia.org/wiki/File:2020-11-28_-_IFSC_Euros_-_Combined_M-B_-_Alex_Khazanov_-_Video_3.webm",
+        "download": "https://upload.wikimedia.org/wikipedia/commons/e/e0/2020-11-28_-_IFSC_Euros_-_Combined_M-B_-_Alex_Khazanov_-_Video_3.webm",
+        "sha256": "a4a57dc6ed20e5f330c2fe797681c3e348523a691cfa12508ee7fa35c1cb489d",
+        "sourceIntervalSec": null
+      },
+      "previouslySmokeTested": false,
+      "preprocessing": "original WebM, runtime normalization"
+    },
+    {
+      "id": "munich-sean",
+      "sourceProbe": {
+        "programs": [],
+        "stream_groups": [],
+        "streams": [
+          {
+            "width": 1024,
+            "height": 576,
+            "avg_frame_rate": "0/0",
+            "duration": "28.000000"
+          }
+        ],
+        "format": {
+          "duration": "28.000000"
+        }
+      },
+      "sourceSha256": "ba0565147f779fd1219cfa495dd23e76673fccbb2dbc727cbf0c4f9bb3759703",
+      "normalized": {
+        "width": 1024,
+        "height": 576,
+        "fps": 30.0,
+        "frameCount": 840,
+        "durationSec": 28.0
+      },
+      "holds": 8,
+      "samples": 280,
+      "poseSamples": 280,
+      "alignedSamples": 15,
+      "alignedAndPoseSamples": 15,
+      "poseCoverage": 1.0,
+      "alignedCoverage": 0.0536,
+      "alignedAndPoseCoverage": 0.0536,
+      "cameraStates": {
+        "aligned": 15,
+        "shifted": 49,
+        "unverified": 216
+      },
+      "events": 3,
+      "eventsByLimb": {
+        "leftFoot": 1,
+        "leftHand": 1,
+        "rightHand": 1
+      },
+      "route": null,
+      "stageSeconds": {
+        "prepare_video": 2.353,
+        "detect_holds": 4.337,
+        "segment_holds": 2.649,
+        "track_pose": 21.88,
+        "match_contacts": 1.042,
+        "infer_route": 0.885,
+        "find_episodes": 1.876
+      },
+      "totalSec": 35.02,
+      "source": {
+        "id": "munich-sean",
+        "title": "BW 2012-08-26 Sean McColl CAN 0801.ogv",
+        "author": "Henning Schlottmann",
+        "license": "CC BY 1.0",
+        "source": "https://commons.wikimedia.org/wiki/File:BW_2012-08-26_Sean_McColl_CAN_0801.ogv",
+        "download": "https://upload.wikimedia.org/wikipedia/commons/0/0c/BW_2012-08-26_Sean_McColl_CAN_0801.ogv",
+        "sha256": "ba0565147f779fd1219cfa495dd23e76673fccbb2dbc727cbf0c4f9bb3759703",
+        "sourceIntervalSec": null
+      },
+      "previouslySmokeTested": false,
+      "preprocessing": "Theora OGV remuxed by transcoding to H.264 MP4, runtime normalization"
+    },
+    {
+      "id": "munich-dmitrii",
+      "sourceProbe": {
+        "programs": [],
+        "stream_groups": [],
+        "streams": [
+          {
+            "width": 1024,
+            "height": 576,
+            "avg_frame_rate": "0/0",
+            "duration": "19.000000"
+          }
+        ],
+        "format": {
+          "duration": "19.000000"
+        }
+      },
+      "sourceSha256": "1bae83c474fad81a29d57cdd3ae8fec6517d48dec224c203f3be53f9c618f0bd",
+      "normalized": {
+        "width": 1024,
+        "height": 576,
+        "fps": 30.0,
+        "frameCount": 570,
+        "durationSec": 19.0
+      },
+      "holds": 5,
+      "samples": 190,
+      "poseSamples": 190,
+      "alignedSamples": 16,
+      "alignedAndPoseSamples": 16,
+      "poseCoverage": 1.0,
+      "alignedCoverage": 0.0842,
+      "alignedAndPoseCoverage": 0.0842,
+      "cameraStates": {
+        "aligned": 16,
+        "shifted": 63,
+        "unverified": 111
+      },
+      "events": 0,
+      "eventsByLimb": {},
+      "route": null,
+      "stageSeconds": {
+        "prepare_video": 2.342,
+        "detect_holds": 4.679,
+        "segment_holds": 3.575,
+        "track_pose": 28.628,
+        "match_contacts": 3.196,
+        "infer_route": 1.482,
+        "find_episodes": 1.816
+      },
+      "totalSec": 45.72,
+      "source": {
+        "id": "munich-dmitrii",
+        "title": "BW 2012-08-26 Dmitrii Sherafutdinov RUS 0816.ogv",
+        "author": "Henning Schlottmann",
+        "license": "CC BY 1.0",
+        "source": "https://commons.wikimedia.org/wiki/File:BW_2012-08-26_Dmitrii_Sherafutdinov_RUS_0816.ogv",
+        "download": "https://upload.wikimedia.org/wikipedia/commons/e/e8/BW_2012-08-26_Dmitrii_Sherafutdinov_RUS_0816.ogv",
+        "sha256": "1bae83c474fad81a29d57cdd3ae8fec6517d48dec224c203f3be53f9c618f0bd",
+        "sourceIntervalSec": null
+      },
+      "previouslySmokeTested": false,
+      "preprocessing": "Theora OGV remuxed by transcoding to H.264 MP4, runtime normalization"
+    },
+    {
+      "id": "essen",
+      "sourceProbe": {
+        "programs": [],
+        "stream_groups": [],
+        "streams": [
+          {
+            "width": 720,
+            "height": 1280,
+            "avg_frame_rate": "24/1"
+          }
+        ],
+        "format": {
+          "duration": "232.791000"
+        }
+      },
+      "sourceSha256": "ba4b7502af16496e066a19bf47c050fe7abe9369fa09237610ae71c1831a1cb3",
+      "normalized": {
+        "width": 720,
+        "height": 1280,
+        "fps": 30.0,
+        "frameCount": 1800,
+        "durationSec": 60.0
+      },
+      "holds": 21,
+      "samples": 600,
+      "poseSamples": 600,
+      "alignedSamples": 2,
+      "alignedAndPoseSamples": 2,
+      "poseCoverage": 1.0,
+      "alignedCoverage": 0.0033,
+      "alignedAndPoseCoverage": 0.0033,
+      "cameraStates": {
+        "aligned": 2,
+        "shifted": 18,
+        "unverified": 580
+      },
+      "events": 0,
+      "eventsByLimb": {},
+      "route": null,
+      "stageSeconds": {
+        "prepare_video": 12.344,
+        "detect_holds": 6.824,
+        "segment_holds": 6.0,
+        "track_pose": 51.75,
+        "match_contacts": 1.389,
+        "infer_route": 1.498,
+        "find_episodes": 1.933
+      },
+      "totalSec": 81.74,
+      "source": {
+        "id": "essen",
+        "title": "Indoor top rope climbing UIAA 5 Neoliet Essen.webm",
+        "author": "Dieter Wurm",
+        "license": "CC BY-SA 3.0",
+        "source": "https://commons.wikimedia.org/wiki/File:Indoor_top_rope_climbing_UIAA_5_Neoliet_Essen.webm",
+        "download": "https://upload.wikimedia.org/wikipedia/commons/1/10/Indoor_top_rope_climbing_UIAA_5_Neoliet_Essen.webm",
+        "sha256": "ba4b7502af16496e066a19bf47c050fe7abe9369fa09237610ae71c1831a1cb3",
+        "sourceIntervalSec": [
+          55,
+          115
+        ]
+      },
+      "previouslySmokeTested": false,
+      "preprocessing": "55–115 s from source, H.264 MP4, runtime normalization"
+    }
+  ],
+  "total": {
+    "holds": 93,
+    "samples": 1970,
+    "poseSamples": 1921,
+    "alignedSamples": 47,
+    "alignedAndPoseSamples": 45,
+    "events": 3,
+    "videos": 6,
+    "videosWithEvents": 1,
+    "durationSec": 196.933,
+    "totalRunSeconds": 286.81,
+    "cameraStates": {
+      "aligned": 47,
+      "shifted": 355,
+      "unverified": 1568
+    }
+  }
+}

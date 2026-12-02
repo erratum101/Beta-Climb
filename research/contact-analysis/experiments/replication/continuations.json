@@ -1,0 +1,784 @@
+{
+  "summary": {
+    "baseline": {
+      "all": {
+        "tp": 47,
+        "fp": 36,
+        "fn": 115,
+        "precision": 0.5662650602409639,
+        "recall": 0.29012345679012347,
+        "f1": 0.3836734693877551,
+        "macro_clip_f1": 0.28814209087378423
+      },
+      "hands": {
+        "tp": 24,
+        "fp": 25,
+        "fn": 68,
+        "precision": 0.4897959183673469,
+        "recall": 0.2608695652173913,
+        "f1": 0.3404255319148936,
+        "macro_clip_f1": 0.25017854126549777
+      },
+      "feet": {
+        "tp": 23,
+        "fp": 11,
+        "fn": 47,
+        "precision": 0.6764705882352942,
+        "recall": 0.32857142857142857,
+        "f1": 0.4423076923076923,
+        "macro_clip_f1": 0.3507275132275132
+      }
+    },
+    "candidate": {
+      "all": {
+        "tp": 46,
+        "fp": 39,
+        "fn": 116,
+        "precision": 0.5411764705882353,
+        "recall": 0.2839506172839506,
+        "f1": 0.3724696356275304,
+        "macro_clip_f1": 0.2662539735133624
+      },
+      "hands": {
+        "tp": 24,
+        "fp": 19,
+        "fn": 68,
+        "precision": 0.5581395348837209,
+        "recall": 0.2608695652173913,
+        "f1": 0.35555555555555557,
+        "macro_clip_f1": 0.25493395493395493
+      },
+      "feet": {
+        "tp": 22,
+        "fp": 20,
+        "fn": 48,
+        "precision": 0.5238095238095238,
+        "recall": 0.3142857142857143,
+        "f1": 0.39285714285714285,
+        "macro_clip_f1": 0.28825757575757577
+      }
+    }
+  },
+  "clips": {
+    "p4_green-60s": {
+      "recording": "p4_green",
+      "startFrame": 1500,
+      "endFrameExclusive": 2320,
+      "baseline": {
+        "all": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 15,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0
+        },
+        "hands": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 8,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0
+        },
+        "feet": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 7,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0
+        }
+      },
+      "candidate": {
+        "all": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 15,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0
+        },
+        "hands": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 8,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0
+        },
+        "feet": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 7,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0
+        }
+      },
+      "samples": 328,
+      "poseSamples": 1,
+      "alignedSamples": 328
+    },
+    "p6_orange-60s": {
+      "recording": "p6_orange",
+      "startFrame": 1500,
+      "endFrameExclusive": 1853,
+      "baseline": {
+        "all": {
+          "tp": 1,
+          "fp": 3,
+          "fn": 8,
+          "precision": 0.25,
+          "recall": 0.1111111111111111,
+          "f1": 0.15384615384615383
+        },
+        "hands": {
+          "tp": 0,
+          "fp": 2,
+          "fn": 5,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0
+        },
+        "feet": {
+          "tp": 1,
+          "fp": 1,
+          "fn": 3,
+          "precision": 0.5,
+          "recall": 0.25,
+          "f1": 0.3333333333333333
+        }
+      },
+      "candidate": {
+        "all": {
+          "tp": 0,
+          "fp": 3,
+          "fn": 9,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0
+        },
+        "hands": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 5,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0
+        },
+        "feet": {
+          "tp": 0,
+          "fp": 3,
+          "fn": 4,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0
+        }
+      },
+      "samples": 142,
+      "poseSamples": 142,
+      "alignedSamples": 142
+    },
+    "p7_green-60s": {
+      "recording": "p7_green",
+      "startFrame": 1500,
+      "endFrameExclusive": 2007,
+      "baseline": {
+        "all": {
+          "tp": 3,
+          "fp": 3,
+          "fn": 11,
+          "precision": 0.5,
+          "recall": 0.21428571428571427,
+          "f1": 0.3
+        },
+        "hands": {
+          "tp": 2,
+          "fp": 1,
+          "fn": 6,
+          "precision": 0.6666666666666666,
+          "recall": 0.25,
+          "f1": 0.36363636363636365
+        },
+        "feet": {
+          "tp": 1,
+          "fp": 2,
+          "fn": 5,
+          "precision": 0.3333333333333333,
+          "recall": 0.16666666666666666,
+          "f1": 0.2222222222222222
+        }
+      },
+      "candidate": {
+        "all": {
+          "tp": 1,
+          "fp": 4,
+          "fn": 13,
+          "precision": 0.2,
+          "recall": 0.07142857142857142,
+          "f1": 0.10526315789473682
+        },
+        "hands": {
+          "tp": 1,
+          "fp": 1,
+          "fn": 7,
+          "precision": 0.5,
+          "recall": 0.125,
+          "f1": 0.2
+        },
+        "feet": {
+          "tp": 0,
+          "fp": 3,
+          "fn": 6,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0
+        }
+      },
+      "samples": 203,
+      "poseSamples": 63,
+      "alignedSamples": 203
+    },
+    "p5_green-60s": {
+      "recording": "p5_green",
+      "startFrame": 1500,
+      "endFrameExclusive": 2324,
+      "baseline": {
+        "all": {
+          "tp": 6,
+          "fp": 4,
+          "fn": 8,
+          "precision": 0.6,
+          "recall": 0.42857142857142855,
+          "f1": 0.5
+        },
+        "hands": {
+          "tp": 2,
+          "fp": 3,
+          "fn": 8,
+          "precision": 0.4,
+          "recall": 0.2,
+          "f1": 0.26666666666666666
+        },
+        "feet": {
+          "tp": 4,
+          "fp": 1,
+          "fn": 0,
+          "precision": 0.8,
+          "recall": 1.0,
+          "f1": 0.888888888888889
+        }
+      },
+      "candidate": {
+        "all": {
+          "tp": 7,
+          "fp": 4,
+          "fn": 7,
+          "precision": 0.6363636363636364,
+          "recall": 0.5,
+          "f1": 0.56
+        },
+        "hands": {
+          "tp": 3,
+          "fp": 2,
+          "fn": 7,
+          "precision": 0.6,
+          "recall": 0.3,
+          "f1": 0.4
+        },
+        "feet": {
+          "tp": 4,
+          "fp": 2,
+          "fn": 0,
+          "precision": 0.6666666666666666,
+          "recall": 1.0,
+          "f1": 0.8
+        }
+      },
+      "samples": 330,
+      "poseSamples": 330,
+      "alignedSamples": 330
+    },
+    "p8_green-60s": {
+      "recording": "p8_green",
+      "startFrame": 1500,
+      "endFrameExclusive": 1936,
+      "baseline": {
+        "all": {
+          "tp": 7,
+          "fp": 2,
+          "fn": 7,
+          "precision": 0.7777777777777778,
+          "recall": 0.5,
+          "f1": 0.6086956521739131
+        },
+        "hands": {
+          "tp": 3,
+          "fp": 2,
+          "fn": 5,
+          "precision": 0.6,
+          "recall": 0.375,
+          "f1": 0.4615384615384615
+        },
+        "feet": {
+          "tp": 4,
+          "fp": 0,
+          "fn": 2,
+          "precision": 1.0,
+          "recall": 0.6666666666666666,
+          "f1": 0.8
+        }
+      },
+      "candidate": {
+        "all": {
+          "tp": 8,
+          "fp": 1,
+          "fn": 6,
+          "precision": 0.8888888888888888,
+          "recall": 0.5714285714285714,
+          "f1": 0.6956521739130435
+        },
+        "hands": {
+          "tp": 3,
+          "fp": 1,
+          "fn": 5,
+          "precision": 0.75,
+          "recall": 0.375,
+          "f1": 0.5
+        },
+        "feet": {
+          "tp": 5,
+          "fp": 0,
+          "fn": 1,
+          "precision": 1.0,
+          "recall": 0.8333333333333334,
+          "f1": 0.9090909090909091
+        }
+      },
+      "samples": 175,
+      "poseSamples": 161,
+      "alignedSamples": 175
+    },
+    "p1_orange-60s": {
+      "recording": "p1_orange",
+      "startFrame": 1500,
+      "endFrameExclusive": 2213,
+      "baseline": {
+        "all": {
+          "tp": 1,
+          "fp": 4,
+          "fn": 15,
+          "precision": 0.2,
+          "recall": 0.0625,
+          "f1": 0.09523809523809523
+        },
+        "hands": {
+          "tp": 0,
+          "fp": 3,
+          "fn": 8,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0
+        },
+        "feet": {
+          "tp": 1,
+          "fp": 1,
+          "fn": 7,
+          "precision": 0.5,
+          "recall": 0.125,
+          "f1": 0.2
+        }
+      },
+      "candidate": {
+        "all": {
+          "tp": 2,
+          "fp": 5,
+          "fn": 14,
+          "precision": 0.2857142857142857,
+          "recall": 0.125,
+          "f1": 0.17391304347826086
+        },
+        "hands": {
+          "tp": 0,
+          "fp": 3,
+          "fn": 8,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0
+        },
+        "feet": {
+          "tp": 2,
+          "fp": 2,
+          "fn": 6,
+          "precision": 0.5,
+          "recall": 0.25,
+          "f1": 0.3333333333333333
+        }
+      },
+      "samples": 286,
+      "poseSamples": 142,
+      "alignedSamples": 286
+    },
+    "p1_green-60s": {
+      "recording": "p1_green",
+      "startFrame": 1500,
+      "endFrameExclusive": 3000,
+      "baseline": {
+        "all": {
+          "tp": 9,
+          "fp": 10,
+          "fn": 11,
+          "precision": 0.47368421052631576,
+          "recall": 0.45,
+          "f1": 0.46153846153846156
+        },
+        "hands": {
+          "tp": 4,
+          "fp": 9,
+          "fn": 8,
+          "precision": 0.3076923076923077,
+          "recall": 0.3333333333333333,
+          "f1": 0.32
+        },
+        "feet": {
+          "tp": 5,
+          "fp": 1,
+          "fn": 3,
+          "precision": 0.8333333333333334,
+          "recall": 0.625,
+          "f1": 0.7142857142857143
+        }
+      },
+      "candidate": {
+        "all": {
+          "tp": 9,
+          "fp": 10,
+          "fn": 11,
+          "precision": 0.47368421052631576,
+          "recall": 0.45,
+          "f1": 0.46153846153846156
+        },
+        "hands": {
+          "tp": 4,
+          "fp": 8,
+          "fn": 8,
+          "precision": 0.3333333333333333,
+          "recall": 0.3333333333333333,
+          "f1": 0.3333333333333333
+        },
+        "feet": {
+          "tp": 5,
+          "fp": 2,
+          "fn": 3,
+          "precision": 0.7142857142857143,
+          "recall": 0.625,
+          "f1": 0.6666666666666666
+        }
+      },
+      "samples": 600,
+      "poseSamples": 592,
+      "alignedSamples": 600
+    },
+    "p1_green-120s": {
+      "recording": "p1_green",
+      "startFrame": 3000,
+      "endFrameExclusive": 4500,
+      "baseline": {
+        "all": {
+          "tp": 2,
+          "fp": 4,
+          "fn": 15,
+          "precision": 0.3333333333333333,
+          "recall": 0.11764705882352941,
+          "f1": 0.1739130434782609
+        },
+        "hands": {
+          "tp": 2,
+          "fp": 2,
+          "fn": 7,
+          "precision": 0.5,
+          "recall": 0.2222222222222222,
+          "f1": 0.30769230769230765
+        },
+        "feet": {
+          "tp": 0,
+          "fp": 2,
+          "fn": 8,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0
+        }
+      },
+      "candidate": {
+        "all": {
+          "tp": 2,
+          "fp": 4,
+          "fn": 15,
+          "precision": 0.3333333333333333,
+          "recall": 0.11764705882352941,
+          "f1": 0.1739130434782609
+        },
+        "hands": {
+          "tp": 2,
+          "fp": 2,
+          "fn": 7,
+          "precision": 0.5,
+          "recall": 0.2222222222222222,
+          "f1": 0.30769230769230765
+        },
+        "feet": {
+          "tp": 0,
+          "fp": 2,
+          "fn": 8,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0
+        }
+      },
+      "samples": 600,
+      "poseSamples": 170,
+      "alignedSamples": 600
+    },
+    "p1_green-180s": {
+      "recording": "p1_green",
+      "startFrame": 4500,
+      "endFrameExclusive": 4707,
+      "baseline": {
+        "all": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 5,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0
+        },
+        "hands": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 3,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0
+        },
+        "feet": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 2,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0
+        }
+      },
+      "candidate": {
+        "all": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 5,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0
+        },
+        "hands": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 3,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0
+        },
+        "feet": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 2,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0
+        }
+      },
+      "samples": 83,
+      "poseSamples": 0,
+      "alignedSamples": 83
+    },
+    "p10_green-60s": {
+      "recording": "p10_green",
+      "startFrame": 1500,
+      "endFrameExclusive": 1814,
+      "baseline": {
+        "all": {
+          "tp": 3,
+          "fp": 2,
+          "fn": 8,
+          "precision": 0.6,
+          "recall": 0.2727272727272727,
+          "f1": 0.37499999999999994
+        },
+        "hands": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 4,
+          "precision": 1.0,
+          "recall": 0.3333333333333333,
+          "f1": 0.5
+        },
+        "feet": {
+          "tp": 1,
+          "fp": 2,
+          "fn": 4,
+          "precision": 0.3333333333333333,
+          "recall": 0.2,
+          "f1": 0.25
+        }
+      },
+      "candidate": {
+        "all": {
+          "tp": 2,
+          "fp": 4,
+          "fn": 9,
+          "precision": 0.3333333333333333,
+          "recall": 0.18181818181818182,
+          "f1": 0.23529411764705885
+        },
+        "hands": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 4,
+          "precision": 1.0,
+          "recall": 0.3333333333333333,
+          "f1": 0.5
+        },
+        "feet": {
+          "tp": 0,
+          "fp": 4,
+          "fn": 5,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0
+        }
+      },
+      "samples": 126,
+      "poseSamples": 80,
+      "alignedSamples": 126
+    },
+    "p2a_green-60s": {
+      "recording": "p2a_green",
+      "startFrame": 1500,
+      "endFrameExclusive": 1666,
+      "baseline": {
+        "all": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 8,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0
+        },
+        "hands": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 4,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0
+        },
+        "feet": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 4,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0
+        }
+      },
+      "candidate": {
+        "all": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 8,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0
+        },
+        "hands": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 4,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0
+        },
+        "feet": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 4,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0
+        }
+      },
+      "samples": 67,
+      "poseSamples": 0,
+      "alignedSamples": 67
+    },
+    "p6_green-60s": {
+      "recording": "p6_green",
+      "startFrame": 1500,
+      "endFrameExclusive": 2351,
+      "baseline": {
+        "all": {
+          "tp": 15,
+          "fp": 4,
+          "fn": 4,
+          "precision": 0.7894736842105263,
+          "recall": 0.7894736842105263,
+          "f1": 0.7894736842105263
+        },
+        "hands": {
+          "tp": 9,
+          "fp": 3,
+          "fn": 2,
+          "precision": 0.75,
+          "recall": 0.8181818181818182,
+          "f1": 0.7826086956521738
+        },
+        "feet": {
+          "tp": 6,
+          "fp": 1,
+          "fn": 2,
+          "precision": 0.8571428571428571,
+          "recall": 0.75,
+          "f1": 0.7999999999999999
+        }
+      },
+      "candidate": {
+        "all": {
+          "tp": 15,
+          "fp": 4,
+          "fn": 4,
+          "precision": 0.7894736842105263,
+          "recall": 0.7894736842105263,
+          "f1": 0.7894736842105263
+        },
+        "hands": {
+          "tp": 9,
+          "fp": 2,
+          "fn": 2,
+          "precision": 0.8181818181818182,
+          "recall": 0.8181818181818182,
+          "f1": 0.8181818181818182
+        },
+        "feet": {
+          "tp": 6,
+          "fp": 2,
+          "fn": 2,
+          "precision": 0.75,
+          "recall": 0.75,
+          "f1": 0.75
+        }
+      },
+      "samples": 341,
+      "poseSamples": 341,
+      "alignedSamples": 341
+    }
+  }
+}

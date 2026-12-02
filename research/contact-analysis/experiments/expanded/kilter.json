@@ -1,0 +1,4876 @@
+{
+  "source": "https://huggingface.co/datasets/knightnemo/kilter-climb-real2sim",
+  "notes": "Per-record comparison with third-party model-derived geometry and contact intervals. All inputs to worker stages were video-only. The baseline reused normalized video and identical landmark coordinates with the camera state sampled at its native cadence.",
+  "current": {
+    "dataRevision": "ce5449e0c9908af77e9cd2d6209a45e354b97b18",
+    "nComplete": 16,
+    "notes": "Agreement with model-derived contact intervals, not human-verified accuracy. Geometry uses axis-aligned image boxes enclosing the projected corners of oriented MuJoCo hold proxies. Intervals have an inclusive start and exclusive end at native FPS. Floor contacts are omitted; unmapped predictions count as false positives. A match requires the same limb and mapped hold ID at temporal IoU >= 0.50.",
+    "score": {
+      "boxIoU030": {
+        "all": {
+          "tp": 69,
+          "fp": 51,
+          "fn": 452,
+          "precision": 0.575,
+          "recall": 0.1324376199616123,
+          "f1": 0.21528861154446177,
+          "macro_clip_f1": 0.2138393307315942
+        },
+        "hands": {
+          "tp": 48,
+          "fp": 25,
+          "fn": 192,
+          "precision": 0.6575342465753424,
+          "recall": 0.2,
+          "f1": 0.30670926517571884,
+          "macro_clip_f1": 0.30620480236819514
+        },
+        "feet": {
+          "tp": 21,
+          "fp": 26,
+          "fn": 260,
+          "precision": 0.44680851063829785,
+          "recall": 0.07473309608540925,
+          "f1": 0.12804878048780488,
+          "macro_clip_f1": 0.12443813477312063
+        }
+      },
+      "centerHalfProxyDiagonal": {
+        "all": {
+          "tp": 74,
+          "fp": 46,
+          "fn": 447,
+          "precision": 0.6166666666666667,
+          "recall": 0.1420345489443378,
+          "f1": 0.23088923556942278,
+          "macro_clip_f1": 0.22720726015556927
+        },
+        "hands": {
+          "tp": 50,
+          "fp": 23,
+          "fn": 190,
+          "precision": 0.684931506849315,
+          "recall": 0.20833333333333334,
+          "f1": 0.3194888178913738,
+          "macro_clip_f1": 0.316350906264299
+        },
+        "feet": {
+          "tp": 24,
+          "fp": 23,
+          "fn": 257,
+          "precision": 0.5106382978723404,
+          "recall": 0.08540925266903915,
+          "f1": 0.14634146341463414,
+          "macro_clip_f1": 0.14321946309392264
+        }
+      }
+    },
+    "clips": {
+      "Rdk_1sbf8vU": {
+        "climb": "it’s fine",
+        "sourceUrl": "https://www.youtube.com/watch?v=Rdk_1sbf8vU",
+        "videoSha256": "a1d1f12cd03fb9fca50d8fc0612f04f486cf5aa5e3306f41d2aa940556d3d637",
+        "nWorkerEvents": 12,
+        "refEvents": 36,
+        "referenceHoldIdsUsed": 17,
+        "workerHolds": 479,
+        "proxyHoldsOnscreen": 19,
+        "cameraFrames": {
+          "aligned": 328
+        },
+        "poseFrames": 328,
+        "poseFound": 327,
+        "durationSec": 32.73333,
+        "stageSec": {
+          "detect_holds": 2.491,
+          "find_episodes": 1.4,
+          "infer_route": 1.236,
+          "match_contacts": 1.04,
+          "prepare_video": 0.802,
+          "segment_holds": 9.228,
+          "track_pose": 35.197
+        },
+        "diagnostics": {
+          "floorIgnored": 1,
+          "offScreenIds": [],
+          "overlappingSameLimbDifferentId": 0,
+          "ownProjectionToLedMedianPx": 0.9581566176742808,
+          "datasetLedMedianPx": 0.9581566176742808
+        },
+        "methods": {
+          "boxIoU030": {
+            "scores": {
+              "all": {
+                "tp": 7,
+                "fp": 5,
+                "fn": 29,
+                "precision": 0.5833333333333334,
+                "recall": 0.19444444444444445,
+                "f1": 0.2916666666666667
+              },
+              "hands": {
+                "tp": 5,
+                "fp": 2,
+                "fn": 7,
+                "precision": 0.7142857142857143,
+                "recall": 0.4166666666666667,
+                "f1": 0.5263157894736842
+              },
+              "feet": {
+                "tp": 2,
+                "fp": 3,
+                "fn": 22,
+                "precision": 0.4,
+                "recall": 0.08333333333333333,
+                "f1": 0.13793103448275862
+              }
+            },
+            "usedIdsMapped": 15,
+            "referenceEventsOnMappedIds": 34,
+            "mappedPhysicsBoxes": 16,
+            "referenceCoverage": {
+              "all": {
+                "noPredictionOnThisLimbAndHold": 19,
+                "overlapBelowHalf": 7,
+                "referenceHoldUnmapped": 2,
+                "hasCandidateBeforeOneToOneAssignment": 7,
+                "sameLimbAndHoldButDisjointTiming": 1
+              },
+              "feet": {
+                "noPredictionOnThisLimbAndHold": 13,
+                "overlapBelowHalf": 6,
+                "referenceHoldUnmapped": 2,
+                "sameLimbAndHoldButDisjointTiming": 1,
+                "hasCandidateBeforeOneToOneAssignment": 2
+              },
+              "hands": {
+                "noPredictionOnThisLimbAndHold": 6,
+                "hasCandidateBeforeOneToOneAssignment": 5,
+                "overlapBelowHalf": 1
+              }
+            }
+          },
+          "centerHalfProxyDiagonal": {
+            "scores": {
+              "all": {
+                "tp": 7,
+                "fp": 5,
+                "fn": 29,
+                "precision": 0.5833333333333334,
+                "recall": 0.19444444444444445,
+                "f1": 0.2916666666666667
+              },
+              "hands": {
+                "tp": 5,
+                "fp": 2,
+                "fn": 7,
+                "precision": 0.7142857142857143,
+                "recall": 0.4166666666666667,
+                "f1": 0.5263157894736842
+              },
+              "feet": {
+                "tp": 2,
+                "fp": 3,
+                "fn": 22,
+                "precision": 0.4,
+                "recall": 0.08333333333333333,
+                "f1": 0.13793103448275862
+              }
+            },
+            "usedIdsMapped": 16,
+            "referenceEventsOnMappedIds": 35,
+            "mappedPhysicsBoxes": 17,
+            "referenceCoverage": {
+              "all": {
+                "noPredictionOnThisLimbAndHold": 20,
+                "overlapBelowHalf": 7,
+                "referenceHoldUnmapped": 1,
+                "hasCandidateBeforeOneToOneAssignment": 7,
+                "sameLimbAndHoldButDisjointTiming": 1
+              },
+              "feet": {
+                "noPredictionOnThisLimbAndHold": 14,
+                "overlapBelowHalf": 6,
+                "referenceHoldUnmapped": 1,
+                "sameLimbAndHoldButDisjointTiming": 1,
+                "hasCandidateBeforeOneToOneAssignment": 2
+              },
+              "hands": {
+                "noPredictionOnThisLimbAndHold": 6,
+                "hasCandidateBeforeOneToOneAssignment": 5,
+                "overlapBelowHalf": 1
+              }
+            }
+          }
+        }
+      },
+      "DTGZbB7klec": {
+        "climb": "Impressions",
+        "sourceUrl": "https://www.instagram.com/p/DTGZbB7klec/",
+        "videoSha256": "3b52a5cc3e60fcc0bfff9a3e296e36f0208faec6482cc0d35c2863a0eb4a2695",
+        "nWorkerEvents": 11,
+        "refEvents": 38,
+        "referenceHoldIdsUsed": 16,
+        "workerHolds": 341,
+        "proxyHoldsOnscreen": 17,
+        "cameraFrames": {
+          "aligned": 347
+        },
+        "poseFrames": 347,
+        "poseFound": 347,
+        "durationSec": 34.66667,
+        "stageSec": {
+          "detect_holds": 3.956,
+          "find_episodes": 0.986,
+          "infer_route": 0.854,
+          "match_contacts": 0.908,
+          "prepare_video": 1.569,
+          "segment_holds": 9.973,
+          "track_pose": 27.185
+        },
+        "diagnostics": {
+          "floorIgnored": 5,
+          "offScreenIds": [],
+          "overlappingSameLimbDifferentId": 0,
+          "ownProjectionToLedMedianPx": 2.727834434359271,
+          "datasetLedMedianPx": 2.7278344343592784
+        },
+        "methods": {
+          "boxIoU030": {
+            "scores": {
+              "all": {
+                "tp": 6,
+                "fp": 5,
+                "fn": 32,
+                "precision": 0.5454545454545454,
+                "recall": 0.15789473684210525,
+                "f1": 0.24489795918367344
+              },
+              "hands": {
+                "tp": 1,
+                "fp": 3,
+                "fn": 17,
+                "precision": 0.25,
+                "recall": 0.05555555555555555,
+                "f1": 0.0909090909090909
+              },
+              "feet": {
+                "tp": 5,
+                "fp": 2,
+                "fn": 15,
+                "precision": 0.7142857142857143,
+                "recall": 0.25,
+                "f1": 0.37037037037037035
+              }
+            },
+            "usedIdsMapped": 16,
+            "referenceEventsOnMappedIds": 38,
+            "mappedPhysicsBoxes": 17,
+            "referenceCoverage": {
+              "all": {
+                "noPredictionOnThisLimbAndHold": 25,
+                "hasCandidateBeforeOneToOneAssignment": 6,
+                "sameLimbAndHoldButDisjointTiming": 4,
+                "overlapBelowHalf": 3
+              },
+              "feet": {
+                "noPredictionOnThisLimbAndHold": 10,
+                "hasCandidateBeforeOneToOneAssignment": 5,
+                "sameLimbAndHoldButDisjointTiming": 3,
+                "overlapBelowHalf": 2
+              },
+              "hands": {
+                "noPredictionOnThisLimbAndHold": 15,
+                "hasCandidateBeforeOneToOneAssignment": 1,
+                "overlapBelowHalf": 1,
+                "sameLimbAndHoldButDisjointTiming": 1
+              }
+            }
+          },
+          "centerHalfProxyDiagonal": {
+            "scores": {
+              "all": {
+                "tp": 6,
+                "fp": 5,
+                "fn": 32,
+                "precision": 0.5454545454545454,
+                "recall": 0.15789473684210525,
+                "f1": 0.24489795918367344
+              },
+              "hands": {
+                "tp": 1,
+                "fp": 3,
+                "fn": 17,
+                "precision": 0.25,
+                "recall": 0.05555555555555555,
+                "f1": 0.0909090909090909
+              },
+              "feet": {
+                "tp": 5,
+                "fp": 2,
+                "fn": 15,
+                "precision": 0.7142857142857143,
+                "recall": 0.25,
+                "f1": 0.37037037037037035
+              }
+            },
+            "usedIdsMapped": 16,
+            "referenceEventsOnMappedIds": 38,
+            "mappedPhysicsBoxes": 17,
+            "referenceCoverage": {
+              "all": {
+                "noPredictionOnThisLimbAndHold": 25,
+                "hasCandidateBeforeOneToOneAssignment": 6,
+                "sameLimbAndHoldButDisjointTiming": 4,
+                "overlapBelowHalf": 3
+              },
+              "feet": {
+                "noPredictionOnThisLimbAndHold": 10,
+                "hasCandidateBeforeOneToOneAssignment": 5,
+                "sameLimbAndHoldButDisjointTiming": 3,
+                "overlapBelowHalf": 2
+              },
+              "hands": {
+                "noPredictionOnThisLimbAndHold": 15,
+                "hasCandidateBeforeOneToOneAssignment": 1,
+                "overlapBelowHalf": 1,
+                "sameLimbAndHoldButDisjointTiming": 1
+              }
+            }
+          }
+        }
+      },
+      "DR7P_B5EcPL": {
+        "climb": "Amagamma",
+        "sourceUrl": "https://www.instagram.com/reel/DR7P_B5EcPL/",
+        "videoSha256": "c0b7a3860c713f361a05c989770b4b4a46c2a08f9ca713c772f23b5bdb3d8720",
+        "nWorkerEvents": 5,
+        "refEvents": 25,
+        "referenceHoldIdsUsed": 15,
+        "workerHolds": 427,
+        "proxyHoldsOnscreen": 15,
+        "cameraFrames": {
+          "aligned": 223
+        },
+        "poseFrames": 223,
+        "poseFound": 215,
+        "durationSec": 22.23333,
+        "stageSec": {
+          "detect_holds": 3.505,
+          "find_episodes": 1.582,
+          "infer_route": 1.199,
+          "match_contacts": 1.003,
+          "prepare_video": 0.566,
+          "segment_holds": 7.16,
+          "track_pose": 18.553
+        },
+        "diagnostics": {
+          "floorIgnored": 6,
+          "offScreenIds": [],
+          "overlappingSameLimbDifferentId": 1,
+          "ownProjectionToLedMedianPx": 2.5955570032261175,
+          "datasetLedMedianPx": 2.595557003226097
+        },
+        "methods": {
+          "boxIoU030": {
+            "scores": {
+              "all": {
+                "tp": 2,
+                "fp": 3,
+                "fn": 23,
+                "precision": 0.4,
+                "recall": 0.08,
+                "f1": 0.13333333333333333
+              },
+              "hands": {
+                "tp": 1,
+                "fp": 3,
+                "fn": 9,
+                "precision": 0.25,
+                "recall": 0.1,
+                "f1": 0.14285714285714288
+              },
+              "feet": {
+                "tp": 1,
+                "fp": 0,
+                "fn": 14,
+                "precision": 1.0,
+                "recall": 0.06666666666666667,
+                "f1": 0.125
+              }
+            },
+            "usedIdsMapped": 14,
+            "referenceEventsOnMappedIds": 24,
+            "mappedPhysicsBoxes": 14,
+            "referenceCoverage": {
+              "all": {
+                "noPredictionOnThisLimbAndHold": 19,
+                "referenceHoldUnmapped": 1,
+                "overlapBelowHalf": 2,
+                "hasCandidateBeforeOneToOneAssignment": 2,
+                "sameLimbAndHoldButDisjointTiming": 1
+              },
+              "feet": {
+                "noPredictionOnThisLimbAndHold": 12,
+                "referenceHoldUnmapped": 1,
+                "hasCandidateBeforeOneToOneAssignment": 1,
+                "sameLimbAndHoldButDisjointTiming": 1
+              },
+              "hands": {
+                "noPredictionOnThisLimbAndHold": 7,
+                "overlapBelowHalf": 2,
+                "hasCandidateBeforeOneToOneAssignment": 1
+              }
+            }
+          },
+          "centerHalfProxyDiagonal": {
+            "scores": {
+              "all": {
+                "tp": 2,
+                "fp": 3,
+                "fn": 23,
+                "precision": 0.4,
+                "recall": 0.08,
+                "f1": 0.13333333333333333
+              },
+              "hands": {
+                "tp": 1,
+                "fp": 3,
+                "fn": 9,
+                "precision": 0.25,
+                "recall": 0.1,
+                "f1": 0.14285714285714288
+              },
+              "feet": {
+                "tp": 1,
+                "fp": 0,
+                "fn": 14,
+                "precision": 1.0,
+                "recall": 0.06666666666666667,
+                "f1": 0.125
+              }
+            },
+            "usedIdsMapped": 15,
+            "referenceEventsOnMappedIds": 25,
+            "mappedPhysicsBoxes": 15,
+            "referenceCoverage": {
+              "all": {
+                "noPredictionOnThisLimbAndHold": 20,
+                "overlapBelowHalf": 2,
+                "hasCandidateBeforeOneToOneAssignment": 2,
+                "sameLimbAndHoldButDisjointTiming": 1
+              },
+              "feet": {
+                "noPredictionOnThisLimbAndHold": 13,
+                "hasCandidateBeforeOneToOneAssignment": 1,
+                "sameLimbAndHoldButDisjointTiming": 1
+              },
+              "hands": {
+                "noPredictionOnThisLimbAndHold": 7,
+                "overlapBelowHalf": 2,
+                "hasCandidateBeforeOneToOneAssignment": 1
+              }
+            }
+          }
+        }
+      },
+      "iG6eWNP6Fts": {
+        "climb": "Try or Dieee",
+        "sourceUrl": "https://www.youtube.com/watch?v=iG6eWNP6Fts",
+        "videoSha256": "2b1128111c6d98a7f9e664de27c1964f98a8de90012ac32b441a75eefe440629",
+        "nWorkerEvents": 6,
+        "refEvents": 17,
+        "referenceHoldIdsUsed": 11,
+        "workerHolds": 319,
+        "proxyHoldsOnscreen": 11,
+        "cameraFrames": {
+          "aligned": 383
+        },
+        "poseFrames": 383,
+        "poseFound": 381,
+        "durationSec": 38.26667,
+        "stageSec": {
+          "detect_holds": 4.208,
+          "find_episodes": 3.05,
+          "infer_route": 1.567,
+          "match_contacts": 2.221,
+          "prepare_video": 2.455,
+          "segment_holds": 9.873,
+          "track_pose": 32.904
+        },
+        "diagnostics": {
+          "floorIgnored": 4,
+          "offScreenIds": [],
+          "overlappingSameLimbDifferentId": 0,
+          "ownProjectionToLedMedianPx": 1.8109859246389006,
+          "datasetLedMedianPx": 1.8109859246389006
+        },
+        "methods": {
+          "boxIoU030": {
+            "scores": {
+              "all": {
+                "tp": 3,
+                "fp": 3,
+                "fn": 14,
+                "precision": 0.5,
+                "recall": 0.17647058823529413,
+                "f1": 0.2608695652173913
+              },
+              "hands": {
+                "tp": 2,
+                "fp": 1,
+                "fn": 8,
+                "precision": 0.6666666666666666,
+                "recall": 0.2,
+                "f1": 0.30769230769230765
+              },
+              "feet": {
+                "tp": 1,
+                "fp": 2,
+                "fn": 6,
+                "precision": 0.3333333333333333,
+                "recall": 0.14285714285714285,
+                "f1": 0.2
+              }
+            },
+            "usedIdsMapped": 5,
+            "referenceEventsOnMappedIds": 10,
+            "mappedPhysicsBoxes": 5,
+            "referenceCoverage": {
+              "all": {
+                "hasCandidateBeforeOneToOneAssignment": 3,
+                "referenceHoldUnmapped": 7,
+                "noPredictionOnThisLimbAndHold": 4,
+                "overlapBelowHalf": 3
+              },
+              "hands": {
+                "hasCandidateBeforeOneToOneAssignment": 2,
+                "noPredictionOnThisLimbAndHold": 1,
+                "overlapBelowHalf": 3,
+                "referenceHoldUnmapped": 4
+              },
+              "feet": {
+                "referenceHoldUnmapped": 3,
+                "noPredictionOnThisLimbAndHold": 3,
+                "hasCandidateBeforeOneToOneAssignment": 1
+              }
+            }
+          },
+          "centerHalfProxyDiagonal": {
+            "scores": {
+              "all": {
+                "tp": 3,
+                "fp": 3,
+                "fn": 14,
+                "precision": 0.5,
+                "recall": 0.17647058823529413,
+                "f1": 0.2608695652173913
+              },
+              "hands": {
+                "tp": 2,
+                "fp": 1,
+                "fn": 8,
+                "precision": 0.6666666666666666,
+                "recall": 0.2,
+                "f1": 0.30769230769230765
+              },
+              "feet": {
+                "tp": 1,
+                "fp": 2,
+                "fn": 6,
+                "precision": 0.3333333333333333,
+                "recall": 0.14285714285714285,
+                "f1": 0.2
+              }
+            },
+            "usedIdsMapped": 5,
+            "referenceEventsOnMappedIds": 10,
+            "mappedPhysicsBoxes": 5,
+            "referenceCoverage": {
+              "all": {
+                "hasCandidateBeforeOneToOneAssignment": 3,
+                "referenceHoldUnmapped": 7,
+                "noPredictionOnThisLimbAndHold": 4,
+                "overlapBelowHalf": 3
+              },
+              "hands": {
+                "hasCandidateBeforeOneToOneAssignment": 2,
+                "noPredictionOnThisLimbAndHold": 1,
+                "overlapBelowHalf": 3,
+                "referenceHoldUnmapped": 4
+              },
+              "feet": {
+                "referenceHoldUnmapped": 3,
+                "noPredictionOnThisLimbAndHold": 3,
+                "hasCandidateBeforeOneToOneAssignment": 1
+              }
+            }
+          }
+        }
+      },
+      "XkEWU6mtQ6g": {
+        "climb": "Worlds Bicker",
+        "sourceUrl": "https://www.youtube.com/watch?v=XkEWU6mtQ6g",
+        "videoSha256": "b846315f5ca855214c46d3723361d21dd78d8e4c1daa5506014d87132de16b21",
+        "nWorkerEvents": 15,
+        "refEvents": 31,
+        "referenceHoldIdsUsed": 14,
+        "workerHolds": 525,
+        "proxyHoldsOnscreen": 14,
+        "cameraFrames": {
+          "aligned": 345
+        },
+        "poseFrames": 345,
+        "poseFound": 345,
+        "durationSec": 34.46667,
+        "stageSec": {
+          "detect_holds": 13.933,
+          "find_episodes": 2.413,
+          "infer_route": 1.124,
+          "match_contacts": 1.566,
+          "prepare_video": 4.257,
+          "segment_holds": 22.386,
+          "track_pose": 27.86
+        },
+        "diagnostics": {
+          "floorIgnored": 3,
+          "offScreenIds": [],
+          "overlappingSameLimbDifferentId": 0,
+          "ownProjectionToLedMedianPx": 3.078035127284421,
+          "datasetLedMedianPx": 3.078035127284397
+        },
+        "methods": {
+          "boxIoU030": {
+            "scores": {
+              "all": {
+                "tp": 10,
+                "fp": 5,
+                "fn": 21,
+                "precision": 0.6666666666666666,
+                "recall": 0.3225806451612903,
+                "f1": 0.4347826086956521
+              },
+              "hands": {
+                "tp": 5,
+                "fp": 3,
+                "fn": 5,
+                "precision": 0.625,
+                "recall": 0.5,
+                "f1": 0.5555555555555556
+              },
+              "feet": {
+                "tp": 5,
+                "fp": 2,
+                "fn": 16,
+                "precision": 0.7142857142857143,
+                "recall": 0.23809523809523808,
+                "f1": 0.35714285714285715
+              }
+            },
+            "usedIdsMapped": 14,
+            "referenceEventsOnMappedIds": 31,
+            "mappedPhysicsBoxes": 14,
+            "referenceCoverage": {
+              "all": {
+                "hasCandidateBeforeOneToOneAssignment": 10,
+                "noPredictionOnThisLimbAndHold": 13,
+                "sameLimbAndHoldButDisjointTiming": 3,
+                "overlapBelowHalf": 5
+              },
+              "hands": {
+                "hasCandidateBeforeOneToOneAssignment": 5,
+                "noPredictionOnThisLimbAndHold": 3,
+                "sameLimbAndHoldButDisjointTiming": 1,
+                "overlapBelowHalf": 1
+              },
+              "feet": {
+                "noPredictionOnThisLimbAndHold": 10,
+                "sameLimbAndHoldButDisjointTiming": 2,
+                "hasCandidateBeforeOneToOneAssignment": 5,
+                "overlapBelowHalf": 4
+              }
+            }
+          },
+          "centerHalfProxyDiagonal": {
+            "scores": {
+              "all": {
+                "tp": 10,
+                "fp": 5,
+                "fn": 21,
+                "precision": 0.6666666666666666,
+                "recall": 0.3225806451612903,
+                "f1": 0.4347826086956521
+              },
+              "hands": {
+                "tp": 5,
+                "fp": 3,
+                "fn": 5,
+                "precision": 0.625,
+                "recall": 0.5,
+                "f1": 0.5555555555555556
+              },
+              "feet": {
+                "tp": 5,
+                "fp": 2,
+                "fn": 16,
+                "precision": 0.7142857142857143,
+                "recall": 0.23809523809523808,
+                "f1": 0.35714285714285715
+              }
+            },
+            "usedIdsMapped": 14,
+            "referenceEventsOnMappedIds": 31,
+            "mappedPhysicsBoxes": 14,
+            "referenceCoverage": {
+              "all": {
+                "hasCandidateBeforeOneToOneAssignment": 10,
+                "noPredictionOnThisLimbAndHold": 13,
+                "sameLimbAndHoldButDisjointTiming": 3,
+                "overlapBelowHalf": 5
+              },
+              "hands": {
+                "hasCandidateBeforeOneToOneAssignment": 5,
+                "noPredictionOnThisLimbAndHold": 3,
+                "sameLimbAndHoldButDisjointTiming": 1,
+                "overlapBelowHalf": 1
+              },
+              "feet": {
+                "noPredictionOnThisLimbAndHold": 10,
+                "sameLimbAndHoldButDisjointTiming": 2,
+                "hasCandidateBeforeOneToOneAssignment": 5,
+                "overlapBelowHalf": 4
+              }
+            }
+          }
+        }
+      },
+      "DQP80iAEhQM": {
+        "climb": "$10 beer and massage",
+        "sourceUrl": "https://www.instagram.com/p/DQP80iAEhQM/",
+        "videoSha256": "59c5b8dd8637698a23ce64033ee8254a36150051333ccae5320410604f16eb41",
+        "nWorkerEvents": 7,
+        "refEvents": 28,
+        "referenceHoldIdsUsed": 13,
+        "workerHolds": 377,
+        "proxyHoldsOnscreen": 14,
+        "cameraFrames": {
+          "aligned": 266
+        },
+        "poseFrames": 266,
+        "poseFound": 262,
+        "durationSec": 26.6,
+        "stageSec": {
+          "detect_holds": 5.944,
+          "find_episodes": 1.794,
+          "infer_route": 1.137,
+          "match_contacts": 0.959,
+          "prepare_video": 2.808,
+          "segment_holds": 12.014,
+          "track_pose": 21.653
+        },
+        "diagnostics": {
+          "floorIgnored": 6,
+          "offScreenIds": [],
+          "overlappingSameLimbDifferentId": 0,
+          "ownProjectionToLedMedianPx": 1.1495380051515105,
+          "datasetLedMedianPx": 1.1495380051515285
+        },
+        "methods": {
+          "boxIoU030": {
+            "scores": {
+              "all": {
+                "tp": 6,
+                "fp": 1,
+                "fn": 22,
+                "precision": 0.8571428571428571,
+                "recall": 0.21428571428571427,
+                "f1": 0.34285714285714286
+              },
+              "hands": {
+                "tp": 5,
+                "fp": 0,
+                "fn": 8,
+                "precision": 1.0,
+                "recall": 0.38461538461538464,
+                "f1": 0.5555555555555556
+              },
+              "feet": {
+                "tp": 1,
+                "fp": 1,
+                "fn": 14,
+                "precision": 0.5,
+                "recall": 0.06666666666666667,
+                "f1": 0.11764705882352941
+              }
+            },
+            "usedIdsMapped": 11,
+            "referenceEventsOnMappedIds": 24,
+            "mappedPhysicsBoxes": 12,
+            "referenceCoverage": {
+              "all": {
+                "hasCandidateBeforeOneToOneAssignment": 6,
+                "noPredictionOnThisLimbAndHold": 13,
+                "referenceHoldUnmapped": 4,
+                "overlapBelowHalf": 2,
+                "sameLimbAndHoldButDisjointTiming": 3
+              },
+              "hands": {
+                "hasCandidateBeforeOneToOneAssignment": 5,
+                "noPredictionOnThisLimbAndHold": 4,
+                "sameLimbAndHoldButDisjointTiming": 3,
+                "overlapBelowHalf": 1
+              },
+              "feet": {
+                "referenceHoldUnmapped": 4,
+                "overlapBelowHalf": 1,
+                "noPredictionOnThisLimbAndHold": 9,
+                "hasCandidateBeforeOneToOneAssignment": 1
+              }
+            }
+          },
+          "centerHalfProxyDiagonal": {
+            "scores": {
+              "all": {
+                "tp": 6,
+                "fp": 1,
+                "fn": 22,
+                "precision": 0.8571428571428571,
+                "recall": 0.21428571428571427,
+                "f1": 0.34285714285714286
+              },
+              "hands": {
+                "tp": 5,
+                "fp": 0,
+                "fn": 8,
+                "precision": 1.0,
+                "recall": 0.38461538461538464,
+                "f1": 0.5555555555555556
+              },
+              "feet": {
+                "tp": 1,
+                "fp": 1,
+                "fn": 14,
+                "precision": 0.5,
+                "recall": 0.06666666666666667,
+                "f1": 0.11764705882352941
+              }
+            },
+            "usedIdsMapped": 11,
+            "referenceEventsOnMappedIds": 24,
+            "mappedPhysicsBoxes": 12,
+            "referenceCoverage": {
+              "all": {
+                "hasCandidateBeforeOneToOneAssignment": 6,
+                "noPredictionOnThisLimbAndHold": 13,
+                "referenceHoldUnmapped": 4,
+                "overlapBelowHalf": 2,
+                "sameLimbAndHoldButDisjointTiming": 3
+              },
+              "hands": {
+                "hasCandidateBeforeOneToOneAssignment": 5,
+                "noPredictionOnThisLimbAndHold": 4,
+                "sameLimbAndHoldButDisjointTiming": 3,
+                "overlapBelowHalf": 1
+              },
+              "feet": {
+                "referenceHoldUnmapped": 4,
+                "overlapBelowHalf": 1,
+                "noPredictionOnThisLimbAndHold": 9,
+                "hasCandidateBeforeOneToOneAssignment": 1
+              }
+            }
+          }
+        }
+      },
+      "DQI_6vfjraN": {
+        "climb": "Tigger!",
+        "sourceUrl": "https://www.instagram.com/p/DQI_6vfjraN/",
+        "videoSha256": "667961241fec45717c98e27ade6a1729a6f19309ed96a9eaeb2ce042d6ff0c17",
+        "nWorkerEvents": 13,
+        "refEvents": 37,
+        "referenceHoldIdsUsed": 10,
+        "workerHolds": 400,
+        "proxyHoldsOnscreen": 10,
+        "cameraFrames": {
+          "aligned": 435
+        },
+        "poseFrames": 435,
+        "poseFound": 433,
+        "durationSec": 43.46667,
+        "stageSec": {
+          "detect_holds": 3.835,
+          "find_episodes": 1.428,
+          "infer_route": 1.383,
+          "match_contacts": 1.171,
+          "prepare_video": 1.914,
+          "segment_holds": 10.645,
+          "track_pose": 33.889
+        },
+        "diagnostics": {
+          "floorIgnored": 1,
+          "offScreenIds": [],
+          "overlappingSameLimbDifferentId": 0,
+          "ownProjectionToLedMedianPx": 0.5681130730870878,
+          "datasetLedMedianPx": 0.5681130730870878
+        },
+        "methods": {
+          "boxIoU030": {
+            "scores": {
+              "all": {
+                "tp": 5,
+                "fp": 8,
+                "fn": 32,
+                "precision": 0.38461538461538464,
+                "recall": 0.13513513513513514,
+                "f1": 0.2
+              },
+              "hands": {
+                "tp": 4,
+                "fp": 3,
+                "fn": 18,
+                "precision": 0.5714285714285714,
+                "recall": 0.18181818181818182,
+                "f1": 0.27586206896551724
+              },
+              "feet": {
+                "tp": 1,
+                "fp": 5,
+                "fn": 14,
+                "precision": 0.16666666666666666,
+                "recall": 0.06666666666666667,
+                "f1": 0.09523809523809522
+              }
+            },
+            "usedIdsMapped": 7,
+            "referenceEventsOnMappedIds": 33,
+            "mappedPhysicsBoxes": 7,
+            "referenceCoverage": {
+              "all": {
+                "noPredictionOnThisLimbAndHold": 21,
+                "hasCandidateBeforeOneToOneAssignment": 5,
+                "referenceHoldUnmapped": 4,
+                "sameLimbAndHoldButDisjointTiming": 4,
+                "overlapBelowHalf": 3
+              },
+              "hands": {
+                "noPredictionOnThisLimbAndHold": 17,
+                "hasCandidateBeforeOneToOneAssignment": 4,
+                "sameLimbAndHoldButDisjointTiming": 1
+              },
+              "feet": {
+                "referenceHoldUnmapped": 4,
+                "noPredictionOnThisLimbAndHold": 4,
+                "hasCandidateBeforeOneToOneAssignment": 1,
+                "sameLimbAndHoldButDisjointTiming": 3,
+                "overlapBelowHalf": 3
+              }
+            }
+          },
+          "centerHalfProxyDiagonal": {
+            "scores": {
+              "all": {
+                "tp": 6,
+                "fp": 7,
+                "fn": 31,
+                "precision": 0.46153846153846156,
+                "recall": 0.16216216216216217,
+                "f1": 0.24
+              },
+              "hands": {
+                "tp": 4,
+                "fp": 3,
+                "fn": 18,
+                "precision": 0.5714285714285714,
+                "recall": 0.18181818181818182,
+                "f1": 0.27586206896551724
+              },
+              "feet": {
+                "tp": 2,
+                "fp": 4,
+                "fn": 13,
+                "precision": 0.3333333333333333,
+                "recall": 0.13333333333333333,
+                "f1": 0.19047619047619044
+              }
+            },
+            "usedIdsMapped": 10,
+            "referenceEventsOnMappedIds": 37,
+            "mappedPhysicsBoxes": 10,
+            "referenceCoverage": {
+              "all": {
+                "noPredictionOnThisLimbAndHold": 24,
+                "hasCandidateBeforeOneToOneAssignment": 6,
+                "sameLimbAndHoldButDisjointTiming": 4,
+                "overlapBelowHalf": 3
+              },
+              "hands": {
+                "noPredictionOnThisLimbAndHold": 17,
+                "hasCandidateBeforeOneToOneAssignment": 4,
+                "sameLimbAndHoldButDisjointTiming": 1
+              },
+              "feet": {
+                "hasCandidateBeforeOneToOneAssignment": 2,
+                "noPredictionOnThisLimbAndHold": 7,
+                "sameLimbAndHoldButDisjointTiming": 3,
+                "overlapBelowHalf": 3
+              }
+            }
+          }
+        }
+      },
+      "DJRzpgBJShm": {
+        "climb": "Children Under the Stairs",
+        "sourceUrl": "https://www.instagram.com/reel/DJRzpgBJShm/",
+        "videoSha256": "051fc40fd8882dea093cbd89407032734a77fa80ed7ead4308c662ecde4d8432",
+        "nWorkerEvents": 14,
+        "refEvents": 33,
+        "referenceHoldIdsUsed": 12,
+        "workerHolds": 446,
+        "proxyHoldsOnscreen": 12,
+        "cameraFrames": {
+          "aligned": 270
+        },
+        "poseFrames": 270,
+        "poseFound": 270,
+        "durationSec": 27.0,
+        "stageSec": {
+          "detect_holds": 4.122,
+          "find_episodes": 1.313,
+          "infer_route": 1.027,
+          "match_contacts": 0.929,
+          "prepare_video": 1.975,
+          "segment_holds": 8.232,
+          "track_pose": 25.975
+        },
+        "diagnostics": {
+          "floorIgnored": 2,
+          "offScreenIds": [],
+          "overlappingSameLimbDifferentId": 2,
+          "ownProjectionToLedMedianPx": 1.308607829435465,
+          "datasetLedMedianPx": 1.308607829435465
+        },
+        "methods": {
+          "boxIoU030": {
+            "scores": {
+              "all": {
+                "tp": 5,
+                "fp": 9,
+                "fn": 28,
+                "precision": 0.35714285714285715,
+                "recall": 0.15151515151515152,
+                "f1": 0.21276595744680848
+              },
+              "hands": {
+                "tp": 4,
+                "fp": 3,
+                "fn": 17,
+                "precision": 0.5714285714285714,
+                "recall": 0.19047619047619047,
+                "f1": 0.2857142857142857
+              },
+              "feet": {
+                "tp": 1,
+                "fp": 6,
+                "fn": 11,
+                "precision": 0.14285714285714285,
+                "recall": 0.08333333333333333,
+                "f1": 0.10526315789473685
+              }
+            },
+            "usedIdsMapped": 10,
+            "referenceEventsOnMappedIds": 30,
+            "mappedPhysicsBoxes": 10,
+            "referenceCoverage": {
+              "all": {
+                "noPredictionOnThisLimbAndHold": 13,
+                "hasCandidateBeforeOneToOneAssignment": 5,
+                "referenceHoldUnmapped": 3,
+                "sameLimbAndHoldButDisjointTiming": 4,
+                "overlapBelowHalf": 8
+              },
+              "hands": {
+                "noPredictionOnThisLimbAndHold": 8,
+                "hasCandidateBeforeOneToOneAssignment": 4,
+                "sameLimbAndHoldButDisjointTiming": 4,
+                "overlapBelowHalf": 4,
+                "referenceHoldUnmapped": 1
+              },
+              "feet": {
+                "hasCandidateBeforeOneToOneAssignment": 1,
+                "noPredictionOnThisLimbAndHold": 5,
+                "referenceHoldUnmapped": 2,
+                "overlapBelowHalf": 4
+              }
+            }
+          },
+          "centerHalfProxyDiagonal": {
+            "scores": {
+              "all": {
+                "tp": 7,
+                "fp": 7,
+                "fn": 26,
+                "precision": 0.5,
+                "recall": 0.21212121212121213,
+                "f1": 0.2978723404255319
+              },
+              "hands": {
+                "tp": 5,
+                "fp": 2,
+                "fn": 16,
+                "precision": 0.7142857142857143,
+                "recall": 0.23809523809523808,
+                "f1": 0.35714285714285715
+              },
+              "feet": {
+                "tp": 2,
+                "fp": 5,
+                "fn": 10,
+                "precision": 0.2857142857142857,
+                "recall": 0.16666666666666666,
+                "f1": 0.2105263157894737
+              }
+            },
+            "usedIdsMapped": 12,
+            "referenceEventsOnMappedIds": 33,
+            "mappedPhysicsBoxes": 12,
+            "referenceCoverage": {
+              "all": {
+                "noPredictionOnThisLimbAndHold": 13,
+                "hasCandidateBeforeOneToOneAssignment": 7,
+                "sameLimbAndHoldButDisjointTiming": 5,
+                "overlapBelowHalf": 8
+              },
+              "hands": {
+                "noPredictionOnThisLimbAndHold": 8,
+                "hasCandidateBeforeOneToOneAssignment": 5,
+                "sameLimbAndHoldButDisjointTiming": 4,
+                "overlapBelowHalf": 4
+              },
+              "feet": {
+                "hasCandidateBeforeOneToOneAssignment": 2,
+                "noPredictionOnThisLimbAndHold": 5,
+                "sameLimbAndHoldButDisjointTiming": 1,
+                "overlapBelowHalf": 4
+              }
+            }
+          }
+        }
+      },
+      "DSdpEXVDhxC": {
+        "climb": "Intro to Crimps 2.0",
+        "sourceUrl": "https://www.instagram.com/p/DSdpEXVDhxC/",
+        "videoSha256": "0a8b6579e4397327c8dfc5f7b2b41cd52ffdad1b7591c8aea6ea24d3d15ee07e",
+        "nWorkerEvents": 6,
+        "refEvents": 27,
+        "referenceHoldIdsUsed": 14,
+        "workerHolds": 434,
+        "proxyHoldsOnscreen": 16,
+        "cameraFrames": {
+          "aligned": 297
+        },
+        "poseFrames": 297,
+        "poseFound": 297,
+        "durationSec": 29.66667,
+        "stageSec": {
+          "detect_holds": 3.989,
+          "find_episodes": 1.116,
+          "infer_route": 1.023,
+          "match_contacts": 0.93,
+          "prepare_video": 2.002,
+          "segment_holds": 8.36,
+          "track_pose": 24.881
+        },
+        "diagnostics": {
+          "floorIgnored": 6,
+          "offScreenIds": [],
+          "overlappingSameLimbDifferentId": 0,
+          "ownProjectionToLedMedianPx": 1.4060825765431932,
+          "datasetLedMedianPx": 1.4060825765431932
+        },
+        "methods": {
+          "boxIoU030": {
+            "scores": {
+              "all": {
+                "tp": 6,
+                "fp": 0,
+                "fn": 21,
+                "precision": 1.0,
+                "recall": 0.2222222222222222,
+                "f1": 0.3636363636363636
+              },
+              "hands": {
+                "tp": 5,
+                "fp": 0,
+                "fn": 8,
+                "precision": 1.0,
+                "recall": 0.38461538461538464,
+                "f1": 0.5555555555555556
+              },
+              "feet": {
+                "tp": 1,
+                "fp": 0,
+                "fn": 13,
+                "precision": 1.0,
+                "recall": 0.07142857142857142,
+                "f1": 0.13333333333333333
+              }
+            },
+            "usedIdsMapped": 9,
+            "referenceEventsOnMappedIds": 22,
+            "mappedPhysicsBoxes": 11,
+            "referenceCoverage": {
+              "all": {
+                "hasCandidateBeforeOneToOneAssignment": 6,
+                "referenceHoldUnmapped": 5,
+                "noPredictionOnThisLimbAndHold": 15,
+                "sameLimbAndHoldButDisjointTiming": 1
+              },
+              "hands": {
+                "hasCandidateBeforeOneToOneAssignment": 5,
+                "noPredictionOnThisLimbAndHold": 7,
+                "sameLimbAndHoldButDisjointTiming": 1
+              },
+              "feet": {
+                "referenceHoldUnmapped": 5,
+                "noPredictionOnThisLimbAndHold": 8,
+                "hasCandidateBeforeOneToOneAssignment": 1
+              }
+            }
+          },
+          "centerHalfProxyDiagonal": {
+            "scores": {
+              "all": {
+                "tp": 6,
+                "fp": 0,
+                "fn": 21,
+                "precision": 1.0,
+                "recall": 0.2222222222222222,
+                "f1": 0.3636363636363636
+              },
+              "hands": {
+                "tp": 5,
+                "fp": 0,
+                "fn": 8,
+                "precision": 1.0,
+                "recall": 0.38461538461538464,
+                "f1": 0.5555555555555556
+              },
+              "feet": {
+                "tp": 1,
+                "fp": 0,
+                "fn": 13,
+                "precision": 1.0,
+                "recall": 0.07142857142857142,
+                "f1": 0.13333333333333333
+              }
+            },
+            "usedIdsMapped": 9,
+            "referenceEventsOnMappedIds": 22,
+            "mappedPhysicsBoxes": 11,
+            "referenceCoverage": {
+              "all": {
+                "hasCandidateBeforeOneToOneAssignment": 6,
+                "referenceHoldUnmapped": 5,
+                "noPredictionOnThisLimbAndHold": 15,
+                "sameLimbAndHoldButDisjointTiming": 1
+              },
+              "hands": {
+                "hasCandidateBeforeOneToOneAssignment": 5,
+                "noPredictionOnThisLimbAndHold": 7,
+                "sameLimbAndHoldButDisjointTiming": 1
+              },
+              "feet": {
+                "referenceHoldUnmapped": 5,
+                "noPredictionOnThisLimbAndHold": 8,
+                "hasCandidateBeforeOneToOneAssignment": 1
+              }
+            }
+          }
+        }
+      },
+      "xaXYjXPG_u4": {
+        "climb": "Arrested Particulate",
+        "sourceUrl": "https://www.youtube.com/watch?v=xaXYjXPG_u4",
+        "videoSha256": "fe07cc491e3090c1f8acb2067d640ff06321e3737ec47f1373a9622f7f160560",
+        "nWorkerEvents": 3,
+        "refEvents": 38,
+        "referenceHoldIdsUsed": 14,
+        "workerHolds": 439,
+        "proxyHoldsOnscreen": 13,
+        "cameraFrames": {
+          "aligned": 285
+        },
+        "poseFrames": 285,
+        "poseFound": 246,
+        "durationSec": 28.46667,
+        "stageSec": {
+          "detect_holds": 4.177,
+          "find_episodes": 1.135,
+          "infer_route": 0.974,
+          "match_contacts": 1.388,
+          "prepare_video": 2.716,
+          "segment_holds": 6.959,
+          "track_pose": 17.109
+        },
+        "diagnostics": {
+          "floorIgnored": 4,
+          "offScreenIds": [
+            "p1383"
+          ],
+          "overlappingSameLimbDifferentId": 0,
+          "ownProjectionToLedMedianPx": 2.400384972871614,
+          "datasetLedMedianPx": 2.400384972871614
+        },
+        "methods": {
+          "boxIoU030": {
+            "scores": {
+              "all": {
+                "tp": 2,
+                "fp": 1,
+                "fn": 36,
+                "precision": 0.6666666666666666,
+                "recall": 0.05263157894736842,
+                "f1": 0.09756097560975609
+              },
+              "hands": {
+                "tp": 1,
+                "fp": 0,
+                "fn": 19,
+                "precision": 1.0,
+                "recall": 0.05,
+                "f1": 0.09523809523809523
+              },
+              "feet": {
+                "tp": 1,
+                "fp": 1,
+                "fn": 17,
+                "precision": 0.5,
+                "recall": 0.05555555555555555,
+                "f1": 0.09999999999999999
+              }
+            },
+            "usedIdsMapped": 11,
+            "referenceEventsOnMappedIds": 27,
+            "mappedPhysicsBoxes": 11,
+            "referenceCoverage": {
+              "all": {
+                "noPredictionOnThisLimbAndHold": 25,
+                "referenceHoldUnmapped": 11,
+                "hasCandidateBeforeOneToOneAssignment": 2
+              },
+              "hands": {
+                "noPredictionOnThisLimbAndHold": 10,
+                "hasCandidateBeforeOneToOneAssignment": 1,
+                "referenceHoldUnmapped": 9
+              },
+              "feet": {
+                "noPredictionOnThisLimbAndHold": 15,
+                "referenceHoldUnmapped": 2,
+                "hasCandidateBeforeOneToOneAssignment": 1
+              }
+            }
+          },
+          "centerHalfProxyDiagonal": {
+            "scores": {
+              "all": {
+                "tp": 3,
+                "fp": 0,
+                "fn": 35,
+                "precision": 1.0,
+                "recall": 0.07894736842105263,
+                "f1": 0.14634146341463414
+              },
+              "hands": {
+                "tp": 1,
+                "fp": 0,
+                "fn": 19,
+                "precision": 1.0,
+                "recall": 0.05,
+                "f1": 0.09523809523809523
+              },
+              "feet": {
+                "tp": 2,
+                "fp": 0,
+                "fn": 16,
+                "precision": 1.0,
+                "recall": 0.1111111111111111,
+                "f1": 0.19999999999999998
+              }
+            },
+            "usedIdsMapped": 12,
+            "referenceEventsOnMappedIds": 29,
+            "mappedPhysicsBoxes": 12,
+            "referenceCoverage": {
+              "all": {
+                "noPredictionOnThisLimbAndHold": 25,
+                "sameLimbAndHoldButDisjointTiming": 1,
+                "hasCandidateBeforeOneToOneAssignment": 3,
+                "referenceHoldUnmapped": 9
+              },
+              "hands": {
+                "noPredictionOnThisLimbAndHold": 10,
+                "hasCandidateBeforeOneToOneAssignment": 1,
+                "referenceHoldUnmapped": 9
+              },
+              "feet": {
+                "noPredictionOnThisLimbAndHold": 15,
+                "sameLimbAndHoldButDisjointTiming": 1,
+                "hasCandidateBeforeOneToOneAssignment": 2
+              }
+            }
+          }
+        }
+      },
+      "DS_VQKrj2A7": {
+        "climb": "BOSHYMAN",
+        "sourceUrl": "https://www.instagram.com/reel/DS_VQKrj2A7/",
+        "videoSha256": "66038ba777c335f9b6dbcde4948a603084b7c72481307dbfbfa0f8e983b82090",
+        "nWorkerEvents": 5,
+        "refEvents": 45,
+        "referenceHoldIdsUsed": 20,
+        "workerHolds": 386,
+        "proxyHoldsOnscreen": 21,
+        "cameraFrames": {
+          "aligned": 414
+        },
+        "poseFrames": 414,
+        "poseFound": 388,
+        "durationSec": 41.36667,
+        "stageSec": {
+          "detect_holds": 3.58,
+          "find_episodes": 0.937,
+          "infer_route": 1.012,
+          "match_contacts": 1.188,
+          "prepare_video": 1.952,
+          "segment_holds": 7.758,
+          "track_pose": 26.331
+        },
+        "diagnostics": {
+          "floorIgnored": 10,
+          "offScreenIds": [],
+          "overlappingSameLimbDifferentId": 0,
+          "ownProjectionToLedMedianPx": 9.10782933592295,
+          "datasetLedMedianPx": 9.10782933592295
+        },
+        "methods": {
+          "boxIoU030": {
+            "scores": {
+              "all": {
+                "tp": 3,
+                "fp": 2,
+                "fn": 42,
+                "precision": 0.6,
+                "recall": 0.06666666666666667,
+                "f1": 0.12000000000000001
+              },
+              "hands": {
+                "tp": 3,
+                "fp": 1,
+                "fn": 15,
+                "precision": 0.75,
+                "recall": 0.16666666666666666,
+                "f1": 0.27272727272727276
+              },
+              "feet": {
+                "tp": 0,
+                "fp": 1,
+                "fn": 27,
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0
+              }
+            },
+            "usedIdsMapped": 10,
+            "referenceEventsOnMappedIds": 25,
+            "mappedPhysicsBoxes": 11,
+            "referenceCoverage": {
+              "all": {
+                "referenceHoldUnmapped": 20,
+                "noPredictionOnThisLimbAndHold": 16,
+                "overlapBelowHalf": 2,
+                "hasCandidateBeforeOneToOneAssignment": 3,
+                "sameLimbAndHoldButDisjointTiming": 4
+              },
+              "hands": {
+                "referenceHoldUnmapped": 6,
+                "noPredictionOnThisLimbAndHold": 5,
+                "overlapBelowHalf": 2,
+                "hasCandidateBeforeOneToOneAssignment": 3,
+                "sameLimbAndHoldButDisjointTiming": 2
+              },
+              "feet": {
+                "noPredictionOnThisLimbAndHold": 11,
+                "referenceHoldUnmapped": 14,
+                "sameLimbAndHoldButDisjointTiming": 2
+              }
+            }
+          },
+          "centerHalfProxyDiagonal": {
+            "scores": {
+              "all": {
+                "tp": 4,
+                "fp": 1,
+                "fn": 41,
+                "precision": 0.8,
+                "recall": 0.08888888888888889,
+                "f1": 0.15999999999999998
+              },
+              "hands": {
+                "tp": 4,
+                "fp": 0,
+                "fn": 14,
+                "precision": 1.0,
+                "recall": 0.2222222222222222,
+                "f1": 0.3636363636363636
+              },
+              "feet": {
+                "tp": 0,
+                "fp": 1,
+                "fn": 27,
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0
+              }
+            },
+            "usedIdsMapped": 17,
+            "referenceEventsOnMappedIds": 37,
+            "mappedPhysicsBoxes": 18,
+            "referenceCoverage": {
+              "all": {
+                "noPredictionOnThisLimbAndHold": 26,
+                "overlapBelowHalf": 2,
+                "referenceHoldUnmapped": 8,
+                "hasCandidateBeforeOneToOneAssignment": 4,
+                "sameLimbAndHoldButDisjointTiming": 5
+              },
+              "hands": {
+                "noPredictionOnThisLimbAndHold": 9,
+                "overlapBelowHalf": 2,
+                "hasCandidateBeforeOneToOneAssignment": 4,
+                "sameLimbAndHoldButDisjointTiming": 3
+              },
+              "feet": {
+                "noPredictionOnThisLimbAndHold": 17,
+                "referenceHoldUnmapped": 8,
+                "sameLimbAndHoldButDisjointTiming": 2
+              }
+            }
+          }
+        }
+      },
+      "DRsg1higiYf": {
+        "climb": "Tyler the Creator = goat",
+        "sourceUrl": "https://www.instagram.com/p/DRsg1higiYf/",
+        "videoSha256": "039eab6f3db458c358e67817171f8aa17737a712511b39f767d769d288c00830",
+        "nWorkerEvents": 11,
+        "refEvents": 52,
+        "referenceHoldIdsUsed": 15,
+        "workerHolds": 297,
+        "proxyHoldsOnscreen": 16,
+        "cameraFrames": {
+          "aligned": 384,
+          "shifted": 5
+        },
+        "poseFrames": 389,
+        "poseFound": 389,
+        "durationSec": 38.83333,
+        "stageSec": {
+          "detect_holds": 4.213,
+          "find_episodes": 1.088,
+          "infer_route": 0.755,
+          "match_contacts": 0.823,
+          "prepare_video": 2.312,
+          "segment_holds": 5.742,
+          "track_pose": 25.27
+        },
+        "diagnostics": {
+          "floorIgnored": 4,
+          "offScreenIds": [],
+          "overlappingSameLimbDifferentId": 1,
+          "ownProjectionToLedMedianPx": 2.7226991684629804,
+          "datasetLedMedianPx": 2.722699168462949
+        },
+        "methods": {
+          "boxIoU030": {
+            "scores": {
+              "all": {
+                "tp": 4,
+                "fp": 7,
+                "fn": 48,
+                "precision": 0.36363636363636365,
+                "recall": 0.07692307692307693,
+                "f1": 0.126984126984127
+              },
+              "hands": {
+                "tp": 4,
+                "fp": 5,
+                "fn": 21,
+                "precision": 0.4444444444444444,
+                "recall": 0.16,
+                "f1": 0.23529411764705882
+              },
+              "feet": {
+                "tp": 0,
+                "fp": 2,
+                "fn": 27,
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0
+              }
+            },
+            "usedIdsMapped": 9,
+            "referenceEventsOnMappedIds": 31,
+            "mappedPhysicsBoxes": 9,
+            "referenceCoverage": {
+              "all": {
+                "referenceHoldUnmapped": 21,
+                "noPredictionOnThisLimbAndHold": 16,
+                "hasCandidateBeforeOneToOneAssignment": 4,
+                "overlapBelowHalf": 8,
+                "sameLimbAndHoldButDisjointTiming": 3
+              },
+              "feet": {
+                "referenceHoldUnmapped": 18,
+                "noPredictionOnThisLimbAndHold": 9
+              },
+              "hands": {
+                "noPredictionOnThisLimbAndHold": 7,
+                "referenceHoldUnmapped": 3,
+                "hasCandidateBeforeOneToOneAssignment": 4,
+                "overlapBelowHalf": 8,
+                "sameLimbAndHoldButDisjointTiming": 3
+              }
+            }
+          },
+          "centerHalfProxyDiagonal": {
+            "scores": {
+              "all": {
+                "tp": 4,
+                "fp": 7,
+                "fn": 48,
+                "precision": 0.36363636363636365,
+                "recall": 0.07692307692307693,
+                "f1": 0.126984126984127
+              },
+              "hands": {
+                "tp": 4,
+                "fp": 5,
+                "fn": 21,
+                "precision": 0.4444444444444444,
+                "recall": 0.16,
+                "f1": 0.23529411764705882
+              },
+              "feet": {
+                "tp": 0,
+                "fp": 2,
+                "fn": 27,
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0
+              }
+            },
+            "usedIdsMapped": 12,
+            "referenceEventsOnMappedIds": 45,
+            "mappedPhysicsBoxes": 13,
+            "referenceCoverage": {
+              "all": {
+                "noPredictionOnThisLimbAndHold": 26,
+                "referenceHoldUnmapped": 7,
+                "hasCandidateBeforeOneToOneAssignment": 4,
+                "overlapBelowHalf": 10,
+                "sameLimbAndHoldButDisjointTiming": 5
+              },
+              "feet": {
+                "noPredictionOnThisLimbAndHold": 16,
+                "referenceHoldUnmapped": 7,
+                "overlapBelowHalf": 2,
+                "sameLimbAndHoldButDisjointTiming": 2
+              },
+              "hands": {
+                "noPredictionOnThisLimbAndHold": 10,
+                "hasCandidateBeforeOneToOneAssignment": 4,
+                "overlapBelowHalf": 8,
+                "sameLimbAndHoldButDisjointTiming": 3
+              }
+            }
+          }
+        }
+      },
+      "_vnaFzeWmUs": {
+        "climb": "under the dyno",
+        "sourceUrl": "https://www.youtube.com/watch?v=_vnaFzeWmUs",
+        "videoSha256": "744be5acb569467c9236f0c951299e47e38893d8852ef0be8dd3d1bf57babe8b",
+        "nWorkerEvents": 9,
+        "refEvents": 30,
+        "referenceHoldIdsUsed": 15,
+        "workerHolds": 435,
+        "proxyHoldsOnscreen": 15,
+        "cameraFrames": {
+          "aligned": 220
+        },
+        "poseFrames": 220,
+        "poseFound": 220,
+        "durationSec": 21.93333,
+        "stageSec": {
+          "detect_holds": 4.82,
+          "find_episodes": 0.903,
+          "infer_route": 0.863,
+          "match_contacts": 0.835,
+          "prepare_video": 2.803,
+          "segment_holds": 7.07,
+          "track_pose": 15.063
+        },
+        "diagnostics": {
+          "floorIgnored": 3,
+          "offScreenIds": [],
+          "overlappingSameLimbDifferentId": 0,
+          "ownProjectionToLedMedianPx": 6.050851538269361,
+          "datasetLedMedianPx": 6.050851538269361
+        },
+        "methods": {
+          "boxIoU030": {
+            "scores": {
+              "all": {
+                "tp": 8,
+                "fp": 1,
+                "fn": 22,
+                "precision": 0.8888888888888888,
+                "recall": 0.26666666666666666,
+                "f1": 0.41025641025641024
+              },
+              "hands": {
+                "tp": 7,
+                "fp": 0,
+                "fn": 4,
+                "precision": 1.0,
+                "recall": 0.6363636363636364,
+                "f1": 0.7777777777777778
+              },
+              "feet": {
+                "tp": 1,
+                "fp": 1,
+                "fn": 18,
+                "precision": 0.5,
+                "recall": 0.05263157894736842,
+                "f1": 0.09523809523809525
+              }
+            },
+            "usedIdsMapped": 15,
+            "referenceEventsOnMappedIds": 30,
+            "mappedPhysicsBoxes": 15,
+            "referenceCoverage": {
+              "all": {
+                "noPredictionOnThisLimbAndHold": 18,
+                "hasCandidateBeforeOneToOneAssignment": 8,
+                "overlapBelowHalf": 3,
+                "sameLimbAndHoldButDisjointTiming": 1
+              },
+              "feet": {
+                "noPredictionOnThisLimbAndHold": 17,
+                "sameLimbAndHoldButDisjointTiming": 1,
+                "hasCandidateBeforeOneToOneAssignment": 1
+              },
+              "hands": {
+                "noPredictionOnThisLimbAndHold": 1,
+                "hasCandidateBeforeOneToOneAssignment": 7,
+                "overlapBelowHalf": 3
+              }
+            }
+          },
+          "centerHalfProxyDiagonal": {
+            "scores": {
+              "all": {
+                "tp": 8,
+                "fp": 1,
+                "fn": 22,
+                "precision": 0.8888888888888888,
+                "recall": 0.26666666666666666,
+                "f1": 0.41025641025641024
+              },
+              "hands": {
+                "tp": 7,
+                "fp": 0,
+                "fn": 4,
+                "precision": 1.0,
+                "recall": 0.6363636363636364,
+                "f1": 0.7777777777777778
+              },
+              "feet": {
+                "tp": 1,
+                "fp": 1,
+                "fn": 18,
+                "precision": 0.5,
+                "recall": 0.05263157894736842,
+                "f1": 0.09523809523809525
+              }
+            },
+            "usedIdsMapped": 15,
+            "referenceEventsOnMappedIds": 30,
+            "mappedPhysicsBoxes": 15,
+            "referenceCoverage": {
+              "all": {
+                "noPredictionOnThisLimbAndHold": 18,
+                "hasCandidateBeforeOneToOneAssignment": 8,
+                "overlapBelowHalf": 3,
+                "sameLimbAndHoldButDisjointTiming": 1
+              },
+              "feet": {
+                "noPredictionOnThisLimbAndHold": 17,
+                "sameLimbAndHoldButDisjointTiming": 1,
+                "hasCandidateBeforeOneToOneAssignment": 1
+              },
+              "hands": {
+                "noPredictionOnThisLimbAndHold": 1,
+                "hasCandidateBeforeOneToOneAssignment": 7,
+                "overlapBelowHalf": 3
+              }
+            }
+          }
+        }
+      },
+      "C3BxhJYRcS9": {
+        "climb": "Can You Ear Me Now?",
+        "sourceUrl": "https://www.instagram.com/reel/C3BxhJYRcS9/",
+        "videoSha256": "8a265c46e63b3dd2009241c63c17f7e4795f4646d1788bc50c37676b8d233698",
+        "nWorkerEvents": 2,
+        "refEvents": 20,
+        "referenceHoldIdsUsed": 11,
+        "workerHolds": 422,
+        "proxyHoldsOnscreen": 11,
+        "cameraFrames": {
+          "aligned": 213
+        },
+        "poseFrames": 213,
+        "poseFound": 194,
+        "durationSec": 21.23333,
+        "stageSec": {
+          "detect_holds": 3.094,
+          "find_episodes": 0.92,
+          "infer_route": 0.89,
+          "match_contacts": 0.813,
+          "prepare_video": 0.924,
+          "segment_holds": 5.946,
+          "track_pose": 14.425
+        },
+        "diagnostics": {
+          "floorIgnored": 3,
+          "offScreenIds": [],
+          "overlappingSameLimbDifferentId": 0,
+          "ownProjectionToLedMedianPx": 1.5324643568864307,
+          "datasetLedMedianPx": 1.5324643568864522
+        },
+        "methods": {
+          "boxIoU030": {
+            "scores": {
+              "all": {
+                "tp": 2,
+                "fp": 0,
+                "fn": 18,
+                "precision": 1.0,
+                "recall": 0.1,
+                "f1": 0.18181818181818182
+              },
+              "hands": {
+                "tp": 1,
+                "fp": 0,
+                "fn": 7,
+                "precision": 1.0,
+                "recall": 0.125,
+                "f1": 0.2222222222222222
+              },
+              "feet": {
+                "tp": 1,
+                "fp": 0,
+                "fn": 11,
+                "precision": 1.0,
+                "recall": 0.08333333333333333,
+                "f1": 0.15384615384615385
+              }
+            },
+            "usedIdsMapped": 9,
+            "referenceEventsOnMappedIds": 18,
+            "mappedPhysicsBoxes": 9,
+            "referenceCoverage": {
+              "all": {
+                "noPredictionOnThisLimbAndHold": 16,
+                "referenceHoldUnmapped": 2,
+                "hasCandidateBeforeOneToOneAssignment": 2
+              },
+              "feet": {
+                "noPredictionOnThisLimbAndHold": 9,
+                "referenceHoldUnmapped": 2,
+                "hasCandidateBeforeOneToOneAssignment": 1
+              },
+              "hands": {
+                "noPredictionOnThisLimbAndHold": 7,
+                "hasCandidateBeforeOneToOneAssignment": 1
+              }
+            }
+          },
+          "centerHalfProxyDiagonal": {
+            "scores": {
+              "all": {
+                "tp": 2,
+                "fp": 0,
+                "fn": 18,
+                "precision": 1.0,
+                "recall": 0.1,
+                "f1": 0.18181818181818182
+              },
+              "hands": {
+                "tp": 1,
+                "fp": 0,
+                "fn": 7,
+                "precision": 1.0,
+                "recall": 0.125,
+                "f1": 0.2222222222222222
+              },
+              "feet": {
+                "tp": 1,
+                "fp": 0,
+                "fn": 11,
+                "precision": 1.0,
+                "recall": 0.08333333333333333,
+                "f1": 0.15384615384615385
+              }
+            },
+            "usedIdsMapped": 9,
+            "referenceEventsOnMappedIds": 18,
+            "mappedPhysicsBoxes": 9,
+            "referenceCoverage": {
+              "all": {
+                "noPredictionOnThisLimbAndHold": 16,
+                "referenceHoldUnmapped": 2,
+                "hasCandidateBeforeOneToOneAssignment": 2
+              },
+              "feet": {
+                "noPredictionOnThisLimbAndHold": 9,
+                "referenceHoldUnmapped": 2,
+                "hasCandidateBeforeOneToOneAssignment": 1
+              },
+              "hands": {
+                "noPredictionOnThisLimbAndHold": 7,
+                "hasCandidateBeforeOneToOneAssignment": 1
+              }
+            }
+          }
+        }
+      },
+      "DSiIcAmDBki": {
+        "climb": "Bananahands🍌",
+        "sourceUrl": "https://www.instagram.com/reel/DSiIcAmDBki/",
+        "videoSha256": "ab3b14671264d41ce24711726caeb4e76c42464ec94bb44ab43001002cbd6a7e",
+        "nWorkerEvents": 0,
+        "refEvents": 38,
+        "referenceHoldIdsUsed": 21,
+        "workerHolds": 316,
+        "proxyHoldsOnscreen": 21,
+        "cameraFrames": {
+          "aligned": 32,
+          "unverified": 4,
+          "shifted": 306
+        },
+        "poseFrames": 342,
+        "poseFound": 337,
+        "durationSec": 34.13333,
+        "stageSec": {
+          "detect_holds": 2.953,
+          "find_episodes": 0.876,
+          "infer_route": 0.791,
+          "match_contacts": 0.761,
+          "prepare_video": 1.48,
+          "segment_holds": 4.919,
+          "track_pose": 21.891
+        },
+        "diagnostics": {
+          "floorIgnored": 3,
+          "offScreenIds": [],
+          "overlappingSameLimbDifferentId": 0,
+          "ownProjectionToLedMedianPx": 3.3548841389390094,
+          "datasetLedMedianPx": 3.3548841389390094
+        },
+        "methods": {
+          "boxIoU030": {
+            "scores": {
+              "all": {
+                "tp": 0,
+                "fp": 0,
+                "fn": 38,
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0
+              },
+              "hands": {
+                "tp": 0,
+                "fp": 0,
+                "fn": 15,
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0
+              },
+              "feet": {
+                "tp": 0,
+                "fp": 0,
+                "fn": 23,
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0
+              }
+            },
+            "usedIdsMapped": 7,
+            "referenceEventsOnMappedIds": 16,
+            "mappedPhysicsBoxes": 7,
+            "referenceCoverage": {
+              "all": {
+                "referenceHoldUnmapped": 22,
+                "noPredictionOnThisLimbAndHold": 16
+              },
+              "feet": {
+                "referenceHoldUnmapped": 12,
+                "noPredictionOnThisLimbAndHold": 11
+              },
+              "hands": {
+                "noPredictionOnThisLimbAndHold": 5,
+                "referenceHoldUnmapped": 10
+              }
+            }
+          },
+          "centerHalfProxyDiagonal": {
+            "scores": {
+              "all": {
+                "tp": 0,
+                "fp": 0,
+                "fn": 38,
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0
+              },
+              "hands": {
+                "tp": 0,
+                "fp": 0,
+                "fn": 15,
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0
+              },
+              "feet": {
+                "tp": 0,
+                "fp": 0,
+                "fn": 23,
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0
+              }
+            },
+            "usedIdsMapped": 11,
+            "referenceEventsOnMappedIds": 22,
+            "mappedPhysicsBoxes": 11,
+            "referenceCoverage": {
+              "all": {
+                "noPredictionOnThisLimbAndHold": 22,
+                "referenceHoldUnmapped": 16
+              },
+              "feet": {
+                "noPredictionOnThisLimbAndHold": 16,
+                "referenceHoldUnmapped": 7
+              },
+              "hands": {
+                "noPredictionOnThisLimbAndHold": 6,
+                "referenceHoldUnmapped": 9
+              }
+            }
+          }
+        }
+      },
+      "DSqnp4lAUQC": {
+        "climb": "langmack proj 1",
+        "sourceUrl": "https://www.instagram.com/p/DSqnp4lAUQC/",
+        "videoSha256": "1d60053aff234a2721047728683e27397d53d29e475dcb6c1922026c594de828",
+        "nWorkerEvents": 1,
+        "refEvents": 26,
+        "referenceHoldIdsUsed": 16,
+        "workerHolds": 363,
+        "proxyHoldsOnscreen": 17,
+        "cameraFrames": {
+          "aligned": 200,
+          "shifted": 44
+        },
+        "poseFrames": 244,
+        "poseFound": 233,
+        "durationSec": 24.36667,
+        "stageSec": {
+          "detect_holds": 2.882,
+          "find_episodes": 0.812,
+          "infer_route": 0.749,
+          "match_contacts": 0.871,
+          "prepare_video": 0.979,
+          "segment_holds": 5.033,
+          "track_pose": 17.062
+        },
+        "diagnostics": {
+          "floorIgnored": 3,
+          "offScreenIds": [],
+          "overlappingSameLimbDifferentId": 0,
+          "ownProjectionToLedMedianPx": 1.0321805509589856,
+          "datasetLedMedianPx": 1.0321805509589834
+        },
+        "methods": {
+          "boxIoU030": {
+            "scores": {
+              "all": {
+                "tp": 0,
+                "fp": 1,
+                "fn": 26,
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0
+              },
+              "hands": {
+                "tp": 0,
+                "fp": 1,
+                "fn": 14,
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0
+              },
+              "feet": {
+                "tp": 0,
+                "fp": 0,
+                "fn": 12,
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0
+              }
+            },
+            "usedIdsMapped": 7,
+            "referenceEventsOnMappedIds": 14,
+            "mappedPhysicsBoxes": 8,
+            "referenceCoverage": {
+              "all": {
+                "noPredictionOnThisLimbAndHold": 14,
+                "referenceHoldUnmapped": 12
+              },
+              "hands": {
+                "noPredictionOnThisLimbAndHold": 12,
+                "referenceHoldUnmapped": 2
+              },
+              "feet": {
+                "referenceHoldUnmapped": 10,
+                "noPredictionOnThisLimbAndHold": 2
+              }
+            }
+          },
+          "centerHalfProxyDiagonal": {
+            "scores": {
+              "all": {
+                "tp": 0,
+                "fp": 1,
+                "fn": 26,
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0
+              },
+              "hands": {
+                "tp": 0,
+                "fp": 1,
+                "fn": 14,
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0
+              },
+              "feet": {
+                "tp": 0,
+                "fp": 0,
+                "fn": 12,
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0
+              }
+            },
+            "usedIdsMapped": 8,
+            "referenceEventsOnMappedIds": 16,
+            "mappedPhysicsBoxes": 9,
+            "referenceCoverage": {
+              "all": {
+                "noPredictionOnThisLimbAndHold": 16,
+                "referenceHoldUnmapped": 10
+              },
+              "hands": {
+                "noPredictionOnThisLimbAndHold": 14
+              },
+              "feet": {
+                "referenceHoldUnmapped": 10,
+                "noPredictionOnThisLimbAndHold": 2
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "baseline": {
+    "dataRevision": "ce5449e0c9908af77e9cd2d6209a45e354b97b18",
+    "nComplete": 16,
+    "notes": "Agreement with model-derived contact intervals, not human-verified accuracy. Geometry uses axis-aligned image boxes enclosing the projected corners of oriented MuJoCo hold proxies. Intervals have an inclusive start and exclusive end at native FPS. Floor contacts are omitted; unmapped predictions count as false positives. A match requires the same limb and mapped hold ID at temporal IoU >= 0.50.",
+    "score": {
+      "boxIoU030": {
+        "all": {
+          "tp": 73,
+          "fp": 199,
+          "fn": 448,
+          "precision": 0.26838235294117646,
+          "recall": 0.1401151631477927,
+          "f1": 0.1841109709962169,
+          "macro_clip_f1": 0.18830100140281636
+        },
+        "hands": {
+          "tp": 50,
+          "fp": 80,
+          "fn": 190,
+          "precision": 0.38461538461538464,
+          "recall": 0.20833333333333334,
+          "f1": 0.2702702702702703,
+          "macro_clip_f1": 0.27120214029307615
+        },
+        "feet": {
+          "tp": 23,
+          "fp": 119,
+          "fn": 258,
+          "precision": 0.1619718309859155,
+          "recall": 0.08185053380782918,
+          "f1": 0.10874704491725769,
+          "macro_clip_f1": 0.11444038431095029
+        }
+      },
+      "centerHalfProxyDiagonal": {
+        "all": {
+          "tp": 81,
+          "fp": 191,
+          "fn": 440,
+          "precision": 0.2977941176470588,
+          "recall": 0.15547024952015356,
+          "f1": 0.2042875157629256,
+          "macro_clip_f1": 0.20564638553959655
+        },
+        "hands": {
+          "tp": 53,
+          "fp": 77,
+          "fn": 187,
+          "precision": 0.4076923076923077,
+          "recall": 0.22083333333333333,
+          "f1": 0.2864864864864865,
+          "macro_clip_f1": 0.28403696172164755
+        },
+        "feet": {
+          "tp": 28,
+          "fp": 114,
+          "fn": 253,
+          "precision": 0.19718309859154928,
+          "recall": 0.099644128113879,
+          "f1": 0.13238770685579196,
+          "macro_clip_f1": 0.13614800028416885
+        }
+      }
+    },
+    "clips": {
+      "Rdk_1sbf8vU": {
+        "climb": "it’s fine",
+        "sourceUrl": "https://www.youtube.com/watch?v=Rdk_1sbf8vU",
+        "videoSha256": "a1d1f12cd03fb9fca50d8fc0612f04f486cf5aa5e3306f41d2aa940556d3d637",
+        "nWorkerEvents": 24,
+        "refEvents": 36,
+        "referenceHoldIdsUsed": 17,
+        "workerHolds": 453,
+        "proxyHoldsOnscreen": 19,
+        "cameraFrames": {
+          "aligned": 328
+        },
+        "poseFrames": 328,
+        "poseFound": 327,
+        "durationSec": 32.73333,
+        "stageSec": {},
+        "diagnostics": {
+          "floorIgnored": 1,
+          "offScreenIds": [],
+          "overlappingSameLimbDifferentId": 0,
+          "ownProjectionToLedMedianPx": 0.9581566176742808,
+          "datasetLedMedianPx": 0.9581566176742808
+        },
+        "methods": {
+          "boxIoU030": {
+            "scores": {
+              "all": {
+                "tp": 7,
+                "fp": 17,
+                "fn": 29,
+                "precision": 0.2916666666666667,
+                "recall": 0.19444444444444445,
+                "f1": 0.2333333333333333
+              },
+              "hands": {
+                "tp": 7,
+                "fp": 4,
+                "fn": 5,
+                "precision": 0.6363636363636364,
+                "recall": 0.5833333333333334,
+                "f1": 0.6086956521739131
+              },
+              "feet": {
+                "tp": 0,
+                "fp": 13,
+                "fn": 24,
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0
+              }
+            },
+            "usedIdsMapped": 13,
+            "referenceEventsOnMappedIds": 31,
+            "mappedPhysicsBoxes": 15,
+            "referenceCoverage": {
+              "all": {
+                "referenceHoldUnmapped": 5,
+                "hasCandidateBeforeOneToOneAssignment": 7,
+                "overlapBelowHalf": 7,
+                "noPredictionOnThisLimbAndHold": 16,
+                "sameLimbAndHoldButDisjointTiming": 1
+              },
+              "feet": {
+                "referenceHoldUnmapped": 5,
+                "overlapBelowHalf": 6,
+                "noPredictionOnThisLimbAndHold": 12,
+                "sameLimbAndHoldButDisjointTiming": 1
+              },
+              "hands": {
+                "hasCandidateBeforeOneToOneAssignment": 7,
+                "noPredictionOnThisLimbAndHold": 4,
+                "overlapBelowHalf": 1
+              }
+            }
+          },
+          "centerHalfProxyDiagonal": {
+            "scores": {
+              "all": {
+                "tp": 7,
+                "fp": 17,
+                "fn": 29,
+                "precision": 0.2916666666666667,
+                "recall": 0.19444444444444445,
+                "f1": 0.2333333333333333
+              },
+              "hands": {
+                "tp": 7,
+                "fp": 4,
+                "fn": 5,
+                "precision": 0.6363636363636364,
+                "recall": 0.5833333333333334,
+                "f1": 0.6086956521739131
+              },
+              "feet": {
+                "tp": 0,
+                "fp": 13,
+                "fn": 24,
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0
+              }
+            },
+            "usedIdsMapped": 13,
+            "referenceEventsOnMappedIds": 31,
+            "mappedPhysicsBoxes": 15,
+            "referenceCoverage": {
+              "all": {
+                "referenceHoldUnmapped": 5,
+                "hasCandidateBeforeOneToOneAssignment": 7,
+                "overlapBelowHalf": 7,
+                "noPredictionOnThisLimbAndHold": 16,
+                "sameLimbAndHoldButDisjointTiming": 1
+              },
+              "feet": {
+                "referenceHoldUnmapped": 5,
+                "overlapBelowHalf": 6,
+                "noPredictionOnThisLimbAndHold": 12,
+                "sameLimbAndHoldButDisjointTiming": 1
+              },
+              "hands": {
+                "hasCandidateBeforeOneToOneAssignment": 7,
+                "noPredictionOnThisLimbAndHold": 4,
+                "overlapBelowHalf": 1
+              }
+            }
+          }
+        }
+      },
+      "DTGZbB7klec": {
+        "climb": "Impressions",
+        "sourceUrl": "https://www.instagram.com/p/DTGZbB7klec/",
+        "videoSha256": "3b52a5cc3e60fcc0bfff9a3e296e36f0208faec6482cc0d35c2863a0eb4a2695",
+        "nWorkerEvents": 17,
+        "refEvents": 38,
+        "referenceHoldIdsUsed": 16,
+        "workerHolds": 325,
+        "proxyHoldsOnscreen": 17,
+        "cameraFrames": {
+          "aligned": 347
+        },
+        "poseFrames": 347,
+        "poseFound": 347,
+        "durationSec": 34.66667,
+        "stageSec": {},
+        "diagnostics": {
+          "floorIgnored": 5,
+          "offScreenIds": [],
+          "overlappingSameLimbDifferentId": 0,
+          "ownProjectionToLedMedianPx": 2.727834434359271,
+          "datasetLedMedianPx": 2.7278344343592784
+        },
+        "methods": {
+          "boxIoU030": {
+            "scores": {
+              "all": {
+                "tp": 3,
+                "fp": 14,
+                "fn": 35,
+                "precision": 0.17647058823529413,
+                "recall": 0.07894736842105263,
+                "f1": 0.10909090909090909
+              },
+              "hands": {
+                "tp": 1,
+                "fp": 7,
+                "fn": 17,
+                "precision": 0.125,
+                "recall": 0.05555555555555555,
+                "f1": 0.07692307692307691
+              },
+              "feet": {
+                "tp": 2,
+                "fp": 7,
+                "fn": 18,
+                "precision": 0.2222222222222222,
+                "recall": 0.1,
+                "f1": 0.13793103448275865
+              }
+            },
+            "usedIdsMapped": 13,
+            "referenceEventsOnMappedIds": 34,
+            "mappedPhysicsBoxes": 14,
+            "referenceCoverage": {
+              "all": {
+                "noPredictionOnThisLimbAndHold": 29,
+                "hasCandidateBeforeOneToOneAssignment": 3,
+                "referenceHoldUnmapped": 4,
+                "sameLimbAndHoldButDisjointTiming": 2
+              },
+              "feet": {
+                "noPredictionOnThisLimbAndHold": 16,
+                "referenceHoldUnmapped": 2,
+                "hasCandidateBeforeOneToOneAssignment": 2
+              },
+              "hands": {
+                "hasCandidateBeforeOneToOneAssignment": 1,
+                "referenceHoldUnmapped": 2,
+                "noPredictionOnThisLimbAndHold": 13,
+                "sameLimbAndHoldButDisjointTiming": 2
+              }
+            }
+          },
+          "centerHalfProxyDiagonal": {
+            "scores": {
+              "all": {
+                "tp": 3,
+                "fp": 14,
+                "fn": 35,
+                "precision": 0.17647058823529413,
+                "recall": 0.07894736842105263,
+                "f1": 0.10909090909090909
+              },
+              "hands": {
+                "tp": 1,
+                "fp": 7,
+                "fn": 17,
+                "precision": 0.125,
+                "recall": 0.05555555555555555,
+                "f1": 0.07692307692307691
+              },
+              "feet": {
+                "tp": 2,
+                "fp": 7,
+                "fn": 18,
+                "precision": 0.2222222222222222,
+                "recall": 0.1,
+                "f1": 0.13793103448275865
+              }
+            },
+            "usedIdsMapped": 13,
+            "referenceEventsOnMappedIds": 34,
+            "mappedPhysicsBoxes": 14,
+            "referenceCoverage": {
+              "all": {
+                "noPredictionOnThisLimbAndHold": 29,
+                "hasCandidateBeforeOneToOneAssignment": 3,
+                "referenceHoldUnmapped": 4,
+                "sameLimbAndHoldButDisjointTiming": 2
+              },
+              "feet": {
+                "noPredictionOnThisLimbAndHold": 16,
+                "referenceHoldUnmapped": 2,
+                "hasCandidateBeforeOneToOneAssignment": 2
+              },
+              "hands": {
+                "hasCandidateBeforeOneToOneAssignment": 1,
+                "referenceHoldUnmapped": 2,
+                "noPredictionOnThisLimbAndHold": 13,
+                "sameLimbAndHoldButDisjointTiming": 2
+              }
+            }
+          }
+        }
+      },
+      "DR7P_B5EcPL": {
+        "climb": "Amagamma",
+        "sourceUrl": "https://www.instagram.com/reel/DR7P_B5EcPL/",
+        "videoSha256": "c0b7a3860c713f361a05c989770b4b4a46c2a08f9ca713c772f23b5bdb3d8720",
+        "nWorkerEvents": 13,
+        "refEvents": 25,
+        "referenceHoldIdsUsed": 15,
+        "workerHolds": 416,
+        "proxyHoldsOnscreen": 15,
+        "cameraFrames": {
+          "aligned": 223
+        },
+        "poseFrames": 223,
+        "poseFound": 215,
+        "durationSec": 22.23333,
+        "stageSec": {},
+        "diagnostics": {
+          "floorIgnored": 6,
+          "offScreenIds": [],
+          "overlappingSameLimbDifferentId": 1,
+          "ownProjectionToLedMedianPx": 2.5955570032261175,
+          "datasetLedMedianPx": 2.595557003226097
+        },
+        "methods": {
+          "boxIoU030": {
+            "scores": {
+              "all": {
+                "tp": 3,
+                "fp": 10,
+                "fn": 22,
+                "precision": 0.23076923076923078,
+                "recall": 0.12,
+                "f1": 0.15789473684210525
+              },
+              "hands": {
+                "tp": 0,
+                "fp": 6,
+                "fn": 10,
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0
+              },
+              "feet": {
+                "tp": 3,
+                "fp": 4,
+                "fn": 12,
+                "precision": 0.42857142857142855,
+                "recall": 0.2,
+                "f1": 0.27272727272727276
+              }
+            },
+            "usedIdsMapped": 11,
+            "referenceEventsOnMappedIds": 20,
+            "mappedPhysicsBoxes": 11,
+            "referenceCoverage": {
+              "all": {
+                "referenceHoldUnmapped": 5,
+                "noPredictionOnThisLimbAndHold": 11,
+                "sameLimbAndHoldButDisjointTiming": 2,
+                "overlapBelowHalf": 4,
+                "hasCandidateBeforeOneToOneAssignment": 3
+              },
+              "feet": {
+                "referenceHoldUnmapped": 5,
+                "noPredictionOnThisLimbAndHold": 4,
+                "sameLimbAndHoldButDisjointTiming": 2,
+                "overlapBelowHalf": 1,
+                "hasCandidateBeforeOneToOneAssignment": 3
+              },
+              "hands": {
+                "noPredictionOnThisLimbAndHold": 7,
+                "overlapBelowHalf": 3
+              }
+            }
+          },
+          "centerHalfProxyDiagonal": {
+            "scores": {
+              "all": {
+                "tp": 3,
+                "fp": 10,
+                "fn": 22,
+                "precision": 0.23076923076923078,
+                "recall": 0.12,
+                "f1": 0.15789473684210525
+              },
+              "hands": {
+                "tp": 0,
+                "fp": 6,
+                "fn": 10,
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0
+              },
+              "feet": {
+                "tp": 3,
+                "fp": 4,
+                "fn": 12,
+                "precision": 0.42857142857142855,
+                "recall": 0.2,
+                "f1": 0.27272727272727276
+              }
+            },
+            "usedIdsMapped": 12,
+            "referenceEventsOnMappedIds": 22,
+            "mappedPhysicsBoxes": 12,
+            "referenceCoverage": {
+              "all": {
+                "referenceHoldUnmapped": 3,
+                "noPredictionOnThisLimbAndHold": 13,
+                "sameLimbAndHoldButDisjointTiming": 2,
+                "overlapBelowHalf": 4,
+                "hasCandidateBeforeOneToOneAssignment": 3
+              },
+              "feet": {
+                "referenceHoldUnmapped": 3,
+                "noPredictionOnThisLimbAndHold": 6,
+                "sameLimbAndHoldButDisjointTiming": 2,
+                "overlapBelowHalf": 1,
+                "hasCandidateBeforeOneToOneAssignment": 3
+              },
+              "hands": {
+                "noPredictionOnThisLimbAndHold": 7,
+                "overlapBelowHalf": 3
+              }
+            }
+          }
+        }
+      },
+      "iG6eWNP6Fts": {
+        "climb": "Try or Dieee",
+        "sourceUrl": "https://www.youtube.com/watch?v=iG6eWNP6Fts",
+        "videoSha256": "2b1128111c6d98a7f9e664de27c1964f98a8de90012ac32b441a75eefe440629",
+        "nWorkerEvents": 17,
+        "refEvents": 17,
+        "referenceHoldIdsUsed": 11,
+        "workerHolds": 509,
+        "proxyHoldsOnscreen": 11,
+        "cameraFrames": {
+          "aligned": 383
+        },
+        "poseFrames": 383,
+        "poseFound": 381,
+        "durationSec": 38.26667,
+        "stageSec": {},
+        "diagnostics": {
+          "floorIgnored": 4,
+          "offScreenIds": [],
+          "overlappingSameLimbDifferentId": 0,
+          "ownProjectionToLedMedianPx": 1.8109859246389006,
+          "datasetLedMedianPx": 1.8109859246389006
+        },
+        "methods": {
+          "boxIoU030": {
+            "scores": {
+              "all": {
+                "tp": 8,
+                "fp": 9,
+                "fn": 9,
+                "precision": 0.47058823529411764,
+                "recall": 0.47058823529411764,
+                "f1": 0.47058823529411764
+              },
+              "hands": {
+                "tp": 7,
+                "fp": 0,
+                "fn": 3,
+                "precision": 1.0,
+                "recall": 0.7,
+                "f1": 0.8235294117647058
+              },
+              "feet": {
+                "tp": 1,
+                "fp": 9,
+                "fn": 6,
+                "precision": 0.1,
+                "recall": 0.14285714285714285,
+                "f1": 0.11764705882352941
+              }
+            },
+            "usedIdsMapped": 7,
+            "referenceEventsOnMappedIds": 12,
+            "mappedPhysicsBoxes": 7,
+            "referenceCoverage": {
+              "all": {
+                "hasCandidateBeforeOneToOneAssignment": 8,
+                "referenceHoldUnmapped": 5,
+                "noPredictionOnThisLimbAndHold": 2,
+                "sameLimbAndHoldButDisjointTiming": 2
+              },
+              "hands": {
+                "hasCandidateBeforeOneToOneAssignment": 7,
+                "referenceHoldUnmapped": 1,
+                "sameLimbAndHoldButDisjointTiming": 2
+              },
+              "feet": {
+                "referenceHoldUnmapped": 4,
+                "noPredictionOnThisLimbAndHold": 2,
+                "hasCandidateBeforeOneToOneAssignment": 1
+              }
+            }
+          },
+          "centerHalfProxyDiagonal": {
+            "scores": {
+              "all": {
+                "tp": 9,
+                "fp": 8,
+                "fn": 8,
+                "precision": 0.5294117647058824,
+                "recall": 0.5294117647058824,
+                "f1": 0.5294117647058824
+              },
+              "hands": {
+                "tp": 7,
+                "fp": 0,
+                "fn": 3,
+                "precision": 1.0,
+                "recall": 0.7,
+                "f1": 0.8235294117647058
+              },
+              "feet": {
+                "tp": 2,
+                "fp": 8,
+                "fn": 5,
+                "precision": 0.2,
+                "recall": 0.2857142857142857,
+                "f1": 0.23529411764705882
+              }
+            },
+            "usedIdsMapped": 9,
+            "referenceEventsOnMappedIds": 14,
+            "mappedPhysicsBoxes": 9,
+            "referenceCoverage": {
+              "all": {
+                "hasCandidateBeforeOneToOneAssignment": 9,
+                "referenceHoldUnmapped": 3,
+                "noPredictionOnThisLimbAndHold": 3,
+                "sameLimbAndHoldButDisjointTiming": 2
+              },
+              "hands": {
+                "hasCandidateBeforeOneToOneAssignment": 7,
+                "referenceHoldUnmapped": 1,
+                "sameLimbAndHoldButDisjointTiming": 2
+              },
+              "feet": {
+                "referenceHoldUnmapped": 2,
+                "hasCandidateBeforeOneToOneAssignment": 2,
+                "noPredictionOnThisLimbAndHold": 3
+              }
+            }
+          }
+        }
+      },
+      "XkEWU6mtQ6g": {
+        "climb": "Worlds Bicker",
+        "sourceUrl": "https://www.youtube.com/watch?v=XkEWU6mtQ6g",
+        "videoSha256": "b846315f5ca855214c46d3723361d21dd78d8e4c1daa5506014d87132de16b21",
+        "nWorkerEvents": 24,
+        "refEvents": 31,
+        "referenceHoldIdsUsed": 14,
+        "workerHolds": 496,
+        "proxyHoldsOnscreen": 14,
+        "cameraFrames": {
+          "aligned": 345
+        },
+        "poseFrames": 345,
+        "poseFound": 345,
+        "durationSec": 34.46667,
+        "stageSec": {},
+        "diagnostics": {
+          "floorIgnored": 3,
+          "offScreenIds": [],
+          "overlappingSameLimbDifferentId": 0,
+          "ownProjectionToLedMedianPx": 3.078035127284421,
+          "datasetLedMedianPx": 3.078035127284397
+        },
+        "methods": {
+          "boxIoU030": {
+            "scores": {
+              "all": {
+                "tp": 5,
+                "fp": 19,
+                "fn": 26,
+                "precision": 0.20833333333333334,
+                "recall": 0.16129032258064516,
+                "f1": 0.1818181818181818
+              },
+              "hands": {
+                "tp": 3,
+                "fp": 5,
+                "fn": 7,
+                "precision": 0.375,
+                "recall": 0.3,
+                "f1": 0.33333333333333326
+              },
+              "feet": {
+                "tp": 2,
+                "fp": 14,
+                "fn": 19,
+                "precision": 0.125,
+                "recall": 0.09523809523809523,
+                "f1": 0.1081081081081081
+              }
+            },
+            "usedIdsMapped": 12,
+            "referenceEventsOnMappedIds": 26,
+            "mappedPhysicsBoxes": 12,
+            "referenceCoverage": {
+              "all": {
+                "hasCandidateBeforeOneToOneAssignment": 5,
+                "referenceHoldUnmapped": 5,
+                "noPredictionOnThisLimbAndHold": 19,
+                "sameLimbAndHoldButDisjointTiming": 1,
+                "overlapBelowHalf": 1
+              },
+              "hands": {
+                "hasCandidateBeforeOneToOneAssignment": 3,
+                "noPredictionOnThisLimbAndHold": 6,
+                "overlapBelowHalf": 1
+              },
+              "feet": {
+                "referenceHoldUnmapped": 5,
+                "noPredictionOnThisLimbAndHold": 13,
+                "sameLimbAndHoldButDisjointTiming": 1,
+                "hasCandidateBeforeOneToOneAssignment": 2
+              }
+            }
+          },
+          "centerHalfProxyDiagonal": {
+            "scores": {
+              "all": {
+                "tp": 5,
+                "fp": 19,
+                "fn": 26,
+                "precision": 0.20833333333333334,
+                "recall": 0.16129032258064516,
+                "f1": 0.1818181818181818
+              },
+              "hands": {
+                "tp": 3,
+                "fp": 5,
+                "fn": 7,
+                "precision": 0.375,
+                "recall": 0.3,
+                "f1": 0.33333333333333326
+              },
+              "feet": {
+                "tp": 2,
+                "fp": 14,
+                "fn": 19,
+                "precision": 0.125,
+                "recall": 0.09523809523809523,
+                "f1": 0.1081081081081081
+              }
+            },
+            "usedIdsMapped": 13,
+            "referenceEventsOnMappedIds": 27,
+            "mappedPhysicsBoxes": 13,
+            "referenceCoverage": {
+              "all": {
+                "hasCandidateBeforeOneToOneAssignment": 5,
+                "noPredictionOnThisLimbAndHold": 20,
+                "referenceHoldUnmapped": 4,
+                "sameLimbAndHoldButDisjointTiming": 1,
+                "overlapBelowHalf": 1
+              },
+              "hands": {
+                "hasCandidateBeforeOneToOneAssignment": 3,
+                "noPredictionOnThisLimbAndHold": 6,
+                "overlapBelowHalf": 1
+              },
+              "feet": {
+                "noPredictionOnThisLimbAndHold": 14,
+                "referenceHoldUnmapped": 4,
+                "sameLimbAndHoldButDisjointTiming": 1,
+                "hasCandidateBeforeOneToOneAssignment": 2
+              }
+            }
+          }
+        }
+      },
+      "DQP80iAEhQM": {
+        "climb": "$10 beer and massage",
+        "sourceUrl": "https://www.instagram.com/p/DQP80iAEhQM/",
+        "videoSha256": "59c5b8dd8637698a23ce64033ee8254a36150051333ccae5320410604f16eb41",
+        "nWorkerEvents": 20,
+        "refEvents": 28,
+        "referenceHoldIdsUsed": 13,
+        "workerHolds": 415,
+        "proxyHoldsOnscreen": 14,
+        "cameraFrames": {
+          "aligned": 266
+        },
+        "poseFrames": 266,
+        "poseFound": 262,
+        "durationSec": 26.6,
+        "stageSec": {},
+        "diagnostics": {
+          "floorIgnored": 6,
+          "offScreenIds": [],
+          "overlappingSameLimbDifferentId": 0,
+          "ownProjectionToLedMedianPx": 1.1495380051515105,
+          "datasetLedMedianPx": 1.1495380051515285
+        },
+        "methods": {
+          "boxIoU030": {
+            "scores": {
+              "all": {
+                "tp": 12,
+                "fp": 8,
+                "fn": 16,
+                "precision": 0.6,
+                "recall": 0.42857142857142855,
+                "f1": 0.5
+              },
+              "hands": {
+                "tp": 7,
+                "fp": 3,
+                "fn": 6,
+                "precision": 0.7,
+                "recall": 0.5384615384615384,
+                "f1": 0.608695652173913
+              },
+              "feet": {
+                "tp": 5,
+                "fp": 5,
+                "fn": 10,
+                "precision": 0.5,
+                "recall": 0.3333333333333333,
+                "f1": 0.4
+              }
+            },
+            "usedIdsMapped": 11,
+            "referenceEventsOnMappedIds": 24,
+            "mappedPhysicsBoxes": 11,
+            "referenceCoverage": {
+              "all": {
+                "hasCandidateBeforeOneToOneAssignment": 12,
+                "referenceHoldUnmapped": 4,
+                "noPredictionOnThisLimbAndHold": 8,
+                "sameLimbAndHoldButDisjointTiming": 2,
+                "overlapBelowHalf": 2
+              },
+              "hands": {
+                "hasCandidateBeforeOneToOneAssignment": 7,
+                "noPredictionOnThisLimbAndHold": 3,
+                "sameLimbAndHoldButDisjointTiming": 1,
+                "overlapBelowHalf": 2
+              },
+              "feet": {
+                "referenceHoldUnmapped": 4,
+                "hasCandidateBeforeOneToOneAssignment": 5,
+                "noPredictionOnThisLimbAndHold": 5,
+                "sameLimbAndHoldButDisjointTiming": 1
+              }
+            }
+          },
+          "centerHalfProxyDiagonal": {
+            "scores": {
+              "all": {
+                "tp": 12,
+                "fp": 8,
+                "fn": 16,
+                "precision": 0.6,
+                "recall": 0.42857142857142855,
+                "f1": 0.5
+              },
+              "hands": {
+                "tp": 7,
+                "fp": 3,
+                "fn": 6,
+                "precision": 0.7,
+                "recall": 0.5384615384615384,
+                "f1": 0.608695652173913
+              },
+              "feet": {
+                "tp": 5,
+                "fp": 5,
+                "fn": 10,
+                "precision": 0.5,
+                "recall": 0.3333333333333333,
+                "f1": 0.4
+              }
+            },
+            "usedIdsMapped": 11,
+            "referenceEventsOnMappedIds": 24,
+            "mappedPhysicsBoxes": 11,
+            "referenceCoverage": {
+              "all": {
+                "hasCandidateBeforeOneToOneAssignment": 12,
+                "referenceHoldUnmapped": 4,
+                "noPredictionOnThisLimbAndHold": 8,
+                "sameLimbAndHoldButDisjointTiming": 2,
+                "overlapBelowHalf": 2
+              },
+              "hands": {
+                "hasCandidateBeforeOneToOneAssignment": 7,
+                "noPredictionOnThisLimbAndHold": 3,
+                "sameLimbAndHoldButDisjointTiming": 1,
+                "overlapBelowHalf": 2
+              },
+              "feet": {
+                "referenceHoldUnmapped": 4,
+                "hasCandidateBeforeOneToOneAssignment": 5,
+                "noPredictionOnThisLimbAndHold": 5,
+                "sameLimbAndHoldButDisjointTiming": 1
+              }
+            }
+          }
+        }
+      },
+      "DQI_6vfjraN": {
+        "climb": "Tigger!",
+        "sourceUrl": "https://www.instagram.com/p/DQI_6vfjraN/",
+        "videoSha256": "667961241fec45717c98e27ade6a1729a6f19309ed96a9eaeb2ce042d6ff0c17",
+        "nWorkerEvents": 29,
+        "refEvents": 37,
+        "referenceHoldIdsUsed": 10,
+        "workerHolds": 330,
+        "proxyHoldsOnscreen": 10,
+        "cameraFrames": {
+          "aligned": 435
+        },
+        "poseFrames": 435,
+        "poseFound": 433,
+        "durationSec": 43.46667,
+        "stageSec": {},
+        "diagnostics": {
+          "floorIgnored": 1,
+          "offScreenIds": [],
+          "overlappingSameLimbDifferentId": 0,
+          "ownProjectionToLedMedianPx": 0.5681130730870878,
+          "datasetLedMedianPx": 0.5681130730870878
+        },
+        "methods": {
+          "boxIoU030": {
+            "scores": {
+              "all": {
+                "tp": 4,
+                "fp": 25,
+                "fn": 33,
+                "precision": 0.13793103448275862,
+                "recall": 0.10810810810810811,
+                "f1": 0.12121212121212122
+              },
+              "hands": {
+                "tp": 4,
+                "fp": 9,
+                "fn": 18,
+                "precision": 0.3076923076923077,
+                "recall": 0.18181818181818182,
+                "f1": 0.2285714285714286
+              },
+              "feet": {
+                "tp": 0,
+                "fp": 16,
+                "fn": 15,
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0
+              }
+            },
+            "usedIdsMapped": 5,
+            "referenceEventsOnMappedIds": 26,
+            "mappedPhysicsBoxes": 5,
+            "referenceCoverage": {
+              "all": {
+                "noPredictionOnThisLimbAndHold": 18,
+                "referenceHoldUnmapped": 11,
+                "sameLimbAndHoldButDisjointTiming": 3,
+                "hasCandidateBeforeOneToOneAssignment": 4,
+                "overlapBelowHalf": 1
+              },
+              "hands": {
+                "noPredictionOnThisLimbAndHold": 8,
+                "referenceHoldUnmapped": 6,
+                "sameLimbAndHoldButDisjointTiming": 3,
+                "hasCandidateBeforeOneToOneAssignment": 4,
+                "overlapBelowHalf": 1
+              },
+              "feet": {
+                "referenceHoldUnmapped": 5,
+                "noPredictionOnThisLimbAndHold": 10
+              }
+            }
+          },
+          "centerHalfProxyDiagonal": {
+            "scores": {
+              "all": {
+                "tp": 4,
+                "fp": 25,
+                "fn": 33,
+                "precision": 0.13793103448275862,
+                "recall": 0.10810810810810811,
+                "f1": 0.12121212121212122
+              },
+              "hands": {
+                "tp": 4,
+                "fp": 9,
+                "fn": 18,
+                "precision": 0.3076923076923077,
+                "recall": 0.18181818181818182,
+                "f1": 0.2285714285714286
+              },
+              "feet": {
+                "tp": 0,
+                "fp": 16,
+                "fn": 15,
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0
+              }
+            },
+            "usedIdsMapped": 7,
+            "referenceEventsOnMappedIds": 29,
+            "mappedPhysicsBoxes": 7,
+            "referenceCoverage": {
+              "all": {
+                "noPredictionOnThisLimbAndHold": 21,
+                "referenceHoldUnmapped": 8,
+                "sameLimbAndHoldButDisjointTiming": 3,
+                "hasCandidateBeforeOneToOneAssignment": 4,
+                "overlapBelowHalf": 1
+              },
+              "hands": {
+                "noPredictionOnThisLimbAndHold": 9,
+                "sameLimbAndHoldButDisjointTiming": 3,
+                "hasCandidateBeforeOneToOneAssignment": 4,
+                "referenceHoldUnmapped": 5,
+                "overlapBelowHalf": 1
+              },
+              "feet": {
+                "referenceHoldUnmapped": 3,
+                "noPredictionOnThisLimbAndHold": 12
+              }
+            }
+          }
+        }
+      },
+      "DJRzpgBJShm": {
+        "climb": "Children Under the Stairs",
+        "sourceUrl": "https://www.instagram.com/reel/DJRzpgBJShm/",
+        "videoSha256": "051fc40fd8882dea093cbd89407032734a77fa80ed7ead4308c662ecde4d8432",
+        "nWorkerEvents": 25,
+        "refEvents": 33,
+        "referenceHoldIdsUsed": 12,
+        "workerHolds": 448,
+        "proxyHoldsOnscreen": 12,
+        "cameraFrames": {
+          "aligned": 270
+        },
+        "poseFrames": 270,
+        "poseFound": 270,
+        "durationSec": 27.0,
+        "stageSec": {},
+        "diagnostics": {
+          "floorIgnored": 2,
+          "offScreenIds": [],
+          "overlappingSameLimbDifferentId": 2,
+          "ownProjectionToLedMedianPx": 1.308607829435465,
+          "datasetLedMedianPx": 1.308607829435465
+        },
+        "methods": {
+          "boxIoU030": {
+            "scores": {
+              "all": {
+                "tp": 8,
+                "fp": 17,
+                "fn": 25,
+                "precision": 0.32,
+                "recall": 0.24242424242424243,
+                "f1": 0.2758620689655172
+              },
+              "hands": {
+                "tp": 6,
+                "fp": 5,
+                "fn": 15,
+                "precision": 0.5454545454545454,
+                "recall": 0.2857142857142857,
+                "f1": 0.37499999999999994
+              },
+              "feet": {
+                "tp": 2,
+                "fp": 12,
+                "fn": 10,
+                "precision": 0.14285714285714285,
+                "recall": 0.16666666666666666,
+                "f1": 0.15384615384615383
+              }
+            },
+            "usedIdsMapped": 10,
+            "referenceEventsOnMappedIds": 30,
+            "mappedPhysicsBoxes": 10,
+            "referenceCoverage": {
+              "all": {
+                "noPredictionOnThisLimbAndHold": 13,
+                "hasCandidateBeforeOneToOneAssignment": 8,
+                "overlapBelowHalf": 5,
+                "referenceHoldUnmapped": 3,
+                "sameLimbAndHoldButDisjointTiming": 4
+              },
+              "hands": {
+                "noPredictionOnThisLimbAndHold": 9,
+                "hasCandidateBeforeOneToOneAssignment": 6,
+                "overlapBelowHalf": 1,
+                "sameLimbAndHoldButDisjointTiming": 4,
+                "referenceHoldUnmapped": 1
+              },
+              "feet": {
+                "hasCandidateBeforeOneToOneAssignment": 2,
+                "noPredictionOnThisLimbAndHold": 4,
+                "referenceHoldUnmapped": 2,
+                "overlapBelowHalf": 4
+              }
+            }
+          },
+          "centerHalfProxyDiagonal": {
+            "scores": {
+              "all": {
+                "tp": 9,
+                "fp": 16,
+                "fn": 24,
+                "precision": 0.36,
+                "recall": 0.2727272727272727,
+                "f1": 0.3103448275862069
+              },
+              "hands": {
+                "tp": 7,
+                "fp": 4,
+                "fn": 14,
+                "precision": 0.6363636363636364,
+                "recall": 0.3333333333333333,
+                "f1": 0.43749999999999994
+              },
+              "feet": {
+                "tp": 2,
+                "fp": 12,
+                "fn": 10,
+                "precision": 0.14285714285714285,
+                "recall": 0.16666666666666666,
+                "f1": 0.15384615384615383
+              }
+            },
+            "usedIdsMapped": 12,
+            "referenceEventsOnMappedIds": 33,
+            "mappedPhysicsBoxes": 12,
+            "referenceCoverage": {
+              "all": {
+                "noPredictionOnThisLimbAndHold": 15,
+                "hasCandidateBeforeOneToOneAssignment": 9,
+                "overlapBelowHalf": 5,
+                "sameLimbAndHoldButDisjointTiming": 4
+              },
+              "hands": {
+                "noPredictionOnThisLimbAndHold": 9,
+                "hasCandidateBeforeOneToOneAssignment": 7,
+                "overlapBelowHalf": 1,
+                "sameLimbAndHoldButDisjointTiming": 4
+              },
+              "feet": {
+                "hasCandidateBeforeOneToOneAssignment": 2,
+                "noPredictionOnThisLimbAndHold": 6,
+                "overlapBelowHalf": 4
+              }
+            }
+          }
+        }
+      },
+      "DSdpEXVDhxC": {
+        "climb": "Intro to Crimps 2.0",
+        "sourceUrl": "https://www.instagram.com/p/DSdpEXVDhxC/",
+        "videoSha256": "0a8b6579e4397327c8dfc5f7b2b41cd52ffdad1b7591c8aea6ea24d3d15ee07e",
+        "nWorkerEvents": 15,
+        "refEvents": 27,
+        "referenceHoldIdsUsed": 14,
+        "workerHolds": 447,
+        "proxyHoldsOnscreen": 16,
+        "cameraFrames": {
+          "aligned": 297
+        },
+        "poseFrames": 297,
+        "poseFound": 297,
+        "durationSec": 29.66667,
+        "stageSec": {},
+        "diagnostics": {
+          "floorIgnored": 6,
+          "offScreenIds": [],
+          "overlappingSameLimbDifferentId": 0,
+          "ownProjectionToLedMedianPx": 1.4060825765431932,
+          "datasetLedMedianPx": 1.4060825765431932
+        },
+        "methods": {
+          "boxIoU030": {
+            "scores": {
+              "all": {
+                "tp": 5,
+                "fp": 10,
+                "fn": 22,
+                "precision": 0.3333333333333333,
+                "recall": 0.18518518518518517,
+                "f1": 0.23809523809523808
+              },
+              "hands": {
+                "tp": 5,
+                "fp": 4,
+                "fn": 8,
+                "precision": 0.5555555555555556,
+                "recall": 0.38461538461538464,
+                "f1": 0.4545454545454546
+              },
+              "feet": {
+                "tp": 0,
+                "fp": 6,
+                "fn": 14,
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0
+              }
+            },
+            "usedIdsMapped": 11,
+            "referenceEventsOnMappedIds": 24,
+            "mappedPhysicsBoxes": 13,
+            "referenceCoverage": {
+              "all": {
+                "noPredictionOnThisLimbAndHold": 14,
+                "overlapBelowHalf": 3,
+                "referenceHoldUnmapped": 3,
+                "hasCandidateBeforeOneToOneAssignment": 5,
+                "sameLimbAndHoldButDisjointTiming": 2
+              },
+              "hands": {
+                "noPredictionOnThisLimbAndHold": 5,
+                "hasCandidateBeforeOneToOneAssignment": 5,
+                "overlapBelowHalf": 1,
+                "sameLimbAndHoldButDisjointTiming": 2
+              },
+              "feet": {
+                "overlapBelowHalf": 2,
+                "referenceHoldUnmapped": 3,
+                "noPredictionOnThisLimbAndHold": 9
+              }
+            }
+          },
+          "centerHalfProxyDiagonal": {
+            "scores": {
+              "all": {
+                "tp": 5,
+                "fp": 10,
+                "fn": 22,
+                "precision": 0.3333333333333333,
+                "recall": 0.18518518518518517,
+                "f1": 0.23809523809523808
+              },
+              "hands": {
+                "tp": 5,
+                "fp": 4,
+                "fn": 8,
+                "precision": 0.5555555555555556,
+                "recall": 0.38461538461538464,
+                "f1": 0.4545454545454546
+              },
+              "feet": {
+                "tp": 0,
+                "fp": 6,
+                "fn": 14,
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0
+              }
+            },
+            "usedIdsMapped": 11,
+            "referenceEventsOnMappedIds": 24,
+            "mappedPhysicsBoxes": 13,
+            "referenceCoverage": {
+              "all": {
+                "noPredictionOnThisLimbAndHold": 14,
+                "overlapBelowHalf": 3,
+                "referenceHoldUnmapped": 3,
+                "hasCandidateBeforeOneToOneAssignment": 5,
+                "sameLimbAndHoldButDisjointTiming": 2
+              },
+              "hands": {
+                "noPredictionOnThisLimbAndHold": 5,
+                "hasCandidateBeforeOneToOneAssignment": 5,
+                "overlapBelowHalf": 1,
+                "sameLimbAndHoldButDisjointTiming": 2
+              },
+              "feet": {
+                "overlapBelowHalf": 2,
+                "referenceHoldUnmapped": 3,
+                "noPredictionOnThisLimbAndHold": 9
+              }
+            }
+          }
+        }
+      },
+      "xaXYjXPG_u4": {
+        "climb": "Arrested Particulate",
+        "sourceUrl": "https://www.youtube.com/watch?v=xaXYjXPG_u4",
+        "videoSha256": "fe07cc491e3090c1f8acb2067d640ff06321e3737ec47f1373a9622f7f160560",
+        "nWorkerEvents": 9,
+        "refEvents": 38,
+        "referenceHoldIdsUsed": 14,
+        "workerHolds": 444,
+        "proxyHoldsOnscreen": 13,
+        "cameraFrames": {
+          "aligned": 285
+        },
+        "poseFrames": 285,
+        "poseFound": 246,
+        "durationSec": 28.46667,
+        "stageSec": {},
+        "diagnostics": {
+          "floorIgnored": 4,
+          "offScreenIds": [
+            "p1383"
+          ],
+          "overlappingSameLimbDifferentId": 0,
+          "ownProjectionToLedMedianPx": 2.400384972871614,
+          "datasetLedMedianPx": 2.400384972871614
+        },
+        "methods": {
+          "boxIoU030": {
+            "scores": {
+              "all": {
+                "tp": 2,
+                "fp": 7,
+                "fn": 36,
+                "precision": 0.2222222222222222,
+                "recall": 0.05263157894736842,
+                "f1": 0.0851063829787234
+              },
+              "hands": {
+                "tp": 0,
+                "fp": 3,
+                "fn": 20,
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0
+              },
+              "feet": {
+                "tp": 2,
+                "fp": 4,
+                "fn": 16,
+                "precision": 0.3333333333333333,
+                "recall": 0.1111111111111111,
+                "f1": 0.16666666666666666
+              }
+            },
+            "usedIdsMapped": 10,
+            "referenceEventsOnMappedIds": 26,
+            "mappedPhysicsBoxes": 10,
+            "referenceCoverage": {
+              "all": {
+                "noPredictionOnThisLimbAndHold": 24,
+                "referenceHoldUnmapped": 12,
+                "hasCandidateBeforeOneToOneAssignment": 2
+              },
+              "hands": {
+                "noPredictionOnThisLimbAndHold": 10,
+                "referenceHoldUnmapped": 10
+              },
+              "feet": {
+                "noPredictionOnThisLimbAndHold": 14,
+                "referenceHoldUnmapped": 2,
+                "hasCandidateBeforeOneToOneAssignment": 2
+              }
+            }
+          },
+          "centerHalfProxyDiagonal": {
+            "scores": {
+              "all": {
+                "tp": 3,
+                "fp": 6,
+                "fn": 35,
+                "precision": 0.3333333333333333,
+                "recall": 0.07894736842105263,
+                "f1": 0.12765957446808512
+              },
+              "hands": {
+                "tp": 0,
+                "fp": 3,
+                "fn": 20,
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0
+              },
+              "feet": {
+                "tp": 3,
+                "fp": 3,
+                "fn": 15,
+                "precision": 0.5,
+                "recall": 0.16666666666666666,
+                "f1": 0.25
+              }
+            },
+            "usedIdsMapped": 11,
+            "referenceEventsOnMappedIds": 28,
+            "mappedPhysicsBoxes": 11,
+            "referenceCoverage": {
+              "all": {
+                "noPredictionOnThisLimbAndHold": 24,
+                "referenceHoldUnmapped": 10,
+                "sameLimbAndHoldButDisjointTiming": 1,
+                "hasCandidateBeforeOneToOneAssignment": 3
+              },
+              "hands": {
+                "noPredictionOnThisLimbAndHold": 10,
+                "referenceHoldUnmapped": 10
+              },
+              "feet": {
+                "noPredictionOnThisLimbAndHold": 14,
+                "sameLimbAndHoldButDisjointTiming": 1,
+                "hasCandidateBeforeOneToOneAssignment": 3
+              }
+            }
+          }
+        }
+      },
+      "DS_VQKrj2A7": {
+        "climb": "BOSHYMAN",
+        "sourceUrl": "https://www.instagram.com/reel/DS_VQKrj2A7/",
+        "videoSha256": "66038ba777c335f9b6dbcde4948a603084b7c72481307dbfbfa0f8e983b82090",
+        "nWorkerEvents": 15,
+        "refEvents": 45,
+        "referenceHoldIdsUsed": 20,
+        "workerHolds": 384,
+        "proxyHoldsOnscreen": 21,
+        "cameraFrames": {
+          "aligned": 414
+        },
+        "poseFrames": 414,
+        "poseFound": 388,
+        "durationSec": 41.36667,
+        "stageSec": {},
+        "diagnostics": {
+          "floorIgnored": 10,
+          "offScreenIds": [],
+          "overlappingSameLimbDifferentId": 0,
+          "ownProjectionToLedMedianPx": 9.10782933592295,
+          "datasetLedMedianPx": 9.10782933592295
+        },
+        "methods": {
+          "boxIoU030": {
+            "scores": {
+              "all": {
+                "tp": 3,
+                "fp": 12,
+                "fn": 42,
+                "precision": 0.2,
+                "recall": 0.06666666666666667,
+                "f1": 0.1
+              },
+              "hands": {
+                "tp": 3,
+                "fp": 7,
+                "fn": 15,
+                "precision": 0.3,
+                "recall": 0.16666666666666666,
+                "f1": 0.21428571428571427
+              },
+              "feet": {
+                "tp": 0,
+                "fp": 5,
+                "fn": 27,
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0
+              }
+            },
+            "usedIdsMapped": 9,
+            "referenceEventsOnMappedIds": 23,
+            "mappedPhysicsBoxes": 10,
+            "referenceCoverage": {
+              "all": {
+                "referenceHoldUnmapped": 22,
+                "hasCandidateBeforeOneToOneAssignment": 3,
+                "noPredictionOnThisLimbAndHold": 11,
+                "sameLimbAndHoldButDisjointTiming": 6,
+                "overlapBelowHalf": 3
+              },
+              "hands": {
+                "referenceHoldUnmapped": 6,
+                "hasCandidateBeforeOneToOneAssignment": 3,
+                "sameLimbAndHoldButDisjointTiming": 4,
+                "overlapBelowHalf": 3,
+                "noPredictionOnThisLimbAndHold": 2
+              },
+              "feet": {
+                "referenceHoldUnmapped": 16,
+                "noPredictionOnThisLimbAndHold": 9,
+                "sameLimbAndHoldButDisjointTiming": 2
+              }
+            }
+          },
+          "centerHalfProxyDiagonal": {
+            "scores": {
+              "all": {
+                "tp": 5,
+                "fp": 10,
+                "fn": 40,
+                "precision": 0.3333333333333333,
+                "recall": 0.1111111111111111,
+                "f1": 0.16666666666666666
+              },
+              "hands": {
+                "tp": 5,
+                "fp": 5,
+                "fn": 13,
+                "precision": 0.5,
+                "recall": 0.2777777777777778,
+                "f1": 0.35714285714285715
+              },
+              "feet": {
+                "tp": 0,
+                "fp": 5,
+                "fn": 27,
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0
+              }
+            },
+            "usedIdsMapped": 15,
+            "referenceEventsOnMappedIds": 33,
+            "mappedPhysicsBoxes": 16,
+            "referenceCoverage": {
+              "all": {
+                "referenceHoldUnmapped": 12,
+                "hasCandidateBeforeOneToOneAssignment": 5,
+                "noPredictionOnThisLimbAndHold": 18,
+                "sameLimbAndHoldButDisjointTiming": 7,
+                "overlapBelowHalf": 3
+              },
+              "hands": {
+                "referenceHoldUnmapped": 2,
+                "hasCandidateBeforeOneToOneAssignment": 5,
+                "noPredictionOnThisLimbAndHold": 3,
+                "sameLimbAndHoldButDisjointTiming": 5,
+                "overlapBelowHalf": 3
+              },
+              "feet": {
+                "referenceHoldUnmapped": 10,
+                "noPredictionOnThisLimbAndHold": 15,
+                "sameLimbAndHoldButDisjointTiming": 2
+              }
+            }
+          }
+        }
+      },
+      "DRsg1higiYf": {
+        "climb": "Tyler the Creator = goat",
+        "sourceUrl": "https://www.instagram.com/p/DRsg1higiYf/",
+        "videoSha256": "039eab6f3db458c358e67817171f8aa17737a712511b39f767d769d288c00830",
+        "nWorkerEvents": 28,
+        "refEvents": 52,
+        "referenceHoldIdsUsed": 15,
+        "workerHolds": 327,
+        "proxyHoldsOnscreen": 16,
+        "cameraFrames": {
+          "aligned": 385,
+          "shifted": 4
+        },
+        "poseFrames": 389,
+        "poseFound": 389,
+        "durationSec": 38.83333,
+        "stageSec": {},
+        "diagnostics": {
+          "floorIgnored": 4,
+          "offScreenIds": [],
+          "overlappingSameLimbDifferentId": 1,
+          "ownProjectionToLedMedianPx": 2.7226991684629804,
+          "datasetLedMedianPx": 2.722699168462949
+        },
+        "methods": {
+          "boxIoU030": {
+            "scores": {
+              "all": {
+                "tp": 5,
+                "fp": 23,
+                "fn": 47,
+                "precision": 0.17857142857142858,
+                "recall": 0.09615384615384616,
+                "f1": 0.125
+              },
+              "hands": {
+                "tp": 4,
+                "fp": 10,
+                "fn": 21,
+                "precision": 0.2857142857142857,
+                "recall": 0.16,
+                "f1": 0.20512820512820512
+              },
+              "feet": {
+                "tp": 1,
+                "fp": 13,
+                "fn": 26,
+                "precision": 0.07142857142857142,
+                "recall": 0.037037037037037035,
+                "f1": 0.04878048780487805
+              }
+            },
+            "usedIdsMapped": 8,
+            "referenceEventsOnMappedIds": 30,
+            "mappedPhysicsBoxes": 8,
+            "referenceCoverage": {
+              "all": {
+                "referenceHoldUnmapped": 22,
+                "overlapBelowHalf": 13,
+                "hasCandidateBeforeOneToOneAssignment": 5,
+                "sameLimbAndHoldButDisjointTiming": 4,
+                "noPredictionOnThisLimbAndHold": 8
+              },
+              "feet": {
+                "referenceHoldUnmapped": 18,
+                "overlapBelowHalf": 1,
+                "hasCandidateBeforeOneToOneAssignment": 1,
+                "noPredictionOnThisLimbAndHold": 7
+              },
+              "hands": {
+                "overlapBelowHalf": 12,
+                "referenceHoldUnmapped": 4,
+                "hasCandidateBeforeOneToOneAssignment": 4,
+                "sameLimbAndHoldButDisjointTiming": 4,
+                "noPredictionOnThisLimbAndHold": 1
+              }
+            }
+          },
+          "centerHalfProxyDiagonal": {
+            "scores": {
+              "all": {
+                "tp": 8,
+                "fp": 20,
+                "fn": 44,
+                "precision": 0.2857142857142857,
+                "recall": 0.15384615384615385,
+                "f1": 0.2
+              },
+              "hands": {
+                "tp": 4,
+                "fp": 10,
+                "fn": 21,
+                "precision": 0.2857142857142857,
+                "recall": 0.16,
+                "f1": 0.20512820512820512
+              },
+              "feet": {
+                "tp": 4,
+                "fp": 10,
+                "fn": 23,
+                "precision": 0.2857142857142857,
+                "recall": 0.14814814814814814,
+                "f1": 0.1951219512195122
+              }
+            },
+            "usedIdsMapped": 12,
+            "referenceEventsOnMappedIds": 49,
+            "mappedPhysicsBoxes": 13,
+            "referenceCoverage": {
+              "all": {
+                "hasCandidateBeforeOneToOneAssignment": 8,
+                "overlapBelowHalf": 17,
+                "noPredictionOnThisLimbAndHold": 16,
+                "sameLimbAndHoldButDisjointTiming": 8,
+                "referenceHoldUnmapped": 3
+              },
+              "feet": {
+                "hasCandidateBeforeOneToOneAssignment": 4,
+                "noPredictionOnThisLimbAndHold": 12,
+                "sameLimbAndHoldButDisjointTiming": 4,
+                "overlapBelowHalf": 5,
+                "referenceHoldUnmapped": 2
+              },
+              "hands": {
+                "overlapBelowHalf": 12,
+                "noPredictionOnThisLimbAndHold": 4,
+                "hasCandidateBeforeOneToOneAssignment": 4,
+                "sameLimbAndHoldButDisjointTiming": 4,
+                "referenceHoldUnmapped": 1
+              }
+            }
+          }
+        }
+      },
+      "_vnaFzeWmUs": {
+        "climb": "under the dyno",
+        "sourceUrl": "https://www.youtube.com/watch?v=_vnaFzeWmUs",
+        "videoSha256": "744be5acb569467c9236f0c951299e47e38893d8852ef0be8dd3d1bf57babe8b",
+        "nWorkerEvents": 15,
+        "refEvents": 30,
+        "referenceHoldIdsUsed": 15,
+        "workerHolds": 412,
+        "proxyHoldsOnscreen": 15,
+        "cameraFrames": {
+          "aligned": 220
+        },
+        "poseFrames": 220,
+        "poseFound": 220,
+        "durationSec": 21.93333,
+        "stageSec": {},
+        "diagnostics": {
+          "floorIgnored": 3,
+          "offScreenIds": [],
+          "overlappingSameLimbDifferentId": 0,
+          "ownProjectionToLedMedianPx": 6.050851538269361,
+          "datasetLedMedianPx": 6.050851538269361
+        },
+        "methods": {
+          "boxIoU030": {
+            "scores": {
+              "all": {
+                "tp": 6,
+                "fp": 9,
+                "fn": 24,
+                "precision": 0.4,
+                "recall": 0.2,
+                "f1": 0.26666666666666666
+              },
+              "hands": {
+                "tp": 2,
+                "fp": 6,
+                "fn": 9,
+                "precision": 0.25,
+                "recall": 0.18181818181818182,
+                "f1": 0.2105263157894737
+              },
+              "feet": {
+                "tp": 4,
+                "fp": 3,
+                "fn": 15,
+                "precision": 0.5714285714285714,
+                "recall": 0.21052631578947367,
+                "f1": 0.3076923076923077
+              }
+            },
+            "usedIdsMapped": 13,
+            "referenceEventsOnMappedIds": 25,
+            "mappedPhysicsBoxes": 13,
+            "referenceCoverage": {
+              "all": {
+                "noPredictionOnThisLimbAndHold": 13,
+                "referenceHoldUnmapped": 5,
+                "hasCandidateBeforeOneToOneAssignment": 6,
+                "overlapBelowHalf": 5,
+                "sameLimbAndHoldButDisjointTiming": 1
+              },
+              "feet": {
+                "noPredictionOnThisLimbAndHold": 10,
+                "hasCandidateBeforeOneToOneAssignment": 4,
+                "referenceHoldUnmapped": 3,
+                "overlapBelowHalf": 1,
+                "sameLimbAndHoldButDisjointTiming": 1
+              },
+              "hands": {
+                "referenceHoldUnmapped": 2,
+                "noPredictionOnThisLimbAndHold": 3,
+                "hasCandidateBeforeOneToOneAssignment": 2,
+                "overlapBelowHalf": 4
+              }
+            }
+          },
+          "centerHalfProxyDiagonal": {
+            "scores": {
+              "all": {
+                "tp": 6,
+                "fp": 9,
+                "fn": 24,
+                "precision": 0.4,
+                "recall": 0.2,
+                "f1": 0.26666666666666666
+              },
+              "hands": {
+                "tp": 2,
+                "fp": 6,
+                "fn": 9,
+                "precision": 0.25,
+                "recall": 0.18181818181818182,
+                "f1": 0.2105263157894737
+              },
+              "feet": {
+                "tp": 4,
+                "fp": 3,
+                "fn": 15,
+                "precision": 0.5714285714285714,
+                "recall": 0.21052631578947367,
+                "f1": 0.3076923076923077
+              }
+            },
+            "usedIdsMapped": 13,
+            "referenceEventsOnMappedIds": 25,
+            "mappedPhysicsBoxes": 13,
+            "referenceCoverage": {
+              "all": {
+                "noPredictionOnThisLimbAndHold": 13,
+                "referenceHoldUnmapped": 5,
+                "hasCandidateBeforeOneToOneAssignment": 6,
+                "overlapBelowHalf": 5,
+                "sameLimbAndHoldButDisjointTiming": 1
+              },
+              "feet": {
+                "noPredictionOnThisLimbAndHold": 10,
+                "hasCandidateBeforeOneToOneAssignment": 4,
+                "referenceHoldUnmapped": 3,
+                "overlapBelowHalf": 1,
+                "sameLimbAndHoldButDisjointTiming": 1
+              },
+              "hands": {
+                "referenceHoldUnmapped": 2,
+                "noPredictionOnThisLimbAndHold": 3,
+                "hasCandidateBeforeOneToOneAssignment": 2,
+                "overlapBelowHalf": 4
+              }
+            }
+          }
+        }
+      },
+      "C3BxhJYRcS9": {
+        "climb": "Can You Ear Me Now?",
+        "sourceUrl": "https://www.instagram.com/reel/C3BxhJYRcS9/",
+        "videoSha256": "8a265c46e63b3dd2009241c63c17f7e4795f4646d1788bc50c37676b8d233698",
+        "nWorkerEvents": 7,
+        "refEvents": 20,
+        "referenceHoldIdsUsed": 11,
+        "workerHolds": 414,
+        "proxyHoldsOnscreen": 11,
+        "cameraFrames": {
+          "aligned": 213
+        },
+        "poseFrames": 213,
+        "poseFound": 194,
+        "durationSec": 21.23333,
+        "stageSec": {},
+        "diagnostics": {
+          "floorIgnored": 3,
+          "offScreenIds": [],
+          "overlappingSameLimbDifferentId": 0,
+          "ownProjectionToLedMedianPx": 1.5324643568864307,
+          "datasetLedMedianPx": 1.5324643568864522
+        },
+        "methods": {
+          "boxIoU030": {
+            "scores": {
+              "all": {
+                "tp": 2,
+                "fp": 5,
+                "fn": 18,
+                "precision": 0.2857142857142857,
+                "recall": 0.1,
+                "f1": 0.14814814814814817
+              },
+              "hands": {
+                "tp": 1,
+                "fp": 1,
+                "fn": 7,
+                "precision": 0.5,
+                "recall": 0.125,
+                "f1": 0.2
+              },
+              "feet": {
+                "tp": 1,
+                "fp": 4,
+                "fn": 11,
+                "precision": 0.2,
+                "recall": 0.08333333333333333,
+                "f1": 0.11764705882352941
+              }
+            },
+            "usedIdsMapped": 7,
+            "referenceEventsOnMappedIds": 13,
+            "mappedPhysicsBoxes": 7,
+            "referenceCoverage": {
+              "all": {
+                "referenceHoldUnmapped": 7,
+                "noPredictionOnThisLimbAndHold": 11,
+                "hasCandidateBeforeOneToOneAssignment": 2
+              },
+              "feet": {
+                "referenceHoldUnmapped": 7,
+                "noPredictionOnThisLimbAndHold": 4,
+                "hasCandidateBeforeOneToOneAssignment": 1
+              },
+              "hands": {
+                "noPredictionOnThisLimbAndHold": 7,
+                "hasCandidateBeforeOneToOneAssignment": 1
+              }
+            }
+          },
+          "centerHalfProxyDiagonal": {
+            "scores": {
+              "all": {
+                "tp": 2,
+                "fp": 5,
+                "fn": 18,
+                "precision": 0.2857142857142857,
+                "recall": 0.1,
+                "f1": 0.14814814814814817
+              },
+              "hands": {
+                "tp": 1,
+                "fp": 1,
+                "fn": 7,
+                "precision": 0.5,
+                "recall": 0.125,
+                "f1": 0.2
+              },
+              "feet": {
+                "tp": 1,
+                "fp": 4,
+                "fn": 11,
+                "precision": 0.2,
+                "recall": 0.08333333333333333,
+                "f1": 0.11764705882352941
+              }
+            },
+            "usedIdsMapped": 7,
+            "referenceEventsOnMappedIds": 13,
+            "mappedPhysicsBoxes": 7,
+            "referenceCoverage": {
+              "all": {
+                "referenceHoldUnmapped": 7,
+                "noPredictionOnThisLimbAndHold": 11,
+                "hasCandidateBeforeOneToOneAssignment": 2
+              },
+              "feet": {
+                "referenceHoldUnmapped": 7,
+                "noPredictionOnThisLimbAndHold": 4,
+                "hasCandidateBeforeOneToOneAssignment": 1
+              },
+              "hands": {
+                "noPredictionOnThisLimbAndHold": 7,
+                "hasCandidateBeforeOneToOneAssignment": 1
+              }
+            }
+          }
+        }
+      },
+      "DSiIcAmDBki": {
+        "climb": "Bananahands🍌",
+        "sourceUrl": "https://www.instagram.com/reel/DSiIcAmDBki/",
+        "videoSha256": "ab3b14671264d41ce24711726caeb4e76c42464ec94bb44ab43001002cbd6a7e",
+        "nWorkerEvents": 3,
+        "refEvents": 38,
+        "referenceHoldIdsUsed": 21,
+        "workerHolds": 332,
+        "proxyHoldsOnscreen": 21,
+        "cameraFrames": {
+          "aligned": 35,
+          "unverified": 5,
+          "shifted": 302
+        },
+        "poseFrames": 342,
+        "poseFound": 337,
+        "durationSec": 34.13333,
+        "stageSec": {},
+        "diagnostics": {
+          "floorIgnored": 3,
+          "offScreenIds": [],
+          "overlappingSameLimbDifferentId": 0,
+          "ownProjectionToLedMedianPx": 3.3548841389390094,
+          "datasetLedMedianPx": 3.3548841389390094
+        },
+        "methods": {
+          "boxIoU030": {
+            "scores": {
+              "all": {
+                "tp": 0,
+                "fp": 3,
+                "fn": 38,
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0
+              },
+              "hands": {
+                "tp": 0,
+                "fp": 2,
+                "fn": 15,
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0
+              },
+              "feet": {
+                "tp": 0,
+                "fp": 1,
+                "fn": 23,
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0
+              }
+            },
+            "usedIdsMapped": 6,
+            "referenceEventsOnMappedIds": 14,
+            "mappedPhysicsBoxes": 6,
+            "referenceCoverage": {
+              "all": {
+                "referenceHoldUnmapped": 24,
+                "noPredictionOnThisLimbAndHold": 14
+              },
+              "feet": {
+                "referenceHoldUnmapped": 14,
+                "noPredictionOnThisLimbAndHold": 9
+              },
+              "hands": {
+                "noPredictionOnThisLimbAndHold": 5,
+                "referenceHoldUnmapped": 10
+              }
+            }
+          },
+          "centerHalfProxyDiagonal": {
+            "scores": {
+              "all": {
+                "tp": 0,
+                "fp": 3,
+                "fn": 38,
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0
+              },
+              "hands": {
+                "tp": 0,
+                "fp": 2,
+                "fn": 15,
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0
+              },
+              "feet": {
+                "tp": 0,
+                "fp": 1,
+                "fn": 23,
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0
+              }
+            },
+            "usedIdsMapped": 11,
+            "referenceEventsOnMappedIds": 22,
+            "mappedPhysicsBoxes": 11,
+            "referenceCoverage": {
+              "all": {
+                "noPredictionOnThisLimbAndHold": 22,
+                "referenceHoldUnmapped": 16
+              },
+              "feet": {
+                "noPredictionOnThisLimbAndHold": 16,
+                "referenceHoldUnmapped": 7
+              },
+              "hands": {
+                "noPredictionOnThisLimbAndHold": 6,
+                "referenceHoldUnmapped": 9
+              }
+            }
+          }
+        }
+      },
+      "DSqnp4lAUQC": {
+        "climb": "langmack proj 1",
+        "sourceUrl": "https://www.instagram.com/p/DSqnp4lAUQC/",
+        "videoSha256": "1d60053aff234a2721047728683e27397d53d29e475dcb6c1922026c594de828",
+        "nWorkerEvents": 11,
+        "refEvents": 26,
+        "referenceHoldIdsUsed": 16,
+        "workerHolds": 362,
+        "proxyHoldsOnscreen": 17,
+        "cameraFrames": {
+          "aligned": 200,
+          "shifted": 44
+        },
+        "poseFrames": 244,
+        "poseFound": 233,
+        "durationSec": 24.36667,
+        "stageSec": {},
+        "diagnostics": {
+          "floorIgnored": 3,
+          "offScreenIds": [],
+          "overlappingSameLimbDifferentId": 0,
+          "ownProjectionToLedMedianPx": 1.0321805509589856,
+          "datasetLedMedianPx": 1.0321805509589834
+        },
+        "methods": {
+          "boxIoU030": {
+            "scores": {
+              "all": {
+                "tp": 0,
+                "fp": 11,
+                "fn": 26,
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0
+              },
+              "hands": {
+                "tp": 0,
+                "fp": 8,
+                "fn": 14,
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0
+              },
+              "feet": {
+                "tp": 0,
+                "fp": 3,
+                "fn": 12,
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0
+              }
+            },
+            "usedIdsMapped": 7,
+            "referenceEventsOnMappedIds": 14,
+            "mappedPhysicsBoxes": 8,
+            "referenceCoverage": {
+              "all": {
+                "noPredictionOnThisLimbAndHold": 9,
+                "referenceHoldUnmapped": 12,
+                "sameLimbAndHoldButDisjointTiming": 1,
+                "overlapBelowHalf": 4
+              },
+              "hands": {
+                "noPredictionOnThisLimbAndHold": 7,
+                "referenceHoldUnmapped": 2,
+                "sameLimbAndHoldButDisjointTiming": 1,
+                "overlapBelowHalf": 4
+              },
+              "feet": {
+                "referenceHoldUnmapped": 10,
+                "noPredictionOnThisLimbAndHold": 2
+              }
+            }
+          },
+          "centerHalfProxyDiagonal": {
+            "scores": {
+              "all": {
+                "tp": 0,
+                "fp": 11,
+                "fn": 26,
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0
+              },
+              "hands": {
+                "tp": 0,
+                "fp": 8,
+                "fn": 14,
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0
+              },
+              "feet": {
+                "tp": 0,
+                "fp": 3,
+                "fn": 12,
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0
+              }
+            },
+            "usedIdsMapped": 9,
+            "referenceEventsOnMappedIds": 17,
+            "mappedPhysicsBoxes": 10,
+            "referenceCoverage": {
+              "all": {
+                "noPredictionOnThisLimbAndHold": 12,
+                "referenceHoldUnmapped": 9,
+                "sameLimbAndHoldButDisjointTiming": 1,
+                "overlapBelowHalf": 4
+              },
+              "hands": {
+                "noPredictionOnThisLimbAndHold": 9,
+                "sameLimbAndHoldButDisjointTiming": 1,
+                "overlapBelowHalf": 4
+              },
+              "feet": {
+                "referenceHoldUnmapped": 9,
+                "noPredictionOnThisLimbAndHold": 3
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "pairedBootstrap": {
+    "units": "clip",
+    "draws": 10000,
+    "rng": "numpy default_rng",
+    "seed": 20261127,
+    "order": [
+      "C3BxhJYRcS9",
+      "DJRzpgBJShm",
+      "DQI_6vfjraN",
+      "DQP80iAEhQM",
+      "DR7P_B5EcPL",
+      "DRsg1higiYf",
+      "DS_VQKrj2A7",
+      "DSdpEXVDhxC",
+      "DSiIcAmDBki",
+      "DSqnp4lAUQC",
+      "DTGZbB7klec",
+      "Rdk_1sbf8vU",
+      "XkEWU6mtQ6g",
+      "_vnaFzeWmUs",
+      "iG6eWNP6Fts",
+      "xaXYjXPG_u4"
+    ],
+    "interval95F1Difference": [
+      -0.02261794573992685,
+      0.08476975470652932
+    ]
+  },
+  "cameraSensitivity": {
+    "afterScoring": true,
+    "referenceFraction": 0.02,
+    "maxDisplacementThresholdDiagonal": 0.02,
+    "clipsWithinThreshold": [
+      "C3BxhJYRcS9",
+      "DJRzpgBJShm",
+      "DQI_6vfjraN",
+      "DQP80iAEhQM",
+      "DR7P_B5EcPL",
+      "DRsg1higiYf",
+      "DS_VQKrj2A7",
+      "DSdpEXVDhxC",
+      "DTGZbB7klec",
+      "Rdk_1sbf8vU",
+      "XkEWU6mtQ6g",
+      "_vnaFzeWmUs",
+      "iG6eWNP6Fts",
+      "xaXYjXPG_u4"
+    ],
+    "selectedTotals": {
+      "baseline": {
+        "tp": 73,
+        "fp": 185,
+        "fn": 384,
+        "f1": 0.2041958041958042
+      },
+      "current": {
+        "tp": 69,
+        "fp": 50,
+        "fn": 388,
+        "f1": 0.23958333333333334
+      }
+    },
+    "notes": "Post-hoc framing diagnostic independent of worker output. SIFT+Lowe ratio .72, homography RANSAC 2 pixels on scaled image (max dimension 640). Median displacement in source pixels is measured across accepted feature matches from 2% into the video, not frame-by-frame throughout. Small displacements at these samples do not prove a stationary camera for the whole video.",
+    "clips": {
+      "Rdk_1sbf8vU": [
+        {
+          "fraction": 0.2,
+          "matches": 1321,
+          "inliers": 1293,
+          "medianSourcePx": 0.11891837672436234,
+          "fractionOfSourceDiagonal": 0.00016194741885549314
+        },
+        {
+          "fraction": 0.4,
+          "matches": 1230,
+          "inliers": 1206,
+          "medianSourcePx": 0.15577123346070637,
+          "fractionOfSourceDiagonal": 0.00021213499448760736
+        },
+        {
+          "fraction": 0.65,
+          "matches": 974,
+          "inliers": 846,
+          "medianSourcePx": 0.19074436678475407,
+          "fractionOfSourceDiagonal": 0.0002597626936467251
+        },
+        {
+          "fraction": 0.9,
+          "matches": 1023,
+          "inliers": 915,
+          "medianSourcePx": 0.19548596085319322,
+          "fractionOfSourceDiagonal": 0.0002662199708295789
+        }
+      ],
+      "DTGZbB7klec": [
+        {
+          "fraction": 0.2,
+          "matches": 746,
+          "inliers": 740,
+          "medianSourcePx": 0.2535883121479984,
+          "fractionOfSourceDiagonal": 0.00017267294481945275
+        },
+        {
+          "fraction": 0.4,
+          "matches": 615,
+          "inliers": 602,
+          "medianSourcePx": 0.41644613690056387,
+          "fractionOfSourceDiagonal": 0.00028356583238480664
+        },
+        {
+          "fraction": 0.65,
+          "matches": 592,
+          "inliers": 581,
+          "medianSourcePx": 0.4716483356489432,
+          "fractionOfSourceDiagonal": 0.00032115402459150573
+        },
+        {
+          "fraction": 0.9,
+          "matches": 588,
+          "inliers": 579,
+          "medianSourcePx": 0.4314906099111767,
+          "fractionOfSourceDiagonal": 0.0002938098907011978
+        }
+      ],
+      "DR7P_B5EcPL": [
+        {
+          "fraction": 0.2,
+          "matches": 1300,
+          "inliers": 1285,
+          "medianSourcePx": 0.010546972243425863,
+          "fractionOfSourceDiagonal": 1.4363254684533763e-05
+        },
+        {
+          "fraction": 0.4,
+          "matches": 767,
+          "inliers": 748,
+          "medianSourcePx": 0.20936589089171972,
+          "fractionOfSourceDiagonal": 0.00028512217001486
+        },
+        {
+          "fraction": 0.65,
+          "matches": 734,
+          "inliers": 713,
+          "medianSourcePx": 0.22709144515275648,
+          "fractionOfSourceDiagonal": 0.0003092614816959435
+        },
+        {
+          "fraction": 0.9,
+          "matches": 799,
+          "inliers": 766,
+          "medianSourcePx": 0.19312175023579928,
+          "fractionOfSourceDiagonal": 0.0002630003018628122
+        }
+      ],
+      "iG6eWNP6Fts": [
+        {
+          "fraction": 0.2,
+          "matches": 1267,
+          "inliers": 1211,
+          "medianSourcePx": 0.25512900648248993,
+          "fractionOfSourceDiagonal": 0.00017372203192267874
+        },
+        {
+          "fraction": 0.4,
+          "matches": 1154,
+          "inliers": 1071,
+          "medianSourcePx": 0.28140669007719665,
+          "fractionOfSourceDiagonal": 0.00019161498988630799
+        },
+        {
+          "fraction": 0.65,
+          "matches": 1178,
+          "inliers": 1130,
+          "medianSourcePx": 0.28701324540362055,
+          "fractionOfSourceDiagonal": 0.00019543259650353176
+        },
+        {
+          "fraction": 0.9,
+          "matches": 1280,
+          "inliers": 1235,
+          "medianSourcePx": 0.25934930339813195,
+          "fractionOfSourceDiagonal": 0.00017659570969695668
+        }
+      ],
+      "XkEWU6mtQ6g": [
+        {
+          "fraction": 0.2,
+          "matches": 1315,
+          "inliers": 1295,
+          "medianSourcePx": 0.16324383977860307,
+          "fractionOfSourceDiagonal": 0.00011115573229477331
+        },
+        {
+          "fraction": 0.4,
+          "matches": 1099,
+          "inliers": 1075,
+          "medianSourcePx": 0.1921634973098254,
+          "fractionOfSourceDiagonal": 0.00013084765889339293
+        },
+        {
+          "fraction": 0.65,
+          "matches": 1035,
+          "inliers": 1009,
+          "medianSourcePx": 0.24130093337743966,
+          "fractionOfSourceDiagonal": 0.00016430624266960706
+        },
+        {
+          "fraction": 0.9,
+          "matches": 1216,
+          "inliers": 1190,
+          "medianSourcePx": 0.28944385805520567,
+          "fractionOfSourceDiagonal": 0.00019708764535302162
+        }
+      ],
+      "DQP80iAEhQM": [
+        {
+          "fraction": 0.2,
+          "matches": 1632,
+          "inliers": 1615,
+          "medianSourcePx": 0.21405296661212594,
+          "fractionOfSourceDiagonal": 0.00014575260105317725
+        },
+        {
+          "fraction": 0.4,
+          "matches": 1509,
+          "inliers": 1496,
+          "medianSourcePx": 0.19051807481695032,
+          "fractionOfSourceDiagonal": 0.0001297272604613426
+        },
+        {
+          "fraction": 0.65,
+          "matches": 1412,
+          "inliers": 1395,
+          "medianSourcePx": 0.21408505425356078,
+          "fractionOfSourceDiagonal": 0.00014577445011826993
+        },
+        {
+          "fraction": 0.9,
+          "matches": 1386,
+          "inliers": 1342,
+          "medianSourcePx": 0.21351024755771703,
+          "fractionOfSourceDiagonal": 0.0001453830536693068
+        }
+      ],
+      "DQI_6vfjraN": [
+        {
+          "fraction": 0.2,
+          "matches": 906,
+          "inliers": 867,
+          "medianSourcePx": 0.26584606404824,
+          "fractionOfSourceDiagonal": 0.0003620389469770189
+        },
+        {
+          "fraction": 0.4,
+          "matches": 847,
+          "inliers": 815,
+          "medianSourcePx": 0.30666611802377725,
+          "fractionOfSourceDiagonal": 0.00041762919771011573
+        },
+        {
+          "fraction": 0.65,
+          "matches": 803,
+          "inliers": 780,
+          "medianSourcePx": 0.3469477058086195,
+          "fractionOfSourceDiagonal": 0.0004724861453816838
+        },
+        {
+          "fraction": 0.9,
+          "matches": 696,
+          "inliers": 669,
+          "medianSourcePx": 0.4818461726805977,
+          "fractionOfSourceDiagonal": 0.0006561958386960942
+        }
+      ],
+      "DJRzpgBJShm": [
+        {
+          "fraction": 0.2,
+          "matches": 1365,
+          "inliers": 1307,
+          "medianSourcePx": 0.23239107689242547,
+          "fractionOfSourceDiagonal": 0.000158239357551147
+        },
+        {
+          "fraction": 0.4,
+          "matches": 1327,
+          "inliers": 1294,
+          "medianSourcePx": 0.2291881987879099,
+          "fractionOfSourceDiagonal": 0.0001560584589540473
+        },
+        {
+          "fraction": 0.65,
+          "matches": 1326,
+          "inliers": 1300,
+          "medianSourcePx": 0.2616479200266977,
+          "fractionOfSourceDiagonal": 0.00017816088002717978
+        },
+        {
+          "fraction": 0.9,
+          "matches": 1274,
+          "inliers": 1244,
+          "medianSourcePx": 0.32102647155425634,
+          "fractionOfSourceDiagonal": 0.00021859282763757798
+        }
+      ],
+      "DSdpEXVDhxC": [
+        {
+          "fraction": 0.2,
+          "matches": 1210,
+          "inliers": 1199,
+          "medianSourcePx": 0.1614865098518232,
+          "fractionOfSourceDiagonal": 0.00010995913403318095
+        },
+        {
+          "fraction": 0.4,
+          "matches": 1157,
+          "inliers": 1142,
+          "medianSourcePx": 0.20522187876551168,
+          "fractionOfSourceDiagonal": 0.00013973935094903123
+        },
+        {
+          "fraction": 0.65,
+          "matches": 1106,
+          "inliers": 1041,
+          "medianSourcePx": 0.22602950286255924,
+          "fractionOfSourceDiagonal": 0.0001539076448151796
+        },
+        {
+          "fraction": 0.9,
+          "matches": 1015,
+          "inliers": 992,
+          "medianSourcePx": 0.24644763000301556,
+          "fractionOfSourceDiagonal": 0.00016781072304136756
+        }
+      ],
+      "xaXYjXPG_u4": [
+        {
+          "fraction": 0.2,
+          "matches": 1458,
+          "inliers": 1426,
+          "medianSourcePx": 0.3870336211150768,
+          "fractionOfSourceDiagonal": 0.00017569220635866269
+        },
+        {
+          "fraction": 0.4,
+          "matches": 1336,
+          "inliers": 1301,
+          "medianSourcePx": 0.4027142961278724,
+          "fractionOfSourceDiagonal": 0.00018281037966426313
+        },
+        {
+          "fraction": 0.65,
+          "matches": 1329,
+          "inliers": 1280,
+          "medianSourcePx": 0.5082153351133987,
+          "fractionOfSourceDiagonal": 0.00023070211128978815
+        },
+        {
+          "fraction": 0.9,
+          "matches": 1321,
+          "inliers": 1288,
+          "medianSourcePx": 0.4745534019111869,
+          "fractionOfSourceDiagonal": 0.00021542142508595042
+        }
+      ],
+      "DS_VQKrj2A7": [
+        {
+          "fraction": 0.2,
+          "matches": 1442,
+          "inliers": 1418,
+          "medianSourcePx": 0.3739935944369739,
+          "fractionOfSourceDiagonal": 0.00016977274372528456
+        },
+        {
+          "fraction": 0.4,
+          "matches": 1324,
+          "inliers": 1286,
+          "medianSourcePx": 0.5669219858379164,
+          "fractionOfSourceDiagonal": 0.00025735173662208235
+        },
+        {
+          "fraction": 0.65,
+          "matches": 1261,
+          "inliers": 1231,
+          "medianSourcePx": 0.9919147989647932,
+          "fractionOfSourceDiagonal": 0.000450275350879963
+        },
+        {
+          "fraction": 0.9,
+          "matches": 1218,
+          "inliers": 1173,
+          "medianSourcePx": 1.6572644197627926,
+          "fractionOfSourceDiagonal": 0.0007523078785480002
+        }
+      ],
+      "DRsg1higiYf": [
+        {
+          "fraction": 0.2,
+          "matches": 1141,
+          "inliers": 1132,
+          "medianSourcePx": 0.134205755649156,
+          "fractionOfSourceDiagonal": 9.138316684774932e-05
+        },
+        {
+          "fraction": 0.4,
+          "matches": 1041,
+          "inliers": 1028,
+          "medianSourcePx": 0.15824097109694124,
+          "fractionOfSourceDiagonal": 0.00010774918701478659
+        },
+        {
+          "fraction": 0.65,
+          "matches": 1120,
+          "inliers": 1109,
+          "medianSourcePx": 0.22253267305484561,
+          "fractionOfSourceDiagonal": 0.00015152658909807718
+        },
+        {
+          "fraction": 0.9,
+          "matches": 913,
+          "inliers": 867,
+          "medianSourcePx": 0.30733683238707316,
+          "fractionOfSourceDiagonal": 0.00020927130059837567
+        }
+      ],
+      "_vnaFzeWmUs": [
+        {
+          "fraction": 0.2,
+          "matches": 1399,
+          "inliers": 1393,
+          "medianSourcePx": 0.2793785458295845,
+          "fractionOfSourceDiagonal": 0.00013086864989663723
+        },
+        {
+          "fraction": 0.4,
+          "matches": 1151,
+          "inliers": 988,
+          "medianSourcePx": 0.36236250380500584,
+          "fractionOfSourceDiagonal": 0.00016974063454053707
+        },
+        {
+          "fraction": 0.65,
+          "matches": 1136,
+          "inliers": 1035,
+          "medianSourcePx": 0.419873236425387,
+          "fractionOfSourceDiagonal": 0.00019668025479751522
+        },
+        {
+          "fraction": 0.9,
+          "matches": 1189,
+          "inliers": 1176,
+          "medianSourcePx": 0.39657261105405794,
+          "fractionOfSourceDiagonal": 0.00018576559642588354
+        }
+      ],
+      "C3BxhJYRcS9": [
+        {
+          "fraction": 0.2,
+          "matches": 1116,
+          "inliers": 1089,
+          "medianSourcePx": 0.39814733710573985,
+          "fractionOfSourceDiagonal": 0.0002711058431192533
+        },
+        {
+          "fraction": 0.4,
+          "matches": 1070,
+          "inliers": 993,
+          "medianSourcePx": 0.40781255574803776,
+          "fractionOfSourceDiagonal": 0.0002776870682204931
+        },
+        {
+          "fraction": 0.65,
+          "matches": 957,
+          "inliers": 947,
+          "medianSourcePx": 0.5575285939722688,
+          "fractionOfSourceDiagonal": 0.00037963147168255853
+        },
+        {
+          "fraction": 0.9,
+          "matches": 879,
+          "inliers": 867,
+          "medianSourcePx": 2.618012093768903,
+          "fractionOfSourceDiagonal": 0.0017826525756446856
+        }
+      ],
+      "DSiIcAmDBki": [
+        {
+          "fraction": 0.2,
+          "matches": 879,
+          "inliers": 822,
+          "medianSourcePx": 77.28531814163448,
+          "fractionOfSourceDiagonal": 0.05262499427432558
+        },
+        {
+          "fraction": 0.4,
+          "matches": 871,
+          "inliers": 853,
+          "medianSourcePx": 77.4938104434858,
+          "fractionOfSourceDiagonal": 0.05276696051649152
+        },
+        {
+          "fraction": 0.65,
+          "matches": 923,
+          "inliers": 899,
+          "medianSourcePx": 78.20327931104502,
+          "fractionOfSourceDiagonal": 0.0532500509143947
+        },
+        {
+          "fraction": 0.9,
+          "matches": 892,
+          "inliers": 863,
+          "medianSourcePx": 78.23561009077832,
+          "fractionOfSourceDiagonal": 0.05327206553682572
+        }
+      ],
+      "DSqnp4lAUQC": [
+        {
+          "fraction": 0.2,
+          "matches": 1357,
+          "inliers": 1345,
+          "medianSourcePx": 0.294441400174582,
+          "fractionOfSourceDiagonal": 0.00020049056367880128
+        },
+        {
+          "fraction": 0.4,
+          "matches": 1394,
+          "inliers": 1382,
+          "medianSourcePx": 0.1555723744620553,
+          "fractionOfSourceDiagonal": 0.00010593209049492762
+        },
+        {
+          "fraction": 0.65,
+          "matches": 1230,
+          "inliers": 1136,
+          "medianSourcePx": 2.6899459139543267,
+          "fractionOfSourceDiagonal": 0.001831633636555257
+        },
+        {
+          "fraction": 0.9,
+          "matches": 1167,
+          "inliers": 1149,
+          "medianSourcePx": 41.033493257096794,
+          "fractionOfSourceDiagonal": 0.027940460098164616
+        }
+      ]
+    }
+  },
+  "baselinePoseVerification": {
+    "note": "Fresh runs of the original track_pose stage from revision 18962fc on all 16 normalized inputs matched the full JSON used in the baseline evaluation. Comparison covers landmarks, timestamps, camera state and metadata.",
+    "frameCount": 5001,
+    "byClip": {
+      "Rdk_1sbf8vU": 328,
+      "DTGZbB7klec": 347,
+      "DR7P_B5EcPL": 223,
+      "iG6eWNP6Fts": 383,
+      "XkEWU6mtQ6g": 345,
+      "DQP80iAEhQM": 266,
+      "DQI_6vfjraN": 435,
+      "DJRzpgBJShm": 270,
+      "DSdpEXVDhxC": 297,
+      "xaXYjXPG_u4": 285,
+      "DS_VQKrj2A7": 414,
+      "DRsg1higiYf": 389,
+      "_vnaFzeWmUs": 220,
+      "C3BxhJYRcS9": 213,
+      "DSiIcAmDBki": 342,
+      "DSqnp4lAUQC": 244
+    }
+  }
+}

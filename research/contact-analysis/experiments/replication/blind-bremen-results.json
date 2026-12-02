@@ -1,0 +1,668 @@
+{
+  "labelSha256": "81015ce4a78c2a3a094a0819a3b1b5a0059b91efa6f26106538b915e7ed690ae",
+  "metric": "frozen rule in blind-bremen-labels.json; same-limb event active at t, bounding-box IoU >= 0.30",
+  "clips": [
+    {
+      "id": "P02_V01_T0012",
+      "versions": {
+        "entry": {
+          "counts": {
+            "correctHold": 9
+          },
+          "wallSha256": "2ff445616f68fa2c9f1ab079487b9a2be5a5c21dbf3668b13bdec542396ac881",
+          "eventsSha256": "16b5dcd33bb3d34f788cf688ab64a995a5a4b9c86a2682e4ce7e42110275968c",
+          "observations": [
+            {
+              "t": 6,
+              "limb": "rightHand",
+              "predicted": "h82",
+              "maxMapIoU": 0.813,
+              "predictedIoU": 0.813,
+              "outcome": "correctHold"
+            },
+            {
+              "t": 6,
+              "limb": "leftFoot",
+              "predicted": "h42",
+              "maxMapIoU": 0.955,
+              "predictedIoU": 0.955,
+              "outcome": "correctHold"
+            },
+            {
+              "t": 6,
+              "limb": "rightFoot",
+              "predicted": "h92",
+              "maxMapIoU": 0.955,
+              "predictedIoU": 0.955,
+              "outcome": "correctHold"
+            },
+            {
+              "t": 10,
+              "limb": "rightHand",
+              "predicted": "h18",
+              "maxMapIoU": 0.95,
+              "predictedIoU": 0.95,
+              "outcome": "correctHold"
+            },
+            {
+              "t": 10,
+              "limb": "leftFoot",
+              "predicted": "h68",
+              "maxMapIoU": 0.906,
+              "predictedIoU": 0.906,
+              "outcome": "correctHold"
+            },
+            {
+              "t": 10,
+              "limb": "rightFoot",
+              "predicted": "h116",
+              "maxMapIoU": 0.902,
+              "predictedIoU": 0.902,
+              "outcome": "correctHold"
+            },
+            {
+              "t": 13,
+              "limb": "rightHand",
+              "predicted": "h8",
+              "maxMapIoU": 0.911,
+              "predictedIoU": 0.911,
+              "outcome": "correctHold"
+            },
+            {
+              "t": 13,
+              "limb": "leftFoot",
+              "predicted": "h80",
+              "maxMapIoU": 0.809,
+              "predictedIoU": 0.809,
+              "outcome": "correctHold"
+            },
+            {
+              "t": 13,
+              "limb": "rightFoot",
+              "predicted": "h116",
+              "maxMapIoU": 0.902,
+              "predictedIoU": 0.902,
+              "outcome": "correctHold"
+            }
+          ]
+        },
+        "temporal": {
+          "counts": {
+            "correctHold": 8,
+            "absent": 1
+          },
+          "wallSha256": "2ff445616f68fa2c9f1ab079487b9a2be5a5c21dbf3668b13bdec542396ac881",
+          "eventsSha256": "9b93ef7ba63c514992c17eea0405f4932354a904b72685c6442f23b52f698774",
+          "observations": [
+            {
+              "t": 6,
+              "limb": "rightHand",
+              "predicted": "h82",
+              "maxMapIoU": 0.813,
+              "predictedIoU": 0.813,
+              "outcome": "correctHold"
+            },
+            {
+              "t": 6,
+              "limb": "leftFoot",
+              "predicted": "h42",
+              "maxMapIoU": 0.955,
+              "predictedIoU": 0.955,
+              "outcome": "correctHold"
+            },
+            {
+              "t": 6,
+              "limb": "rightFoot",
+              "predicted": "h92",
+              "maxMapIoU": 0.955,
+              "predictedIoU": 0.955,
+              "outcome": "correctHold"
+            },
+            {
+              "t": 10,
+              "limb": "rightHand",
+              "predicted": "h18",
+              "maxMapIoU": 0.95,
+              "predictedIoU": 0.95,
+              "outcome": "correctHold"
+            },
+            {
+              "t": 10,
+              "limb": "leftFoot",
+              "predicted": "h68",
+              "maxMapIoU": 0.906,
+              "predictedIoU": 0.906,
+              "outcome": "correctHold"
+            },
+            {
+              "t": 10,
+              "limb": "rightFoot",
+              "predicted": "h116",
+              "maxMapIoU": 0.902,
+              "predictedIoU": 0.902,
+              "outcome": "correctHold"
+            },
+            {
+              "t": 13,
+              "limb": "rightHand",
+              "predicted": null,
+              "maxMapIoU": 0.911,
+              "outcome": "absent"
+            },
+            {
+              "t": 13,
+              "limb": "leftFoot",
+              "predicted": "h80",
+              "maxMapIoU": 0.809,
+              "predictedIoU": 0.809,
+              "outcome": "correctHold"
+            },
+            {
+              "t": 13,
+              "limb": "rightFoot",
+              "predicted": "h116",
+              "maxMapIoU": 0.902,
+              "predictedIoU": 0.902,
+              "outcome": "correctHold"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "P04_V01_T0001",
+      "versions": {
+        "entry": {
+          "counts": {
+            "absent": 7,
+            "correctHold": 2
+          },
+          "wallSha256": "f3a6742dc950ddcc331ef621642c858c925b79d977bbde0bc2b511aba29ff836",
+          "eventsSha256": "eeb2bbe2f621745fa37c5b0540c234b3c285bfc559d0c81afa1651fb7ae30bfe",
+          "observations": [
+            {
+              "t": 9,
+              "limb": "leftHand",
+              "predicted": null,
+              "maxMapIoU": 0.887,
+              "outcome": "absent"
+            },
+            {
+              "t": 9,
+              "limb": "rightHand",
+              "predicted": "h100",
+              "maxMapIoU": 0.71,
+              "predictedIoU": 0.71,
+              "outcome": "correctHold"
+            },
+            {
+              "t": 9,
+              "limb": "leftFoot",
+              "predicted": null,
+              "maxMapIoU": 0.86,
+              "outcome": "absent"
+            },
+            {
+              "t": 9,
+              "limb": "rightFoot",
+              "predicted": null,
+              "maxMapIoU": 0.82,
+              "outcome": "absent"
+            },
+            {
+              "t": 12,
+              "limb": "leftHand",
+              "predicted": null,
+              "maxMapIoU": 0.904,
+              "outcome": "absent"
+            },
+            {
+              "t": 12,
+              "limb": "leftFoot",
+              "predicted": null,
+              "maxMapIoU": 0.889,
+              "outcome": "absent"
+            },
+            {
+              "t": 16,
+              "limb": "rightHand",
+              "predicted": "h15",
+              "maxMapIoU": 0.907,
+              "predictedIoU": 0.907,
+              "outcome": "correctHold"
+            },
+            {
+              "t": 16,
+              "limb": "leftFoot",
+              "predicted": null,
+              "maxMapIoU": 0.887,
+              "outcome": "absent"
+            },
+            {
+              "t": 16,
+              "limb": "rightFoot",
+              "predicted": null,
+              "maxMapIoU": 0.71,
+              "outcome": "absent"
+            }
+          ]
+        },
+        "temporal": {
+          "counts": {
+            "correctHold": 7,
+            "absent": 2
+          },
+          "wallSha256": "f3a6742dc950ddcc331ef621642c858c925b79d977bbde0bc2b511aba29ff836",
+          "eventsSha256": "91b27e63ecdf2ac913f311759effbc25a99a75205d60f13fe0bd23c47e6645a0",
+          "observations": [
+            {
+              "t": 9,
+              "limb": "leftHand",
+              "predicted": "h56",
+              "maxMapIoU": 0.887,
+              "predictedIoU": 0.887,
+              "outcome": "correctHold"
+            },
+            {
+              "t": 9,
+              "limb": "rightHand",
+              "predicted": "h100",
+              "maxMapIoU": 0.71,
+              "predictedIoU": 0.71,
+              "outcome": "correctHold"
+            },
+            {
+              "t": 9,
+              "limb": "leftFoot",
+              "predicted": null,
+              "maxMapIoU": 0.86,
+              "outcome": "absent"
+            },
+            {
+              "t": 9,
+              "limb": "rightFoot",
+              "predicted": "h103",
+              "maxMapIoU": 0.82,
+              "predictedIoU": 0.82,
+              "outcome": "correctHold"
+            },
+            {
+              "t": 12,
+              "limb": "leftHand",
+              "predicted": "h81",
+              "maxMapIoU": 0.904,
+              "predictedIoU": 0.904,
+              "outcome": "correctHold"
+            },
+            {
+              "t": 12,
+              "limb": "leftFoot",
+              "predicted": "h39",
+              "maxMapIoU": 0.889,
+              "predictedIoU": 0.889,
+              "outcome": "correctHold"
+            },
+            {
+              "t": 16,
+              "limb": "rightHand",
+              "predicted": "h15",
+              "maxMapIoU": 0.907,
+              "predictedIoU": 0.907,
+              "outcome": "correctHold"
+            },
+            {
+              "t": 16,
+              "limb": "leftFoot",
+              "predicted": null,
+              "maxMapIoU": 0.887,
+              "outcome": "absent"
+            },
+            {
+              "t": 16,
+              "limb": "rightFoot",
+              "predicted": "h100",
+              "maxMapIoU": 0.71,
+              "predictedIoU": 0.71,
+              "outcome": "correctHold"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "P14_V02_T0029",
+      "versions": {
+        "entry": {
+          "counts": {
+            "correctHold": 7,
+            "absent": 2,
+            "correctAir": 1
+          },
+          "wallSha256": "dfd65cf5b3baa2c629bfbc90011dc1825d74e9a918a2a64b152007819b5d2616",
+          "eventsSha256": "d12f9268abe39fb767037e8275af0faf9df4e38d0e1c5265fe34825e5cff5db7",
+          "observations": [
+            {
+              "t": 6,
+              "limb": "leftHand",
+              "predicted": "h11",
+              "maxMapIoU": 0.883,
+              "predictedIoU": 0.883,
+              "outcome": "correctHold"
+            },
+            {
+              "t": 6,
+              "limb": "rightHand",
+              "predicted": "h11",
+              "maxMapIoU": 0.883,
+              "predictedIoU": 0.883,
+              "outcome": "correctHold"
+            },
+            {
+              "t": 6,
+              "limb": "leftFoot",
+              "predicted": null,
+              "maxMapIoU": 0.83,
+              "outcome": "absent"
+            },
+            {
+              "t": 6,
+              "limb": "rightFoot",
+              "predicted": "h53",
+              "maxMapIoU": 0.884,
+              "predictedIoU": 0.884,
+              "outcome": "correctHold"
+            },
+            {
+              "t": 10,
+              "limb": "leftHand",
+              "predicted": "h10",
+              "maxMapIoU": 0.83,
+              "predictedIoU": 0.83,
+              "outcome": "correctHold"
+            },
+            {
+              "t": 10,
+              "limb": "rightHand",
+              "predicted": "h24",
+              "maxMapIoU": 0.903,
+              "predictedIoU": 0.903,
+              "outcome": "correctHold"
+            },
+            {
+              "t": 10,
+              "limb": "leftFoot",
+              "predicted": null,
+              "maxMapIoU": 0.807,
+              "outcome": "absent"
+            },
+            {
+              "t": 10,
+              "limb": "rightFoot",
+              "predicted": null,
+              "outcome": "correctAir"
+            },
+            {
+              "t": 14,
+              "limb": "leftFoot",
+              "predicted": "h33",
+              "maxMapIoU": 0.905,
+              "predictedIoU": 0.905,
+              "outcome": "correctHold"
+            },
+            {
+              "t": 14,
+              "limb": "rightFoot",
+              "predicted": "h41",
+              "maxMapIoU": 0.921,
+              "predictedIoU": 0.921,
+              "outcome": "correctHold"
+            }
+          ]
+        },
+        "temporal": {
+          "counts": {
+            "correctHold": 8,
+            "absent": 1,
+            "falseOnAir": 1
+          },
+          "wallSha256": "dfd65cf5b3baa2c629bfbc90011dc1825d74e9a918a2a64b152007819b5d2616",
+          "eventsSha256": "f7aaab916626c02dd8ad241982e475a351463a973330430f632062dddca5071e",
+          "observations": [
+            {
+              "t": 6,
+              "limb": "leftHand",
+              "predicted": "h11",
+              "maxMapIoU": 0.883,
+              "predictedIoU": 0.883,
+              "outcome": "correctHold"
+            },
+            {
+              "t": 6,
+              "limb": "rightHand",
+              "predicted": "h11",
+              "maxMapIoU": 0.883,
+              "predictedIoU": 0.883,
+              "outcome": "correctHold"
+            },
+            {
+              "t": 6,
+              "limb": "leftFoot",
+              "predicted": null,
+              "maxMapIoU": 0.83,
+              "outcome": "absent"
+            },
+            {
+              "t": 6,
+              "limb": "rightFoot",
+              "predicted": "h53",
+              "maxMapIoU": 0.884,
+              "predictedIoU": 0.884,
+              "outcome": "correctHold"
+            },
+            {
+              "t": 10,
+              "limb": "leftHand",
+              "predicted": "h10",
+              "maxMapIoU": 0.83,
+              "predictedIoU": 0.83,
+              "outcome": "correctHold"
+            },
+            {
+              "t": 10,
+              "limb": "rightHand",
+              "predicted": "h24",
+              "maxMapIoU": 0.903,
+              "predictedIoU": 0.903,
+              "outcome": "correctHold"
+            },
+            {
+              "t": 10,
+              "limb": "leftFoot",
+              "predicted": "h67",
+              "maxMapIoU": 0.807,
+              "predictedIoU": 0.807,
+              "outcome": "correctHold"
+            },
+            {
+              "t": 10,
+              "limb": "rightFoot",
+              "predicted": "h53",
+              "outcome": "falseOnAir"
+            },
+            {
+              "t": 14,
+              "limb": "leftFoot",
+              "predicted": "h33",
+              "maxMapIoU": 0.905,
+              "predictedIoU": 0.905,
+              "outcome": "correctHold"
+            },
+            {
+              "t": 14,
+              "limb": "rightFoot",
+              "predicted": "h41",
+              "maxMapIoU": 0.921,
+              "predictedIoU": 0.921,
+              "outcome": "correctHold"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "P15_V02_T0022",
+      "versions": {
+        "entry": {
+          "counts": {
+            "correctHold": 4,
+            "absent": 1,
+            "correctAir": 1
+          },
+          "wallSha256": "9c18826db538e1a375448638a93882372255fa24ceba087f35a4d7ac17a6ee63",
+          "eventsSha256": "0d71debde750e7745a81039281805ffb96e76e2a130d01e11e22f061020cdb7b",
+          "observations": [
+            {
+              "t": 7,
+              "limb": "leftHand",
+              "predicted": "h84",
+              "maxMapIoU": 0.873,
+              "predictedIoU": 0.873,
+              "outcome": "correctHold"
+            },
+            {
+              "t": 7,
+              "limb": "leftFoot",
+              "predicted": null,
+              "maxMapIoU": 0.761,
+              "outcome": "absent"
+            },
+            {
+              "t": 11,
+              "limb": "leftHand",
+              "predicted": "h84",
+              "maxMapIoU": 0.873,
+              "predictedIoU": 0.873,
+              "outcome": "correctHold"
+            },
+            {
+              "t": 11,
+              "limb": "rightHand",
+              "predicted": "h84",
+              "maxMapIoU": 0.873,
+              "predictedIoU": 0.873,
+              "outcome": "correctHold"
+            },
+            {
+              "t": 11,
+              "limb": "leftFoot",
+              "predicted": null,
+              "outcome": "correctAir"
+            },
+            {
+              "t": 15,
+              "limb": "leftHand",
+              "predicted": "h84",
+              "maxMapIoU": 0.873,
+              "predictedIoU": 0.873,
+              "outcome": "correctHold"
+            }
+          ]
+        },
+        "temporal": {
+          "counts": {
+            "correctHold": 4,
+            "absent": 1,
+            "correctAir": 1
+          },
+          "wallSha256": "9c18826db538e1a375448638a93882372255fa24ceba087f35a4d7ac17a6ee63",
+          "eventsSha256": "8ef32a25af85f206cdf4adcedccbe8a97f011ee86c391e42a4216d479402026a",
+          "observations": [
+            {
+              "t": 7,
+              "limb": "leftHand",
+              "predicted": "h84",
+              "maxMapIoU": 0.873,
+              "predictedIoU": 0.873,
+              "outcome": "correctHold"
+            },
+            {
+              "t": 7,
+              "limb": "leftFoot",
+              "predicted": null,
+              "maxMapIoU": 0.761,
+              "outcome": "absent"
+            },
+            {
+              "t": 11,
+              "limb": "leftHand",
+              "predicted": "h84",
+              "maxMapIoU": 0.873,
+              "predictedIoU": 0.873,
+              "outcome": "correctHold"
+            },
+            {
+              "t": 11,
+              "limb": "rightHand",
+              "predicted": "h84",
+              "maxMapIoU": 0.873,
+              "predictedIoU": 0.873,
+              "outcome": "correctHold"
+            },
+            {
+              "t": 11,
+              "limb": "leftFoot",
+              "predicted": null,
+              "outcome": "correctAir"
+            },
+            {
+              "t": 15,
+              "limb": "leftHand",
+              "predicted": "h84",
+              "maxMapIoU": 0.873,
+              "predictedIoU": 0.873,
+              "outcome": "correctHold"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "totals": {
+    "entry": {
+      "correctHold": 22,
+      "absent": 10,
+      "correctAir": 2
+    },
+    "temporal": {
+      "correctHold": 27,
+      "absent": 5,
+      "falseOnAir": 1,
+      "correctAir": 1
+    }
+  },
+  "byLimbGroup": {
+    "entry": {
+      "hands": {
+        "correctHold": 13,
+        "absent": 2
+      },
+      "feet": {
+        "correctHold": 9,
+        "absent": 8,
+        "correctAir": 2
+      }
+    },
+    "temporal": {
+      "hands": {
+        "correctHold": 14,
+        "absent": 1
+      },
+      "feet": {
+        "correctHold": 13,
+        "absent": 4,
+        "falseOnAir": 1,
+        "correctAir": 1
+      }
+    }
+  }
+}

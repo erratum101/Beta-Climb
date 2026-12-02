@@ -3,6 +3,7 @@
 import argparse
 import csv
 import json
+import re
 from pathlib import Path
 
 import numpy as np
@@ -43,7 +44,11 @@ def reference_events(path, fps, duration):
     events, skipped = [], []
     with path.open(newline="") as file:
         for row in list(csv.reader(file))[1:]:
-            limb, hold = row[0].split(" ", 1)
+            # The public p1/green annotation spells one numbered contact "lh2".
+            label = re.fullmatch(r"(lh|rh|lf|rf)(?:\s+(.+)|(\d+))", row[0].strip())
+            if label is None:
+                raise ValueError(f"Invalid limb/hold label {row[0]!r} in {path}")
+            limb, hold = label[1], label[2] or label[3]
             start, end = int(row[1]) / fps, min((int(row[2]) + 1) / fps, duration)
             if start >= duration:
                 continue

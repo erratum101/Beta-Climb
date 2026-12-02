@@ -24,6 +24,7 @@ class PropertiesConfigurationTest {
         contextRunner.run(context -> {
             assertThat(context).hasNotFailed();
             assertThat(context.getBean(DeepseekProperties.class).apiKey()).isEmpty();
+            assertThat(context.getBean(DeepseekProperties.class).frameReviewAvailable()).isFalse();
             assertThat(context.getBean(StorageProperties.class).dir())
                     .isEqualTo(Path.of("data/media").toAbsolutePath().normalize());
         });
@@ -40,9 +41,16 @@ class PropertiesConfigurationTest {
                 .run(context -> {
                     assertThat(context).hasNotFailed();
                     assertThat(context.getBean(DeepseekProperties.class).apiKey()).isEqualTo("test-key");
+                    assertThat(context.getBean(DeepseekProperties.class).frameReviewAvailable()).isTrue();
                     assertThat(context.getBean(StorageProperties.class).dir())
                             .isEqualTo(temporaryDirectory.resolve("media"));
                 });
+    }
+
+    @Test
+    void disablesFrameReviewWithAConfiguredKey() {
+        contextRunner.withPropertyValues("deepseek.api-key=test-key", "deepseek.frame-review-enabled=false")
+                .run(context -> assertThat(context.getBean(DeepseekProperties.class).frameReviewAvailable()).isFalse());
     }
 
     @Test

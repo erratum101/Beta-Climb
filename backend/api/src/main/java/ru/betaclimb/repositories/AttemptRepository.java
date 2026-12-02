@@ -62,7 +62,7 @@ public class AttemptRepository {
     }
 
     @Transactional
-    public StoredAttempt insertAndEnqueue(
+    public StoredAttempt insert(
             String owner,
             UUID requestId,
             UUID id,
@@ -71,6 +71,7 @@ public class AttemptRepository {
             String fileName,
             String discipline,
             String snapshot,
+            boolean enqueueVideo,
             Runnable onRollback
     ) {
         TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
@@ -99,7 +100,7 @@ public class AttemptRepository {
                 )
                 .update();
 
-        if (inserted == 1) {
+        if (inserted == 1 && enqueueVideo) {
             jdbc.sql("""
                     INSERT INTO tasks (id, payload, next_attempt_at, tries, created_at, updated_at, status, type, video_id)
                     VALUES (?, '{}'::jsonb, timezone('UTC', now()), 0, timezone('UTC', now()), timezone('UTC', now()),

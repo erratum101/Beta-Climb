@@ -1,0 +1,2665 @@
+{
+ "reference": "Kilter Real2Sim reconstructed (proxy) events. Boxes and events matched one-to-one using the existing scorer. Array cells [TP, FP, FN].",
+ "metric": "IoU >= 0.30 and tIoU >= 0.50. Second metric projects hold centers and admits a distance of half the reference box diagonal.",
+ "sampling": "Clip-paired percentile bootstrap of pooled event F1, 10000 draws with replacement, random seed 20261128.",
+ "recordings": {
+  "DRuZziTCcro": {
+   "sourceSha256": "b684cb8b177bdd41975bffe04d31830a9942abe2ed8f621d2f188bfcc333b8a6",
+   "seconds": 45.33333,
+   "wallHolds": 344,
+   "hasBoardLights": true
+  },
+  "DQ3VA8NEakc": {
+   "sourceSha256": "929621770df818b564a38d427dcaf85f4f8d0a6236962d7e2042b6da369004c4",
+   "seconds": 33.93333,
+   "wallHolds": 318,
+   "hasBoardLights": true
+  },
+  "DSScjkZFepM": {
+   "sourceSha256": "74f07e1a08cc08cbe4e6af88404dc9f4225841d47d9853e48696a5063d4ce44b",
+   "seconds": 46.93333,
+   "wallHolds": 400,
+   "hasBoardLights": true
+  },
+  "oqyVaW3F5Y4": {
+   "sourceSha256": "a64d6aaede2f5c03b07e6d6cd7b9febd6b091037478e7dd796d5abdeb4c147f9",
+   "seconds": 35.83333,
+   "wallHolds": 513,
+   "hasBoardLights": true
+  },
+  "DRne5nDggTb": {
+   "sourceSha256": "bf9cd6f49f1f5796f0742519db593e2784c321e6c60b421605105f619cfa91f4",
+   "seconds": 33.06667,
+   "wallHolds": 438,
+   "hasBoardLights": false
+  },
+  "WhjlhDG6Yig": {
+   "sourceSha256": "936788b23a125955175240919f8dd0520eaf1839f74009742a9ddfd105978ebc",
+   "seconds": 36.96667,
+   "wallHolds": 466,
+   "hasBoardLights": true
+  },
+  "DSIPP9xkWXZ": {
+   "sourceSha256": "80cc45e2be2ba8e16d43f2824b52029af96f0f4c79c54ff8978a80b4074d7d4a",
+   "seconds": 31.16667,
+   "wallHolds": 373,
+   "hasBoardLights": true
+  },
+  "DQrJfQykU_R": {
+   "sourceSha256": "102f6e7263259ce73598ed9be9c4bc6b7bbae0629b7f3dbda02cac1487755a78",
+   "seconds": 25.3,
+   "wallHolds": 440,
+   "hasBoardLights": true
+  },
+  "DTEvjPTDrOY": {
+   "sourceSha256": "07f2932643f0c4798c3783d74ed8241c287db3ddd5ba5545abecd17a4fdf0dd5",
+   "seconds": 27.4,
+   "wallHolds": 462,
+   "hasBoardLights": false
+  },
+  "DPaHl5lj_tg": {
+   "sourceSha256": "37ab1e1db62e4adaad7c9568207f4fe2b8ec27a5885f5b8c1c8f6bd3aafa351e",
+   "seconds": 22.16667,
+   "wallHolds": 204,
+   "hasBoardLights": true
+  },
+  "DRhhszckcOQ": {
+   "sourceSha256": "8942d5ddcdde56be4664c7ece2b0a0c2bb2a66df18aa6d470d6016541d26489b",
+   "seconds": 30.16667,
+   "wallHolds": 283,
+   "hasBoardLights": true
+  },
+  "DTBw_BpDU5G": {
+   "sourceSha256": "fe3e315a735e35a967bce0b4d0643341648ebba3e7423665552f280e38e64939",
+   "seconds": 34.43333,
+   "wallHolds": 239,
+   "hasBoardLights": true
+  },
+  "u2Wp6Gt0fII": {
+   "sourceSha256": "f1e2942fcb753b5072d3a356fd45601314c038f541f8150237b2fe1ef1e6bfb7",
+   "seconds": 27.26667,
+   "wallHolds": 393,
+   "hasBoardLights": true
+  },
+  "DRi-kvwkYpT": {
+   "sourceSha256": "6264e56a02b8151b37dd888083022e86eb7bcd6969f06e629374415d1a042715",
+   "seconds": 39.33333,
+   "wallHolds": 360,
+   "hasBoardLights": true
+  },
+  "DRZoBrPjZWj": {
+   "sourceSha256": "09659c861a684aa2bd992d1005e35dd625ef8df6defa9959e45d2d15fc5cc98a",
+   "seconds": 24.53333,
+   "wallHolds": 400,
+   "hasBoardLights": true
+  },
+  "DR7QHlXkZEn": {
+   "sourceSha256": "7bb5be90e73e330faf10dda84327798b3526d7f4d26f6d2b1c6f07341cd01367",
+   "seconds": 23.83333,
+   "wallHolds": 382,
+   "hasBoardLights": true
+  }
+ },
+ "variants": {
+  "entry": {
+   "boxIoU030": {
+    "total": {
+     "all": {
+      "tp": 73,
+      "fp": 59,
+      "fn": 428,
+      "precision": 0.553030303030303,
+      "recall": 0.14570858283433133,
+      "f1": 0.23064770932069512,
+      "macro_clip_f1": 0.21547770161439034
+     },
+     "hands": {
+      "tp": 53,
+      "fp": 30,
+      "fn": 189,
+      "precision": 0.6385542168674698,
+      "recall": 0.2190082644628099,
+      "f1": 0.3261538461538461,
+      "macro_clip_f1": 0.30393982640322703
+     },
+     "feet": {
+      "tp": 20,
+      "fp": 29,
+      "fn": 239,
+      "precision": 0.40816326530612246,
+      "recall": 0.07722007722007722,
+      "f1": 0.12987012987012986,
+      "macro_clip_f1": 0.10873113134142547
+     }
+    },
+    "deltaF1fromEntry95pct": {
+     "all": [
+      0.0,
+      0.0
+     ],
+     "hands": [
+      0.0,
+      0.0
+     ],
+     "feet": [
+      0.0,
+      0.0
+     ]
+    },
+    "clips": {
+     "DRuZziTCcro": {
+      "all": [
+       10,
+       6,
+       22
+      ],
+      "hands": [
+       6,
+       2,
+       6
+      ],
+      "feet": [
+       4,
+       4,
+       16
+      ]
+     },
+     "DQ3VA8NEakc": {
+      "all": [
+       4,
+       1,
+       16
+      ],
+      "hands": [
+       4,
+       1,
+       14
+      ],
+      "feet": [
+       0,
+       0,
+       2
+      ]
+     },
+     "DSScjkZFepM": {
+      "all": [
+       8,
+       3,
+       37
+      ],
+      "hands": [
+       5,
+       2,
+       10
+      ],
+      "feet": [
+       3,
+       1,
+       27
+      ]
+     },
+     "oqyVaW3F5Y4": {
+      "all": [
+       9,
+       6,
+       23
+      ],
+      "hands": [
+       4,
+       2,
+       10
+      ],
+      "feet": [
+       5,
+       4,
+       13
+      ]
+     },
+     "DRne5nDggTb": {
+      "all": [
+       5,
+       2,
+       28
+      ],
+      "hands": [
+       4,
+       2,
+       10
+      ],
+      "feet": [
+       1,
+       0,
+       18
+      ]
+     },
+     "WhjlhDG6Yig": {
+      "all": [
+       7,
+       6,
+       35
+      ],
+      "hands": [
+       6,
+       2,
+       13
+      ],
+      "feet": [
+       1,
+       4,
+       22
+      ]
+     },
+     "DSIPP9xkWXZ": {
+      "all": [
+       4,
+       5,
+       34
+      ],
+      "hands": [
+       4,
+       3,
+       15
+      ],
+      "feet": [
+       0,
+       2,
+       19
+      ]
+     },
+     "DQrJfQykU_R": {
+      "all": [
+       1,
+       2,
+       21
+      ],
+      "hands": [
+       1,
+       1,
+       12
+      ],
+      "feet": [
+       0,
+       1,
+       9
+      ]
+     },
+     "DTEvjPTDrOY": {
+      "all": [
+       9,
+       5,
+       26
+      ],
+      "hands": [
+       7,
+       3,
+       12
+      ],
+      "feet": [
+       2,
+       2,
+       14
+      ]
+     },
+     "DPaHl5lj_tg": {
+      "all": [
+       2,
+       2,
+       29
+      ],
+      "hands": [
+       2,
+       1,
+       9
+      ],
+      "feet": [
+       0,
+       1,
+       20
+      ]
+     },
+     "DRhhszckcOQ": {
+      "all": [
+       3,
+       3,
+       24
+      ],
+      "hands": [
+       2,
+       2,
+       11
+      ],
+      "feet": [
+       1,
+       1,
+       13
+      ]
+     },
+     "DTBw_BpDU5G": {
+      "all": [
+       0,
+       1,
+       31
+      ],
+      "hands": [
+       0,
+       0,
+       12
+      ],
+      "feet": [
+       0,
+       1,
+       19
+      ]
+     },
+     "u2Wp6Gt0fII": {
+      "all": [
+       6,
+       1,
+       22
+      ],
+      "hands": [
+       4,
+       0,
+       13
+      ],
+      "feet": [
+       2,
+       1,
+       9
+      ]
+     },
+     "DRi-kvwkYpT": {
+      "all": [
+       2,
+       7,
+       26
+      ],
+      "hands": [
+       2,
+       3,
+       14
+      ],
+      "feet": [
+       0,
+       4,
+       12
+      ]
+     },
+     "DRZoBrPjZWj": {
+      "all": [
+       2,
+       1,
+       30
+      ],
+      "hands": [
+       2,
+       1,
+       15
+      ],
+      "feet": [
+       0,
+       0,
+       15
+      ]
+     },
+     "DR7QHlXkZEn": {
+      "all": [
+       1,
+       8,
+       24
+      ],
+      "hands": [
+       0,
+       5,
+       13
+      ],
+      "feet": [
+       1,
+       3,
+       11
+      ]
+     }
+    }
+   },
+   "centerHalfProxyDiagonal": {
+    "total": {
+     "all": {
+      "tp": 82,
+      "fp": 50,
+      "fn": 419,
+      "precision": 0.6212121212121212,
+      "recall": 0.16367265469061876,
+      "f1": 0.25908372827804105,
+      "macro_clip_f1": 0.24320573251910416
+     },
+     "hands": {
+      "tp": 56,
+      "fp": 27,
+      "fn": 186,
+      "precision": 0.6746987951807228,
+      "recall": 0.23140495867768596,
+      "f1": 0.3446153846153846,
+      "macro_clip_f1": 0.3234287426593847
+     },
+     "feet": {
+      "tp": 26,
+      "fp": 23,
+      "fn": 233,
+      "precision": 0.5306122448979592,
+      "recall": 0.10038610038610038,
+      "f1": 0.16883116883116883,
+      "macro_clip_f1": 0.14828723155929038
+     }
+    },
+    "deltaF1fromEntry95pct": {
+     "all": [
+      0.0,
+      0.0
+     ],
+     "hands": [
+      0.0,
+      0.0
+     ],
+     "feet": [
+      0.0,
+      0.0
+     ]
+    },
+    "clips": {
+     "DRuZziTCcro": {
+      "all": [
+       11,
+       5,
+       21
+      ],
+      "hands": [
+       7,
+       1,
+       5
+      ],
+      "feet": [
+       4,
+       4,
+       16
+      ]
+     },
+     "DQ3VA8NEakc": {
+      "all": [
+       4,
+       1,
+       16
+      ],
+      "hands": [
+       4,
+       1,
+       14
+      ],
+      "feet": [
+       0,
+       0,
+       2
+      ]
+     },
+     "DSScjkZFepM": {
+      "all": [
+       9,
+       2,
+       36
+      ],
+      "hands": [
+       5,
+       2,
+       10
+      ],
+      "feet": [
+       4,
+       0,
+       26
+      ]
+     },
+     "oqyVaW3F5Y4": {
+      "all": [
+       10,
+       5,
+       22
+      ],
+      "hands": [
+       4,
+       2,
+       10
+      ],
+      "feet": [
+       6,
+       3,
+       12
+      ]
+     },
+     "DRne5nDggTb": {
+      "all": [
+       5,
+       2,
+       28
+      ],
+      "hands": [
+       4,
+       2,
+       10
+      ],
+      "feet": [
+       1,
+       0,
+       18
+      ]
+     },
+     "WhjlhDG6Yig": {
+      "all": [
+       7,
+       6,
+       35
+      ],
+      "hands": [
+       6,
+       2,
+       13
+      ],
+      "feet": [
+       1,
+       4,
+       22
+      ]
+     },
+     "DSIPP9xkWXZ": {
+      "all": [
+       4,
+       5,
+       34
+      ],
+      "hands": [
+       4,
+       3,
+       15
+      ],
+      "feet": [
+       0,
+       2,
+       19
+      ]
+     },
+     "DQrJfQykU_R": {
+      "all": [
+       1,
+       2,
+       21
+      ],
+      "hands": [
+       1,
+       1,
+       12
+      ],
+      "feet": [
+       0,
+       1,
+       9
+      ]
+     },
+     "DTEvjPTDrOY": {
+      "all": [
+       10,
+       4,
+       25
+      ],
+      "hands": [
+       8,
+       2,
+       11
+      ],
+      "feet": [
+       2,
+       2,
+       14
+      ]
+     },
+     "DPaHl5lj_tg": {
+      "all": [
+       3,
+       1,
+       28
+      ],
+      "hands": [
+       3,
+       0,
+       8
+      ],
+      "feet": [
+       0,
+       1,
+       20
+      ]
+     },
+     "DRhhszckcOQ": {
+      "all": [
+       3,
+       3,
+       24
+      ],
+      "hands": [
+       2,
+       2,
+       11
+      ],
+      "feet": [
+       1,
+       1,
+       13
+      ]
+     },
+     "DTBw_BpDU5G": {
+      "all": [
+       0,
+       1,
+       31
+      ],
+      "hands": [
+       0,
+       0,
+       12
+      ],
+      "feet": [
+       0,
+       1,
+       19
+      ]
+     },
+     "u2Wp6Gt0fII": {
+      "all": [
+       6,
+       1,
+       22
+      ],
+      "hands": [
+       4,
+       0,
+       13
+      ],
+      "feet": [
+       2,
+       1,
+       9
+      ]
+     },
+     "DRi-kvwkYpT": {
+      "all": [
+       4,
+       5,
+       24
+      ],
+      "hands": [
+       2,
+       3,
+       14
+      ],
+      "feet": [
+       2,
+       2,
+       10
+      ]
+     },
+     "DRZoBrPjZWj": {
+      "all": [
+       2,
+       1,
+       30
+      ],
+      "hands": [
+       2,
+       1,
+       15
+      ],
+      "feet": [
+       0,
+       0,
+       15
+      ]
+     },
+     "DR7QHlXkZEn": {
+      "all": [
+       3,
+       6,
+       22
+      ],
+      "hands": [
+       0,
+       5,
+       13
+      ],
+      "feet": [
+       3,
+       1,
+       9
+      ]
+     }
+    }
+   }
+  },
+  "temporal": {
+   "boxIoU030": {
+    "total": {
+     "all": {
+      "tp": 103,
+      "fp": 76,
+      "fn": 398,
+      "precision": 0.5754189944134078,
+      "recall": 0.2055888223552894,
+      "f1": 0.3029411764705882,
+      "macro_clip_f1": 0.28939897850060453
+     },
+     "hands": {
+      "tp": 77,
+      "fp": 34,
+      "fn": 165,
+      "precision": 0.6936936936936937,
+      "recall": 0.3181818181818182,
+      "f1": 0.43626062322946174,
+      "macro_clip_f1": 0.4170245647325306
+     },
+     "feet": {
+      "tp": 26,
+      "fp": 42,
+      "fn": 233,
+      "precision": 0.38235294117647056,
+      "recall": 0.10038610038610038,
+      "f1": 0.15902140672782875,
+      "macro_clip_f1": 0.13496826902889206
+     }
+    },
+    "deltaF1fromEntry95pct": {
+     "all": [
+      0.03994,
+      0.1114
+     ],
+     "hands": [
+      0.04834,
+      0.19138
+     ],
+     "feet": [
+      0.00535,
+      0.05244
+     ]
+    },
+    "clips": {
+     "DRuZziTCcro": {
+      "all": [
+       11,
+       8,
+       21
+      ],
+      "hands": [
+       7,
+       2,
+       5
+      ],
+      "feet": [
+       4,
+       6,
+       16
+      ]
+     },
+     "DQ3VA8NEakc": {
+      "all": [
+       5,
+       1,
+       15
+      ],
+      "hands": [
+       5,
+       1,
+       13
+      ],
+      "feet": [
+       0,
+       0,
+       2
+      ]
+     },
+     "DSScjkZFepM": {
+      "all": [
+       10,
+       4,
+       35
+      ],
+      "hands": [
+       6,
+       2,
+       9
+      ],
+      "feet": [
+       4,
+       2,
+       26
+      ]
+     },
+     "oqyVaW3F5Y4": {
+      "all": [
+       17,
+       7,
+       15
+      ],
+      "hands": [
+       12,
+       1,
+       2
+      ],
+      "feet": [
+       5,
+       6,
+       13
+      ]
+     },
+     "DRne5nDggTb": {
+      "all": [
+       6,
+       5,
+       27
+      ],
+      "hands": [
+       5,
+       3,
+       9
+      ],
+      "feet": [
+       1,
+       2,
+       18
+      ]
+     },
+     "WhjlhDG6Yig": {
+      "all": [
+       8,
+       7,
+       34
+      ],
+      "hands": [
+       6,
+       2,
+       13
+      ],
+      "feet": [
+       2,
+       5,
+       21
+      ]
+     },
+     "DSIPP9xkWXZ": {
+      "all": [
+       5,
+       5,
+       33
+      ],
+      "hands": [
+       4,
+       2,
+       15
+      ],
+      "feet": [
+       1,
+       3,
+       18
+      ]
+     },
+     "DQrJfQykU_R": {
+      "all": [
+       2,
+       3,
+       20
+      ],
+      "hands": [
+       2,
+       2,
+       11
+      ],
+      "feet": [
+       0,
+       1,
+       9
+      ]
+     },
+     "DTEvjPTDrOY": {
+      "all": [
+       9,
+       6,
+       26
+      ],
+      "hands": [
+       7,
+       3,
+       12
+      ],
+      "feet": [
+       2,
+       3,
+       14
+      ]
+     },
+     "DPaHl5lj_tg": {
+      "all": [
+       5,
+       1,
+       26
+      ],
+      "hands": [
+       4,
+       1,
+       7
+      ],
+      "feet": [
+       1,
+       0,
+       19
+      ]
+     },
+     "DRhhszckcOQ": {
+      "all": [
+       4,
+       7,
+       23
+      ],
+      "hands": [
+       3,
+       5,
+       10
+      ],
+      "feet": [
+       1,
+       2,
+       13
+      ]
+     },
+     "DTBw_BpDU5G": {
+      "all": [
+       1,
+       2,
+       30
+      ],
+      "hands": [
+       0,
+       1,
+       12
+      ],
+      "feet": [
+       1,
+       1,
+       18
+      ]
+     },
+     "u2Wp6Gt0fII": {
+      "all": [
+       7,
+       1,
+       21
+      ],
+      "hands": [
+       5,
+       0,
+       12
+      ],
+      "feet": [
+       2,
+       1,
+       9
+      ]
+     },
+     "DRi-kvwkYpT": {
+      "all": [
+       4,
+       10,
+       24
+      ],
+      "hands": [
+       3,
+       4,
+       13
+      ],
+      "feet": [
+       1,
+       6,
+       11
+      ]
+     },
+     "DRZoBrPjZWj": {
+      "all": [
+       5,
+       1,
+       27
+      ],
+      "hands": [
+       5,
+       0,
+       12
+      ],
+      "feet": [
+       0,
+       1,
+       15
+      ]
+     },
+     "DR7QHlXkZEn": {
+      "all": [
+       4,
+       8,
+       21
+      ],
+      "hands": [
+       3,
+       5,
+       10
+      ],
+      "feet": [
+       1,
+       3,
+       11
+      ]
+     }
+    }
+   },
+   "centerHalfProxyDiagonal": {
+    "total": {
+     "all": {
+      "tp": 114,
+      "fp": 65,
+      "fn": 387,
+      "precision": 0.6368715083798883,
+      "recall": 0.2275449101796407,
+      "f1": 0.3352941176470588,
+      "macro_clip_f1": 0.3223940820110371
+     },
+     "hands": {
+      "tp": 81,
+      "fp": 30,
+      "fn": 161,
+      "precision": 0.7297297297297297,
+      "recall": 0.3347107438016529,
+      "f1": 0.45892351274787535,
+      "macro_clip_f1": 0.44245273168896837
+     },
+     "feet": {
+      "tp": 33,
+      "fp": 35,
+      "fn": 226,
+      "precision": 0.4852941176470588,
+      "recall": 0.1274131274131274,
+      "f1": 0.2018348623853211,
+      "macro_clip_f1": 0.17811267818396365
+     }
+    },
+    "deltaF1fromEntry95pct": {
+     "all": [
+      0.04368,
+      0.11478
+     ],
+     "hands": [
+      0.05216,
+      0.1957
+     ],
+     "feet": [
+      0.00534,
+      0.06273
+     ]
+    },
+    "clips": {
+     "DRuZziTCcro": {
+      "all": [
+       12,
+       7,
+       20
+      ],
+      "hands": [
+       8,
+       1,
+       4
+      ],
+      "feet": [
+       4,
+       6,
+       16
+      ]
+     },
+     "DQ3VA8NEakc": {
+      "all": [
+       5,
+       1,
+       15
+      ],
+      "hands": [
+       5,
+       1,
+       13
+      ],
+      "feet": [
+       0,
+       0,
+       2
+      ]
+     },
+     "DSScjkZFepM": {
+      "all": [
+       11,
+       3,
+       34
+      ],
+      "hands": [
+       6,
+       2,
+       9
+      ],
+      "feet": [
+       5,
+       1,
+       25
+      ]
+     },
+     "oqyVaW3F5Y4": {
+      "all": [
+       18,
+       6,
+       14
+      ],
+      "hands": [
+       12,
+       1,
+       2
+      ],
+      "feet": [
+       6,
+       5,
+       12
+      ]
+     },
+     "DRne5nDggTb": {
+      "all": [
+       6,
+       5,
+       27
+      ],
+      "hands": [
+       5,
+       3,
+       9
+      ],
+      "feet": [
+       1,
+       2,
+       18
+      ]
+     },
+     "WhjlhDG6Yig": {
+      "all": [
+       8,
+       7,
+       34
+      ],
+      "hands": [
+       6,
+       2,
+       13
+      ],
+      "feet": [
+       2,
+       5,
+       21
+      ]
+     },
+     "DSIPP9xkWXZ": {
+      "all": [
+       5,
+       5,
+       33
+      ],
+      "hands": [
+       4,
+       2,
+       15
+      ],
+      "feet": [
+       1,
+       3,
+       18
+      ]
+     },
+     "DQrJfQykU_R": {
+      "all": [
+       3,
+       2,
+       19
+      ],
+      "hands": [
+       3,
+       1,
+       10
+      ],
+      "feet": [
+       0,
+       1,
+       9
+      ]
+     },
+     "DTEvjPTDrOY": {
+      "all": [
+       10,
+       5,
+       25
+      ],
+      "hands": [
+       8,
+       2,
+       11
+      ],
+      "feet": [
+       2,
+       3,
+       14
+      ]
+     },
+     "DPaHl5lj_tg": {
+      "all": [
+       6,
+       0,
+       25
+      ],
+      "hands": [
+       5,
+       0,
+       6
+      ],
+      "feet": [
+       1,
+       0,
+       19
+      ]
+     },
+     "DRhhszckcOQ": {
+      "all": [
+       4,
+       7,
+       23
+      ],
+      "hands": [
+       3,
+       5,
+       10
+      ],
+      "feet": [
+       1,
+       2,
+       13
+      ]
+     },
+     "DTBw_BpDU5G": {
+      "all": [
+       1,
+       2,
+       30
+      ],
+      "hands": [
+       0,
+       1,
+       12
+      ],
+      "feet": [
+       1,
+       1,
+       18
+      ]
+     },
+     "u2Wp6Gt0fII": {
+      "all": [
+       7,
+       1,
+       21
+      ],
+      "hands": [
+       5,
+       0,
+       12
+      ],
+      "feet": [
+       2,
+       1,
+       9
+      ]
+     },
+     "DRi-kvwkYpT": {
+      "all": [
+       7,
+       7,
+       21
+      ],
+      "hands": [
+       3,
+       4,
+       13
+      ],
+      "feet": [
+       4,
+       3,
+       8
+      ]
+     },
+     "DRZoBrPjZWj": {
+      "all": [
+       5,
+       1,
+       27
+      ],
+      "hands": [
+       5,
+       0,
+       12
+      ],
+      "feet": [
+       0,
+       1,
+       15
+      ]
+     },
+     "DR7QHlXkZEn": {
+      "all": [
+       6,
+       6,
+       19
+      ],
+      "hands": [
+       3,
+       5,
+       10
+      ],
+      "feet": [
+       3,
+       1,
+       9
+      ]
+     }
+    }
+   }
+  },
+  "light": {
+   "boxIoU030": {
+    "total": {
+     "all": {
+      "tp": 117,
+      "fp": 97,
+      "fn": 384,
+      "precision": 0.5467289719626168,
+      "recall": 0.23353293413173654,
+      "f1": 0.32727272727272727,
+      "macro_clip_f1": 0.3122728028661448
+     },
+     "hands": {
+      "tp": 83,
+      "fp": 57,
+      "fn": 159,
+      "precision": 0.5928571428571429,
+      "recall": 0.34297520661157027,
+      "f1": 0.43455497382198954,
+      "macro_clip_f1": 0.4132585213609717
+     },
+     "feet": {
+      "tp": 34,
+      "fp": 40,
+      "fn": 225,
+      "precision": 0.4594594594594595,
+      "recall": 0.13127413127413126,
+      "f1": 0.2042042042042042,
+      "macro_clip_f1": 0.1757119188594047
+     }
+    },
+    "deltaF1fromEntry95pct": {
+     "all": [
+      0.05513,
+      0.1413
+     ],
+     "hands": [
+      0.04962,
+      0.17898
+     ],
+     "feet": [
+      0.03893,
+      0.10621
+     ]
+    },
+    "clips": {
+     "DRuZziTCcro": {
+      "all": [
+       10,
+       9,
+       22
+      ],
+      "hands": [
+       6,
+       3,
+       6
+      ],
+      "feet": [
+       4,
+       6,
+       16
+      ]
+     },
+     "DQ3VA8NEakc": {
+      "all": [
+       8,
+       9,
+       12
+      ],
+      "hands": [
+       8,
+       9,
+       10
+      ],
+      "feet": [
+       0,
+       0,
+       2
+      ]
+     },
+     "DSScjkZFepM": {
+      "all": [
+       13,
+       8,
+       32
+      ],
+      "hands": [
+       7,
+       5,
+       8
+      ],
+      "feet": [
+       6,
+       3,
+       24
+      ]
+     },
+     "oqyVaW3F5Y4": {
+      "all": [
+       19,
+       9,
+       13
+      ],
+      "hands": [
+       12,
+       4,
+       2
+      ],
+      "feet": [
+       7,
+       5,
+       11
+      ]
+     },
+     "DRne5nDggTb": {
+      "all": [
+       5,
+       2,
+       28
+      ],
+      "hands": [
+       4,
+       2,
+       10
+      ],
+      "feet": [
+       1,
+       0,
+       18
+      ]
+     },
+     "WhjlhDG6Yig": {
+      "all": [
+       8,
+       6,
+       34
+      ],
+      "hands": [
+       6,
+       2,
+       13
+      ],
+      "feet": [
+       2,
+       4,
+       21
+      ]
+     },
+     "DSIPP9xkWXZ": {
+      "all": [
+       8,
+       5,
+       30
+      ],
+      "hands": [
+       6,
+       2,
+       13
+      ],
+      "feet": [
+       2,
+       3,
+       17
+      ]
+     },
+     "DQrJfQykU_R": {
+      "all": [
+       3,
+       6,
+       19
+      ],
+      "hands": [
+       2,
+       4,
+       11
+      ],
+      "feet": [
+       1,
+       2,
+       8
+      ]
+     },
+     "DTEvjPTDrOY": {
+      "all": [
+       9,
+       5,
+       26
+      ],
+      "hands": [
+       7,
+       3,
+       12
+      ],
+      "feet": [
+       2,
+       2,
+       14
+      ]
+     },
+     "DPaHl5lj_tg": {
+      "all": [
+       5,
+       2,
+       26
+      ],
+      "hands": [
+       4,
+       2,
+       7
+      ],
+      "feet": [
+       1,
+       0,
+       19
+      ]
+     },
+     "DRhhszckcOQ": {
+      "all": [
+       5,
+       8,
+       22
+      ],
+      "hands": [
+       4,
+       6,
+       9
+      ],
+      "feet": [
+       1,
+       2,
+       13
+      ]
+     },
+     "DTBw_BpDU5G": {
+      "all": [
+       1,
+       2,
+       30
+      ],
+      "hands": [
+       0,
+       1,
+       12
+      ],
+      "feet": [
+       1,
+       1,
+       18
+      ]
+     },
+     "u2Wp6Gt0fII": {
+      "all": [
+       8,
+       1,
+       20
+      ],
+      "hands": [
+       6,
+       0,
+       11
+      ],
+      "feet": [
+       2,
+       1,
+       9
+      ]
+     },
+     "DRi-kvwkYpT": {
+      "all": [
+       4,
+       14,
+       24
+      ],
+      "hands": [
+       3,
+       8,
+       13
+      ],
+      "feet": [
+       1,
+       6,
+       11
+      ]
+     },
+     "DRZoBrPjZWj": {
+      "all": [
+       5,
+       1,
+       27
+      ],
+      "hands": [
+       5,
+       1,
+       12
+      ],
+      "feet": [
+       0,
+       0,
+       15
+      ]
+     },
+     "DR7QHlXkZEn": {
+      "all": [
+       6,
+       10,
+       19
+      ],
+      "hands": [
+       3,
+       5,
+       10
+      ],
+      "feet": [
+       3,
+       5,
+       9
+      ]
+     }
+    }
+   },
+   "centerHalfProxyDiagonal": {
+    "total": {
+     "all": {
+      "tp": 128,
+      "fp": 86,
+      "fn": 373,
+      "precision": 0.5981308411214953,
+      "recall": 0.2554890219560878,
+      "f1": 0.35804195804195804,
+      "macro_clip_f1": 0.3428235430311175
+     },
+     "hands": {
+      "tp": 87,
+      "fp": 53,
+      "fn": 155,
+      "precision": 0.6214285714285714,
+      "recall": 0.359504132231405,
+      "f1": 0.45549738219895286,
+      "macro_clip_f1": 0.4374531356858305
+     },
+     "feet": {
+      "tp": 41,
+      "fp": 33,
+      "fn": 218,
+      "precision": 0.5540540540540541,
+      "recall": 0.1583011583011583,
+      "f1": 0.24624624624624625,
+      "macro_clip_f1": 0.21532055583646276
+     }
+    },
+    "deltaF1fromEntry95pct": {
+     "all": [
+      0.05822,
+      0.14202
+     ],
+     "hands": [
+      0.05131,
+      0.18116
+     ],
+     "feet": [
+      0.04135,
+      0.10887
+     ]
+    },
+    "clips": {
+     "DRuZziTCcro": {
+      "all": [
+       11,
+       8,
+       21
+      ],
+      "hands": [
+       7,
+       2,
+       5
+      ],
+      "feet": [
+       4,
+       6,
+       16
+      ]
+     },
+     "DQ3VA8NEakc": {
+      "all": [
+       8,
+       9,
+       12
+      ],
+      "hands": [
+       8,
+       9,
+       10
+      ],
+      "feet": [
+       0,
+       0,
+       2
+      ]
+     },
+     "DSScjkZFepM": {
+      "all": [
+       14,
+       7,
+       31
+      ],
+      "hands": [
+       7,
+       5,
+       8
+      ],
+      "feet": [
+       7,
+       2,
+       23
+      ]
+     },
+     "oqyVaW3F5Y4": {
+      "all": [
+       20,
+       8,
+       12
+      ],
+      "hands": [
+       12,
+       4,
+       2
+      ],
+      "feet": [
+       8,
+       4,
+       10
+      ]
+     },
+     "DRne5nDggTb": {
+      "all": [
+       5,
+       2,
+       28
+      ],
+      "hands": [
+       4,
+       2,
+       10
+      ],
+      "feet": [
+       1,
+       0,
+       18
+      ]
+     },
+     "WhjlhDG6Yig": {
+      "all": [
+       8,
+       6,
+       34
+      ],
+      "hands": [
+       6,
+       2,
+       13
+      ],
+      "feet": [
+       2,
+       4,
+       21
+      ]
+     },
+     "DSIPP9xkWXZ": {
+      "all": [
+       8,
+       5,
+       30
+      ],
+      "hands": [
+       6,
+       2,
+       13
+      ],
+      "feet": [
+       2,
+       3,
+       17
+      ]
+     },
+     "DQrJfQykU_R": {
+      "all": [
+       4,
+       5,
+       18
+      ],
+      "hands": [
+       3,
+       3,
+       10
+      ],
+      "feet": [
+       1,
+       2,
+       8
+      ]
+     },
+     "DTEvjPTDrOY": {
+      "all": [
+       10,
+       4,
+       25
+      ],
+      "hands": [
+       8,
+       2,
+       11
+      ],
+      "feet": [
+       2,
+       2,
+       14
+      ]
+     },
+     "DPaHl5lj_tg": {
+      "all": [
+       6,
+       1,
+       25
+      ],
+      "hands": [
+       5,
+       1,
+       6
+      ],
+      "feet": [
+       1,
+       0,
+       19
+      ]
+     },
+     "DRhhszckcOQ": {
+      "all": [
+       5,
+       8,
+       22
+      ],
+      "hands": [
+       4,
+       6,
+       9
+      ],
+      "feet": [
+       1,
+       2,
+       13
+      ]
+     },
+     "DTBw_BpDU5G": {
+      "all": [
+       1,
+       2,
+       30
+      ],
+      "hands": [
+       0,
+       1,
+       12
+      ],
+      "feet": [
+       1,
+       1,
+       18
+      ]
+     },
+     "u2Wp6Gt0fII": {
+      "all": [
+       8,
+       1,
+       20
+      ],
+      "hands": [
+       6,
+       0,
+       11
+      ],
+      "feet": [
+       2,
+       1,
+       9
+      ]
+     },
+     "DRi-kvwkYpT": {
+      "all": [
+       7,
+       11,
+       21
+      ],
+      "hands": [
+       3,
+       8,
+       13
+      ],
+      "feet": [
+       4,
+       3,
+       8
+      ]
+     },
+     "DRZoBrPjZWj": {
+      "all": [
+       5,
+       1,
+       27
+      ],
+      "hands": [
+       5,
+       1,
+       12
+      ],
+      "feet": [
+       0,
+       0,
+       15
+      ]
+     },
+     "DR7QHlXkZEn": {
+      "all": [
+       8,
+       8,
+       17
+      ],
+      "hands": [
+       3,
+       5,
+       10
+      ],
+      "feet": [
+       5,
+       3,
+       7
+      ]
+     }
+    }
+   }
+  },
+  "combined": {
+   "boxIoU030": {
+    "total": {
+     "all": {
+      "tp": 120,
+      "fp": 116,
+      "fn": 381,
+      "precision": 0.5084745762711864,
+      "recall": 0.23952095808383234,
+      "f1": 0.3256445047489824,
+      "macro_clip_f1": 0.3161380291902433
+     },
+     "hands": {
+      "tp": 84,
+      "fp": 60,
+      "fn": 158,
+      "precision": 0.5833333333333334,
+      "recall": 0.34710743801652894,
+      "f1": 0.43523316062176165,
+      "macro_clip_f1": 0.41860537112170026
+     },
+     "feet": {
+      "tp": 36,
+      "fp": 56,
+      "fn": 223,
+      "precision": 0.391304347826087,
+      "recall": 0.138996138996139,
+      "f1": 0.20512820512820512,
+      "macro_clip_f1": 0.18127206271572527
+     }
+    },
+    "deltaF1fromEntry95pct": {
+     "all": [
+      0.05408,
+      0.13958
+     ],
+     "hands": [
+      0.04304,
+      0.18367
+     ],
+     "feet": [
+      0.03719,
+      0.11112
+     ]
+    },
+    "clips": {
+     "DRuZziTCcro": {
+      "all": [
+       10,
+       10,
+       22
+      ],
+      "hands": [
+       6,
+       3,
+       6
+      ],
+      "feet": [
+       4,
+       7,
+       16
+      ]
+     },
+     "DQ3VA8NEakc": {
+      "all": [
+       9,
+       7,
+       11
+      ],
+      "hands": [
+       9,
+       7,
+       9
+      ],
+      "feet": [
+       0,
+       0,
+       2
+      ]
+     },
+     "DSScjkZFepM": {
+      "all": [
+       13,
+       11,
+       32
+      ],
+      "hands": [
+       7,
+       4,
+       8
+      ],
+      "feet": [
+       6,
+       7,
+       24
+      ]
+     },
+     "oqyVaW3F5Y4": {
+      "all": [
+       18,
+       11,
+       14
+      ],
+      "hands": [
+       12,
+       4,
+       2
+      ],
+      "feet": [
+       6,
+       7,
+       12
+      ]
+     },
+     "DRne5nDggTb": {
+      "all": [
+       6,
+       5,
+       27
+      ],
+      "hands": [
+       5,
+       3,
+       9
+      ],
+      "feet": [
+       1,
+       2,
+       18
+      ]
+     },
+     "WhjlhDG6Yig": {
+      "all": [
+       8,
+       6,
+       34
+      ],
+      "hands": [
+       5,
+       2,
+       14
+      ],
+      "feet": [
+       3,
+       4,
+       20
+      ]
+     },
+     "DSIPP9xkWXZ": {
+      "all": [
+       6,
+       8,
+       32
+      ],
+      "hands": [
+       4,
+       3,
+       15
+      ],
+      "feet": [
+       2,
+       5,
+       17
+      ]
+     },
+     "DQrJfQykU_R": {
+      "all": [
+       3,
+       7,
+       19
+      ],
+      "hands": [
+       2,
+       4,
+       11
+      ],
+      "feet": [
+       1,
+       3,
+       8
+      ]
+     },
+     "DTEvjPTDrOY": {
+      "all": [
+       9,
+       6,
+       26
+      ],
+      "hands": [
+       7,
+       3,
+       12
+      ],
+      "feet": [
+       2,
+       3,
+       14
+      ]
+     },
+     "DPaHl5lj_tg": {
+      "all": [
+       7,
+       2,
+       24
+      ],
+      "hands": [
+       5,
+       1,
+       6
+      ],
+      "feet": [
+       2,
+       1,
+       18
+      ]
+     },
+     "DRhhszckcOQ": {
+      "all": [
+       5,
+       9,
+       22
+      ],
+      "hands": [
+       4,
+       6,
+       9
+      ],
+      "feet": [
+       1,
+       3,
+       13
+      ]
+     },
+     "DTBw_BpDU5G": {
+      "all": [
+       1,
+       4,
+       30
+      ],
+      "hands": [
+       0,
+       2,
+       12
+      ],
+      "feet": [
+       1,
+       2,
+       18
+      ]
+     },
+     "u2Wp6Gt0fII": {
+      "all": [
+       9,
+       1,
+       19
+      ],
+      "hands": [
+       6,
+       0,
+       11
+      ],
+      "feet": [
+       3,
+       1,
+       8
+      ]
+     },
+     "DRi-kvwkYpT": {
+      "all": [
+       5,
+       16,
+       23
+      ],
+      "hands": [
+       4,
+       11,
+       12
+      ],
+      "feet": [
+       1,
+       5,
+       11
+      ]
+     },
+     "DRZoBrPjZWj": {
+      "all": [
+       5,
+       3,
+       27
+      ],
+      "hands": [
+       5,
+       2,
+       12
+      ],
+      "feet": [
+       0,
+       1,
+       15
+      ]
+     },
+     "DR7QHlXkZEn": {
+      "all": [
+       6,
+       10,
+       19
+      ],
+      "hands": [
+       3,
+       5,
+       10
+      ],
+      "feet": [
+       3,
+       5,
+       9
+      ]
+     }
+    }
+   },
+   "centerHalfProxyDiagonal": {
+    "total": {
+     "all": {
+      "tp": 132,
+      "fp": 104,
+      "fn": 369,
+      "precision": 0.559322033898305,
+      "recall": 0.2634730538922156,
+      "f1": 0.3582089552238806,
+      "macro_clip_f1": 0.34823554248311966
+     },
+     "hands": {
+      "tp": 88,
+      "fp": 56,
+      "fn": 154,
+      "precision": 0.6111111111111112,
+      "recall": 0.36363636363636365,
+      "f1": 0.45595854922279794,
+      "macro_clip_f1": 0.442799985446559
+     },
+     "feet": {
+      "tp": 44,
+      "fp": 48,
+      "fn": 215,
+      "precision": 0.4782608695652174,
+      "recall": 0.16988416988416988,
+      "f1": 0.25071225071225073,
+      "macro_clip_f1": 0.22848907530220522
+     }
+    },
+    "deltaF1fromEntry95pct": {
+     "all": [
+      0.05767,
+      0.14228
+     ],
+     "hands": [
+      0.04526,
+      0.18515
+     ],
+     "feet": [
+      0.03975,
+      0.12539
+     ]
+    },
+    "clips": {
+     "DRuZziTCcro": {
+      "all": [
+       11,
+       9,
+       21
+      ],
+      "hands": [
+       7,
+       2,
+       5
+      ],
+      "feet": [
+       4,
+       7,
+       16
+      ]
+     },
+     "DQ3VA8NEakc": {
+      "all": [
+       9,
+       7,
+       11
+      ],
+      "hands": [
+       9,
+       7,
+       9
+      ],
+      "feet": [
+       0,
+       0,
+       2
+      ]
+     },
+     "DSScjkZFepM": {
+      "all": [
+       14,
+       10,
+       31
+      ],
+      "hands": [
+       7,
+       4,
+       8
+      ],
+      "feet": [
+       7,
+       6,
+       23
+      ]
+     },
+     "oqyVaW3F5Y4": {
+      "all": [
+       19,
+       10,
+       13
+      ],
+      "hands": [
+       12,
+       4,
+       2
+      ],
+      "feet": [
+       7,
+       6,
+       11
+      ]
+     },
+     "DRne5nDggTb": {
+      "all": [
+       6,
+       5,
+       27
+      ],
+      "hands": [
+       5,
+       3,
+       9
+      ],
+      "feet": [
+       1,
+       2,
+       18
+      ]
+     },
+     "WhjlhDG6Yig": {
+      "all": [
+       8,
+       6,
+       34
+      ],
+      "hands": [
+       5,
+       2,
+       14
+      ],
+      "feet": [
+       3,
+       4,
+       20
+      ]
+     },
+     "DSIPP9xkWXZ": {
+      "all": [
+       6,
+       8,
+       32
+      ],
+      "hands": [
+       4,
+       3,
+       15
+      ],
+      "feet": [
+       2,
+       5,
+       17
+      ]
+     },
+     "DQrJfQykU_R": {
+      "all": [
+       4,
+       6,
+       18
+      ],
+      "hands": [
+       3,
+       3,
+       10
+      ],
+      "feet": [
+       1,
+       3,
+       8
+      ]
+     },
+     "DTEvjPTDrOY": {
+      "all": [
+       10,
+       5,
+       25
+      ],
+      "hands": [
+       8,
+       2,
+       11
+      ],
+      "feet": [
+       2,
+       3,
+       14
+      ]
+     },
+     "DPaHl5lj_tg": {
+      "all": [
+       8,
+       1,
+       23
+      ],
+      "hands": [
+       6,
+       0,
+       5
+      ],
+      "feet": [
+       2,
+       1,
+       18
+      ]
+     },
+     "DRhhszckcOQ": {
+      "all": [
+       5,
+       9,
+       22
+      ],
+      "hands": [
+       4,
+       6,
+       9
+      ],
+      "feet": [
+       1,
+       3,
+       13
+      ]
+     },
+     "DTBw_BpDU5G": {
+      "all": [
+       1,
+       4,
+       30
+      ],
+      "hands": [
+       0,
+       2,
+       12
+      ],
+      "feet": [
+       1,
+       2,
+       18
+      ]
+     },
+     "u2Wp6Gt0fII": {
+      "all": [
+       9,
+       1,
+       19
+      ],
+      "hands": [
+       6,
+       0,
+       11
+      ],
+      "feet": [
+       3,
+       1,
+       8
+      ]
+     },
+     "DRi-kvwkYpT": {
+      "all": [
+       9,
+       12,
+       19
+      ],
+      "hands": [
+       4,
+       11,
+       12
+      ],
+      "feet": [
+       5,
+       1,
+       7
+      ]
+     },
+     "DRZoBrPjZWj": {
+      "all": [
+       5,
+       3,
+       27
+      ],
+      "hands": [
+       5,
+       2,
+       12
+      ],
+      "feet": [
+       0,
+       1,
+       15
+      ]
+     },
+     "DR7QHlXkZEn": {
+      "all": [
+       8,
+       8,
+       17
+      ],
+      "hands": [
+       3,
+       5,
+       10
+      ],
+      "feet": [
+       5,
+       3,
+       7
+      ]
+     }
+    }
+   }
+  }
+ }
+}
