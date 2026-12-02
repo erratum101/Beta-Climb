@@ -87,7 +87,7 @@ export function RegisterPage() {
   }
 
   return (
-    <div className="screen profile-screen">
+    <div className="screen profile-screen register-screen">
       <ScreenHeader title="Регистрация" onBack={() => navigate('/login', { replace: true })} />
       <ProfileForm
         initial={null}

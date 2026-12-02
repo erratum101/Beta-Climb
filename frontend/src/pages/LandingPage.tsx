@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { mountCanvasLoop } from '../shared/hiddenLoop'
 import { createPortal } from 'react-dom'
-import { useSession } from '../app/session'
+import { syncStatusChrome, useSession } from '../app/session'
 import { readPhonePlatform } from '../shared/clientKind'
 import { isAppInstalled, promptInstall, subscribeInstallPrompt } from '../shared/installPrompt'
 import { SiteQr } from '../shared/ui/SiteQr'
@@ -8,6 +9,8 @@ import { SvgIcon } from '../shared/ui/SvgIcon'
 import Magnet from '../shared/ui/Magnet'
 import ScrollFloat from '../shared/ui/ScrollFloat'
 import VariableProximity from '../shared/ui/VariableProximity'
+import { FaqPage } from './FaqPage'
+import { HowWorks } from './HowWorks'
 import { SiteIntro } from './SiteIntro'
 
 const INSTALL_PAGES = {
@@ -131,7 +134,7 @@ const NAV = [
   { id: 'home', ru: 'Главная', en: 'Home' },
   { id: 'install', ru: 'Установка', en: 'Install' },
   { id: 'how', ru: 'Как это работает?', en: 'How it works' },
-  { id: 'about', ru: 'О нас', en: 'About' },
+  { id: 'faq', ru: 'FAQ', en: 'FAQ' },
 ] as const
 
 type SectionId = (typeof NAV)[number]['id']
@@ -667,17 +670,27 @@ function ensureHeroVideo(host: HTMLElement) {
   return video
 }
 
-function HeroVideo({ onReady }: { onReady: () => void }) {
+function HeroVideo({ onReady, canvas }: { onReady: () => void; canvas: boolean }) {
   const hostRef = useRef<HTMLDivElement>(null)
   const onReadyRef = useRef(onReady)
   onReadyRef.current = onReady
 
   useLayoutEffect(() => {
     const host = hostRef.current
+    if (!host || !canvas) return
+    const surface = document.createElement('canvas')
+    host.replaceChildren(surface)
+    return mountCanvasLoop(surface, '/bg.mp4', () => onReadyRef.current())
+  }, [canvas])
+
+  useLayoutEffect(() => {
+    if (canvas) return
+    const host = hostRef.current
     if (host) ensureHeroVideo(host)
   })
 
   useLayoutEffect(() => {
+    if (canvas) return
     const host = hostRef.current
     const video = host ? ensureHeroVideo(host) : null
     if (!video) return
@@ -788,7 +801,7 @@ function HeroVideo({ onReady }: { onReady: () => void }) {
       window.removeEventListener('pointerdown', unlock, true)
       window.removeEventListener('touchstart', unlock, true)
     }
-  }, [])
+  }, [canvas])
 
   return <div ref={hostRef} className="landing-hero-video" />
 }
@@ -1164,20 +1177,14 @@ export function LandingPage({ mode }: { mode: 'mobile' | 'desktop' }) {
     root.classList.add('is-landing')
     window.scrollTo(0, landingOverhang())
     if (!root.classList.contains('is-landing-menu')) {
-      root.style.colorScheme = 'normal'
       document.querySelectorAll('meta[name="theme-color"], meta[name="color-scheme"]').forEach((node) => node.remove())
     }
+    syncStatusChrome()
     return () => {
       root.classList.remove('is-landing')
       window.scrollTo(0, 0)
-      const on = root.classList.contains('is-night')
-      const scheme = on ? 'dark' : 'light'
-      root.style.colorScheme = scheme
       document.querySelectorAll('meta[name="theme-color"], meta[name="color-scheme"]').forEach((node) => node.remove())
-      const colorScheme = document.createElement('meta')
-      colorScheme.setAttribute('name', 'color-scheme')
-      colorScheme.setAttribute('content', scheme)
-      document.head.appendChild(colorScheme)
+      syncStatusChrome()
     }
   }, [mode])
   const stageRef = useRef<HTMLDivElement>(null)
@@ -1272,22 +1279,13 @@ export function LandingPage({ mode }: { mode: 'mobile' | 'desktop' }) {
       const root = document.documentElement
       root.classList.toggle('is-landing-menu', open)
       document.querySelectorAll('meta[name="theme-color"], meta[name="color-scheme"]').forEach((node) => node.remove())
-      const night = root.classList.contains('is-night')
-      if (!open) {
-        root.style.colorScheme = 'normal'
-        return
+      if (open) {
+        const theme = document.createElement('meta')
+        theme.setAttribute('name', 'theme-color')
+        theme.setAttribute('content', getComputedStyle(root).backgroundColor)
+        document.head.appendChild(theme)
       }
-      const scheme = night ? 'dark' : 'light'
-      root.style.colorScheme = scheme
-      const theme = document.createElement('meta')
-      theme.setAttribute('name', 'theme-color')
-      const bg = getComputedStyle(root).getPropertyValue('--bg').trim()
-      theme.setAttribute('content', bg || (night ? '#1e1e1e' : '#fd7115'))
-      document.head.appendChild(theme)
-      const colorScheme = document.createElement('meta')
-      colorScheme.setAttribute('name', 'color-scheme')
-      colorScheme.setAttribute('content', scheme)
-      document.head.appendChild(colorScheme)
+      syncStatusChrome()
     }
 
     const paint = (next: number) => {
@@ -1931,7 +1929,7 @@ export function LandingPage({ mode }: { mode: 'mobile' | 'desktop' }) {
       <div className="landing-scroll" ref={scrollRef}>
         <section className="landing-frame landing-hero-frame" id="home" aria-label="Beta Climb">
           <div className="landing-hero-media" aria-hidden="true">
-            <HeroVideo onReady={() => setVideoReady(true)} />
+            <HeroVideo onReady={() => setVideoReady(true)} canvas={mode === 'mobile'} />
           </div>
           <div className="landing-hero-copy" lang={russian ? 'ru' : 'en'}>
             <HeroTitle russian={russian} night={night} plain={phone} />
@@ -1981,6 +1979,13 @@ export function LandingPage({ mode }: { mode: 'mobile' | 'desktop' }) {
           onPlatform={selectGuide}
           scrollContainerRef={mode === 'mobile' ? null : scrollRef}
         />
+        <HowWorks
+          russian={russian}
+          pageScroll={mode === 'mobile'}
+          scrollRef={scrollRef}
+          onJump={scrollToId}
+        />
+        <FaqPage russian={russian} />
       </div>
       </div>
 

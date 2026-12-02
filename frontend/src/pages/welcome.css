@@ -1,0 +1,120 @@
+/* Приветствие после регистрации. Плоские цвета, как у остальных экранов:
+   крупный вопрос, герой на светлой панели и три номерка, как в инструкции к съёмке. */
+.welcome {
+  --w-mark: var(--ink);
+  --w-panel: #fff;
+  --w-badge: var(--ink);
+  --w-badge-ink: #fff;
+  overflow: hidden;
+}
+
+html.is-night .welcome {
+  --w-mark: #fff;
+  --w-panel: var(--bg-secondary);
+  --w-badge: var(--accent);
+  --w-badge-ink: var(--bg);
+}
+
+.welcome > * {
+  animation: rise var(--dur-enter) var(--ease-out) both;
+}
+.welcome > :nth-child(2) { animation-delay: 40ms; }
+.welcome > :nth-child(3) { animation-delay: 80ms; }
+.welcome > :nth-child(4) { animation-delay: 120ms; }
+
+.welcome-head {
+  flex: none;
+  text-align: center;
+}
+
+.welcome-hello {
+  margin: 0 0 8px;
+  color: var(--heading);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  opacity: 0.85;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.welcome-title {
+  margin: 0;
+  color: var(--heading);
+  font-size: clamp(28px, 8vw, 34px);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+}
+
+.welcome-title mark {
+  background: none;
+  color: var(--w-mark);
+}
+
+.welcome-panel {
+  display: flex;
+  flex: 1 1 0;
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+  margin: 18px 0 18px;
+  overflow: hidden;
+  border-radius: 36px;
+  corner-shape: squircle;
+  background: var(--w-panel);
+  transition: background-color var(--theme-fade) var(--ease-in-out);
+}
+
+.welcome-photo {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  height: 100%;
+  padding: 14px 0;
+  object-fit: contain;
+}
+
+.welcome-perks {
+  display: grid;
+  flex: none;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0 0 18px;
+  padding: 0;
+  list-style: none;
+}
+
+.welcome-perks li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  color: var(--heading);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.welcome-perks b {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--w-badge);
+  color: var(--w-badge-ink);
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+@media (max-height: 620px) {
+  .welcome-perks { display: none; }
+  .welcome-hello { display: none; }
+}

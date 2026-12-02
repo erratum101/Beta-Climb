@@ -1,7 +1,9 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type FormEvent, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { syncDocumentChrome, useSession } from '../app/session'
+import { syncDocumentChrome, syncStatusChrome, useSession } from '../app/session'
 import { loadGoogleScript, startGoogleSignIn } from '../shared/googleSignIn'
+import { LoginWelcome } from '../features/onboarding/LoginWelcome'
+import { mountCanvasLoop } from '../shared/hiddenLoop'
 import { finishYandexSignIn, startYandexSignIn } from '../shared/yandexSignIn'
 
 function GoogleMark() {
@@ -17,7 +19,7 @@ function GoogleMark() {
 
 function AppleMark() {
   return (
-    <svg className="login-mark" viewBox="0 0 24 24" aria-hidden="true">
+    <svg className="login-mark" viewBox="0.67 1.12 18.81 22.5" aria-hidden="true">
       <path
         fill="currentColor"
         d="M16.37 12.73c-.03-2.9 2.37-4.29 2.48-4.36-1.35-1.98-3.46-2.25-4.21-2.28-1.79-.18-3.5 1.05-4.41 1.05-.91 0-2.32-1.03-3.81-.99-1.96.03-3.77 1.14-4.78 2.9-2.04 3.54-.52 8.78 1.46 11.65.97 1.4 2.13 2.98 3.65 2.92 1.46-.06 2.02-.95 3.79-.95 1.77 0 2.27.95 3.81.92 1.58-.03 2.57-1.43 3.53-2.84 1.11-1.63 1.57-3.21 1.6-3.29-.03-.02-3.07-1.18-3.11-4.73zM13.77 4.79c.8-.97 1.34-2.32 1.19-3.67-1.15.05-2.55.77-3.38 1.74-.74.86-1.39 2.23-1.22 3.55 1.29.1 2.6-.65 3.41-1.62z"
@@ -26,34 +28,34 @@ function AppleMark() {
   )
 }
 
-function MailMark() {
+function YandexMark() {
   return (
-    <svg className="login-mark" viewBox="0 0 24 24" aria-hidden="true">
-      <path
-        fill="currentColor"
-        d="M4 6.75A2.75 2.75 0 0 1 6.75 4h10.5A2.75 2.75 0 0 1 20 6.75v10.5A2.75 2.75 0 0 1 17.25 20H6.75A2.75 2.75 0 0 1 4 17.25V6.75Zm2.16.62 5.22 3.9a1.05 1.05 0 0 0 1.24 0l5.22-3.9a1.25 1.25 0 0 0-.59-.37H6.75c-.22 0-.43.06-.59.37Zm12.34 1.72-4.62 3.46a2.55 2.55 0 0 1-3.06 0L6.2 9.09v8.16c0 .14.11.25.25.25h11.3c.14 0 .25-.11.25-.25V9.09Z"
-      />
+    <svg className="login-mark" viewBox="2.04 2 20 20" aria-hidden="true">
+      <path fill="#FC3F1D" d="M2.04 12c0-5.523 4.476-10 10-10 5.522 0 10 4.477 10 10s-4.478 10-10 10c-5.524 0-10-4.477-10-10z" />
+      <path fill="#fff" d="M13.32 7.666h-.924c-1.694 0-2.585.858-2.585 2.123 0 1.43.616 2.1 1.881 2.959l1.045.704-3.003 4.487H7.49l2.695-4.014c-1.55-1.111-2.42-2.19-2.42-4.015 0-2.288 1.595-3.85 4.62-3.85h3.003v11.868H13.32V7.666z" />
     </svg>
   )
 }
 
-function YandexMark() {
-  return (
-    <svg className="login-mark" viewBox="0 0 24 24" aria-hidden="true">
-      <circle cx="12" cy="12" r="10" fill="#FC3F1D" />
-      <text x="12" y="16.4" textAnchor="middle" fill="#fff" fontSize="13" fontWeight="700" fontFamily="Arial, sans-serif">
-        Я
-      </text>
-    </svg>
-  )
+const SLIDE_GRIP = 108
+
+function authLayer(pop: HTMLElement | null) {
+  return pop?.closest<HTMLElement>('.login-pop-layer') ?? null
+}
+
+function focusField(event: ReactPointerEvent<HTMLInputElement>) {
+  const input = event.currentTarget
+  if (document.activeElement === input) return
+  // Не даём текущему полю потерять фокус до перехода: иначе клавиатура закрывается и открывается заново.
+  event.preventDefault()
+  input.focus({ preventScroll: true })
 }
 
 function VkMark() {
   return (
     <svg className="login-mark" viewBox="0 0 24 24" aria-hidden="true">
-      <text x="12" y="16.2" textAnchor="middle" fill="currentColor" fontSize="11" fontWeight="800" fontFamily="Arial, sans-serif">
-        VK
-      </text>
+      <path fill="#fff" d="M6.79 7.3H4.05c.13 6.24 3.25 9.99 8.72 9.99h.31v-3.57c2.01.2 3.53 1.67 4.14 3.57h2.84c-.78-2.84-2.83-4.41-4.11-5.01 1.28-.74 3.08-2.54 3.51-4.98h-2.58c-.56 1.98-2.22 3.78-3.8 3.95V7.3H10.5v6.92c-1.6-.4-3.62-2.34-3.71-6.92Z" />
+      <path fill="#0077FF" fillRule="evenodd" d="m9.489.004.729-.003h3.564l.73.003.914.01.433.007.418.011.403.014.388.016.374.021.36.025.345.03.333.033c1.74.196 2.933.616 3.833 1.516.9.9 1.32 2.092 1.516 3.833l.034.333.029.346.025.36.02.373.025.588.012.41.013.644.009.915.004.98-.001 3.313-.003.73-.01.914-.007.433-.011.418-.014.403-.016.388-.021.374-.025.36-.03.345-.033.333c-.196 1.74-.616 2.933-1.516 3.833-.9.9-2.092 1.32-3.833 1.516l-.333.034-.346.029-.36.025-.373.02-.588.025-.41.012-.644.013-.915.009-.98.004-3.313-.001-.73-.003-.914-.01-.433-.007-.418-.011-.403-.014-.388-.016-.374-.021-.36-.025-.345-.03-.333-.033c-1.74-.196-2.933-.616-3.833-1.516-.9-.9-1.32-2.092-1.516-3.833l-.034-.333-.029-.346-.025-.36-.02-.373-.025-.588-.012-.41-.013-.644-.009-.915-.004-.98.001-3.313.003-.73.01-.914.007-.433.011-.418.014-.403.016-.388.021-.374.025-.36.03-.345.033-.333c.196-1.74.616-2.933 1.516-3.833.9-.9 2.092-1.32 3.833-1.516l.333-.034.346-.029.36-.025.373-.02.588-.025.41-.012.644-.013.915-.009ZM6.79 7.3H4.05c.13 6.24 3.25 9.99 8.72 9.99h.31v-3.57c2.01.2 3.53 1.67 4.14 3.57h2.84c-.78-2.84-2.83-4.41-4.11-5.01 1.28-.74 3.08-2.54 3.51-4.98h-2.58c-.56 1.98-2.22 3.78-3.8 3.95V7.3H10.5v6.92c-1.6-.4-3.62-2.34-3.71-6.92Z" />
     </svg>
   )
 }
@@ -61,11 +63,35 @@ function VkMark() {
 export function LoginPage() {
   const navigate = useNavigate()
   const { profile, ready } = useSession()
-  const videoRef = useRef<HTMLVideoElement>(null)
+  const mediaRef = useRef<HTMLCanvasElement>(null)
   const [googleBusy, setGoogleBusy] = useState(false)
   const [yandexBusy, setYandexBusy] = useState(false)
   const [authError, setAuthError] = useState('')
+  const [authOpen, setAuthOpen] = useState(false)
+  const [authMounted, setAuthMounted] = useState(false)
+  const [authMotion, setAuthMotion] = useState<'shut' | 'open' | 'shutting'>('shut')
+  const [emailMode, setEmailMode] = useState(false)
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [slide, setSlide] = useState(0)
+  const [sliding, setSliding] = useState(false)
+  const [settling, setSettling] = useState(false)
+  const [committed, setCommitted] = useState(false)
   const yandexHandled = useRef(false)
+  const trackRef = useRef<HTMLDivElement>(null)
+  const gripRef = useRef<HTMLSpanElement>(null)
+  const gripWidthRef = useRef(SLIDE_GRIP)
+  const [gripWidth, setGripWidth] = useState(SLIDE_GRIP)
+  const closeRef = useRef<HTMLButtonElement>(null)
+  const emailRef = useRef<HTMLInputElement>(null)
+  const popRef = useRef<HTMLDivElement>(null)
+  const slideRef = useRef(0)
+  const settleFrame = useRef(0)
+  const retractRef = useRef(false)
+  const keyboardShownRef = useRef(false)
+  const keyboardHoldRef = useRef(false)
+  const ignoreScrimRef = useRef(0)
+  const dragRef = useRef<{ pointer: number; startX: number; start: number; max: number } | null>(null)
 
   useEffect(() => {
     if (ready && profile) navigate('/climbs', { replace: true })
@@ -82,6 +108,10 @@ export function LoginPage() {
   }, [])
 
   useEffect(() => {
+    syncStatusChrome()
+  }, [committed])
+
+  useEffect(() => {
     void loadGoogleScript().catch(() => {})
   }, [])
 
@@ -94,6 +124,14 @@ export function LoginPage() {
     yandexHandled.current = true
     const redirectUri = `${window.location.origin}/login`
     window.history.replaceState(null, '', '/login')
+    const track = trackRef.current
+    if (track) {
+      const max = Math.max(0, track.clientWidth - gripWidthRef.current)
+      slideRef.current = max
+      setSlide(max)
+    }
+    setCommitted(true)
+    setAuthOpen(true)
     if (!code || error) {
       setAuthError('Вход через Яндекс отменён.')
       return
@@ -108,86 +146,382 @@ export function LoginPage() {
   }, [ready])
 
   useLayoutEffect(() => {
-    const video = videoRef.current
-    if (!video) return
-    video.muted = true
-    video.defaultMuted = true
-    video.volume = 0
-    video.playsInline = true
-    video.autoplay = true
-    video.loop = true
-    video.controls = false
-    video.removeAttribute('controls')
-    video.setAttribute('playsinline', '')
-    video.setAttribute('webkit-playsinline', 'true')
+    const canvas = mediaRef.current
+    if (!canvas) return
+    return mountCanvasLoop(canvas, '/bg.mp4')
+  }, [])
 
-    let alive = true
-    let pending = false
-    let blocked = false
+  useEffect(() => {
+    if (!authOpen) return
+    setAuthMounted(true)
+  }, [authOpen])
 
-    const start = (force = false) => {
-      if (!alive) return
-      video.muted = true
-      video.defaultMuted = true
-      if (!video.paused && !video.ended) return
-      if (pending || (blocked && !force)) return
-      pending = true
-      const task = video.play()
-      if (!task) {
-        pending = false
+  useLayoutEffect(() => {
+    const grip = gripRef.current
+    if (!grip) return
+    const apply = () => {
+      const width = Math.ceil(grip.offsetWidth)
+      if (width <= 0 || width === gripWidthRef.current) return
+      gripWidthRef.current = width
+      setGripWidth(width)
+    }
+    apply()
+    const observer = new ResizeObserver(apply)
+    observer.observe(grip)
+    return () => observer.disconnect()
+  }, [])
+
+  useLayoutEffect(() => {
+    if (!authMounted || !authOpen) return
+    const track = trackRef.current
+    const pop = popRef.current
+    const screen = track?.closest('.login-screen')
+    if (!track || !pop || !screen) return
+    const from = track.getBoundingClientRect()
+    const host = screen.getBoundingClientRect()
+    const px = (value: number) => `${Math.round(value * 100) / 100}px`
+    pop.style.setProperty('--login-from-left', px(from.left - host.left))
+    pop.style.setProperty('--login-from-right', px(host.right - from.right))
+    pop.style.setProperty('--login-from-bottom', px(host.bottom - from.bottom))
+    pop.style.setProperty('--login-from-height', px(from.height))
+    pop.style.setProperty('--login-from-radius', px(from.height / 2))
+    const body = pop.querySelector<HTMLElement>('.login-pop-body')
+    const styles = getComputedStyle(pop)
+    const padX = (Number.parseFloat(styles.paddingLeft) || 0) + (Number.parseFloat(styles.paddingRight) || 0)
+    const padY = (Number.parseFloat(styles.paddingTop) || 0) + (Number.parseFloat(styles.paddingBottom) || 0)
+    pop.style.setProperty('--login-pop-inner', px(Math.max(0, host.width - padX)))
+    const content = (body?.scrollHeight ?? 0) + padY
+    pop.style.setProperty('--login-pop-full', px(Math.min(content, host.height)))
+    pop.style.setProperty('--login-pop-max', px(host.height))
+  }, [authMounted, authOpen, emailMode, authError])
+
+  useEffect(() => {
+    if (!authMounted || !authOpen) return
+    const pop = popRef.current
+    if (pop) void pop.offsetHeight
+    let opened = false
+    const open = () => {
+      if (opened) return
+      opened = true
+      setAuthMotion('open')
+    }
+    const frame = requestAnimationFrame(open)
+    const backup = window.setTimeout(open, 48)
+    return () => {
+      cancelAnimationFrame(frame)
+      window.clearTimeout(backup)
+    }
+  }, [authMounted, authOpen])
+
+  useEffect(() => {
+    if (authOpen || !authMounted) return
+    setAuthMotion('shutting')
+    const pop = popRef.current
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const duration = reduce ? 20 : 520
+    let finished = false
+    const finish = () => {
+      if (finished) return
+      finished = true
+      setAuthMounted(false)
+      setAuthMotion('shut')
+      setEmailMode(false)
+      setEmail('')
+      setPassword('')
+      setCommitted(false)
+      slideRef.current = 0
+      setSlide(0)
+    }
+    const onEnd = (event: TransitionEvent) => {
+      if (event.target !== pop || event.propertyName !== 'height') return
+      finish()
+    }
+    pop?.addEventListener('transitionend', onEnd)
+    const timer = window.setTimeout(finish, duration)
+    return () => {
+      pop?.removeEventListener('transitionend', onEnd)
+      window.clearTimeout(timer)
+    }
+  }, [authOpen, authMounted])
+
+  useEffect(() => {
+    if (!authMounted) return
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return
+      setAuthOpen(false)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [authMounted])
+
+  useEffect(() => {
+    if (!emailMode) return
+    emailRef.current?.focus({ preventScroll: true })
+  }, [emailMode])
+
+  useEffect(() => {
+    if (!emailMode || !authOpen) return
+    const pop = popRef.current
+    const layer = authLayer(pop)
+    const viewport = window.visualViewport
+    if (!pop || !layer || !viewport) return
+
+    let frame = 0
+    let dropTimer = 0
+    let latchTimer = 0
+    let liftTimer = 0
+    let queuedLift = 0
+    let held = 0
+    let latched = false
+    let settling = false
+
+    const keyboardInset = () => {
+      const raw = Math.max(0, Math.round(window.innerHeight - viewport.height - viewport.offsetTop))
+      return raw >= 80 ? raw : 0
+    }
+
+    const pin = () => {
+      if (pop.scrollTop !== 0) pop.scrollTop = 0
+      const screen = pop.closest<HTMLElement>('.login-screen')
+      if (screen && screen.scrollTop !== 0) screen.scrollTop = 0
+      const root = document.scrollingElement
+      if (root && root.scrollTop !== 0) root.scrollTop = 0
+    }
+
+    const liftForButton = (raw: number) => {
+      const button = pop.querySelector<HTMLElement>('.login-pop-fields .login-pop-email')
+      const logos = pop.querySelector<HTMLElement>('.login-pop-logos')
+      if (!button) return 0
+      const padBottom = Number.parseFloat(getComputedStyle(pop).paddingBottom) || 0
+      const logosStyle = logos ? getComputedStyle(logos) : null
+      const logosBlock = logos
+        ? logos.offsetHeight + (Number.parseFloat(logosStyle?.marginTop || '') || 0)
+        : 0
+      const needed = Math.max(0, raw - padBottom - logosBlock + 12)
+      const full = Number.parseFloat(pop.style.getPropertyValue('--login-pop-full')) || pop.offsetHeight
+      const room = Math.max(0, Math.round(window.innerHeight - full - 16))
+      return Math.min(needed, room)
+    }
+
+    const applyInset = (value: number) => {
+      held = value
+      if (value > 0) {
+        keyboardShownRef.current = true
+        layer.classList.add('is-keyboard')
+      }
+      layer.style.setProperty('--login-pop-keyboard', `${value}px`)
+    }
+
+    const queueLift = (lift: number) => {
+      if (lift <= queuedLift) return
+      queuedLift = lift
+      keyboardShownRef.current = true
+      if (held === 0) {
+        applyInset(queuedLift)
+        window.clearTimeout(latchTimer)
+        latchTimer = window.setTimeout(() => {
+          latched = true
+        }, 380)
         return
       }
-      task.then(() => {
-        pending = false
-        blocked = false
-      }).catch((error: unknown) => {
-        pending = false
-        if (error instanceof DOMException && error.name === 'NotAllowedError') blocked = true
-      })
+      window.clearTimeout(liftTimer)
+      liftTimer = window.setTimeout(() => {
+        if (latched || settling || queuedLift <= held + 20) return
+        applyInset(queuedLift)
+      }, 90)
     }
 
-    const unlock = () => {
-      blocked = false
-      start(true)
+    const place = () => {
+      pin()
+      if (retractRef.current || keyboardHoldRef.current || latched || settling) return
+      const active = document.activeElement
+      const form = pop.querySelector('.login-pop-fields')
+      const inForm = active instanceof Node && !!form?.contains(active)
+      const raw = keyboardInset()
+
+      if (inForm) {
+        if (raw === 0) return
+        queueLift(liftForButton(raw))
+        return
+      }
+
+      if (!keyboardShownRef.current) return
+      window.clearTimeout(dropTimer)
+      dropTimer = window.setTimeout(() => {
+        const now = document.activeElement
+        const stillIn = now instanceof Node && !!form?.contains(now)
+        if (stillIn || retractRef.current || keyboardHoldRef.current) return
+        collapseEmail()
+      }, 120)
     }
 
-    const onPause = () => {
-      if (!alive || document.visibilityState === 'hidden') return
-      start()
+    const schedule = () => {
+      cancelAnimationFrame(frame)
+      frame = requestAnimationFrame(place)
     }
 
-    const onEnded = () => {
-      if (!alive) return
-      if (Number.isFinite(video.duration)) video.currentTime = 0
-      blocked = false
-      start(true)
+    const fieldOf = (node: EventTarget | null) => {
+      const form = pop.querySelector('.login-pop-fields')
+      return node instanceof Node && !!form?.contains(node)
     }
 
-    const onVisible = () => {
-      if (document.visibilityState === 'hidden') return
-      blocked = false
-      start(true)
+    const onFocusIn = (event: FocusEvent) => {
+      if (keyboardShownRef.current && fieldOf(event.target)) {
+        latched = true
+        window.clearTimeout(latchTimer)
+        window.clearTimeout(dropTimer)
+        return
+      }
+      if (fieldOf(event.target)) {
+        settling = false
+        window.clearTimeout(dropTimer)
+      }
+      if (latched) return
+      pin()
+      schedule()
     }
 
-    const kick = () => start(false)
-    video.addEventListener('loadeddata', kick)
-    video.addEventListener('canplay', kick)
-    video.addEventListener('pause', onPause)
-    video.addEventListener('ended', onEnded)
-    document.addEventListener('visibilitychange', onVisible)
-    window.addEventListener('pointerdown', unlock, { capture: true, passive: true })
-    start(true)
+    const releaseLift = () => {
+      settling = true
+      latched = false
+      queuedLift = 0
+      held = 0
+      keyboardShownRef.current = false
+      window.clearTimeout(liftTimer)
+      layer.classList.remove('is-keyboard')
+      layer.style.setProperty('--login-pop-keyboard', '0px')
+    }
 
+    const onFocusOut = (event: FocusEvent) => {
+      if (fieldOf(event.relatedTarget)) return
+      if (keyboardShownRef.current && fieldOf(event.target)) {
+        window.clearTimeout(dropTimer)
+        dropTimer = window.setTimeout(() => {
+          if (fieldOf(document.activeElement) || retractRef.current || keyboardHoldRef.current) return
+          releaseLift()
+        }, 0)
+        return
+      }
+      if (latched) return
+      pin()
+      window.setTimeout(schedule, 0)
+    }
+
+    const onViewport = () => {
+      const raw = keyboardInset()
+      if (settling) {
+        if (raw === 0) settling = false
+        return
+      }
+      if ((latched || held > 0) && raw === 0) {
+        window.clearTimeout(dropTimer)
+        dropTimer = window.setTimeout(() => {
+          if (keyboardInset() !== 0 || retractRef.current || keyboardHoldRef.current) return
+          releaseLift()
+          settling = false
+        }, 80)
+        return
+      }
+      if (latched) return
+      pin()
+      schedule()
+    }
+
+    schedule()
+    viewport.addEventListener('resize', onViewport)
+    viewport.addEventListener('scroll', onViewport)
+    pop.addEventListener('focusin', onFocusIn)
+    pop.addEventListener('focusout', onFocusOut)
+    window.addEventListener('resize', onViewport)
     return () => {
-      alive = false
-      video.removeEventListener('loadeddata', kick)
-      video.removeEventListener('canplay', kick)
-      video.removeEventListener('pause', onPause)
-      video.removeEventListener('ended', onEnded)
-      document.removeEventListener('visibilitychange', onVisible)
-      window.removeEventListener('pointerdown', unlock, true)
+      cancelAnimationFrame(frame)
+      window.clearTimeout(dropTimer)
+      window.clearTimeout(latchTimer)
+      window.clearTimeout(liftTimer)
+      viewport.removeEventListener('resize', onViewport)
+      viewport.removeEventListener('scroll', onViewport)
+      pop.removeEventListener('focusin', onFocusIn)
+      pop.removeEventListener('focusout', onFocusOut)
+      window.removeEventListener('resize', onViewport)
+      if (!retractRef.current && !keyboardHoldRef.current) {
+        layer.style.setProperty('--login-pop-keyboard', '0px')
+        layer.classList.remove('is-keyboard')
+      }
     }
-  }, [])
+  }, [emailMode, authOpen])
+
+  function collapseEmail() {
+    const pop = popRef.current
+    const layer = authLayer(pop)
+    if (!pop || !emailMode || retractRef.current || keyboardHoldRef.current) return
+    keyboardShownRef.current = false
+    keyboardHoldRef.current = true
+    ignoreScrimRef.current = Date.now() + 700
+    const active = document.activeElement
+    if (active instanceof HTMLElement && pop.contains(active) && active !== closeRef.current) active.blur()
+    layer?.classList.add('is-keyboard')
+    layer?.style.setProperty('--login-pop-keyboard', '0px')
+    setEmailMode(false)
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    let done = false
+    const finish = () => {
+      if (done) return
+      done = true
+      pop.removeEventListener('transitionend', onEnd)
+      window.clearTimeout(timer)
+      keyboardHoldRef.current = false
+      if (!retractRef.current) layer?.classList.remove('is-keyboard')
+    }
+    const onEnd = (event: TransitionEvent) => {
+      if (event.target !== pop || event.propertyName !== 'height') return
+      finish()
+    }
+    pop.addEventListener('transitionend', onEnd)
+    const timer = window.setTimeout(finish, reduce ? 20 : 640)
+  }
+
+  function openEmail() {
+    keyboardShownRef.current = false
+    setAuthError('')
+    setEmailMode(true)
+  }
+
+  function onScrimDown(event: ReactMouseEvent<HTMLDivElement>) {
+    if (Date.now() < ignoreScrimRef.current) {
+      event.preventDefault()
+      return
+    }
+    const pop = popRef.current
+    const active = document.activeElement
+    const typing = active instanceof HTMLInputElement && !!pop?.contains(active)
+    if (typing || keyboardShownRef.current) {
+      event.preventDefault()
+      collapseEmail()
+      return
+    }
+    closeAuth()
+  }
+
+  function submitEmail(event?: FormEvent<HTMLFormElement>) {
+    event?.preventDefault()
+    if (waiting) return
+    const next = email.trim()
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(next)) {
+      setAuthError('Введи имейл')
+      return
+    }
+    if (!password) {
+      setAuthError('Введи пароль')
+      return
+    }
+    setAuthError('')
+    try {
+      localStorage.setItem('beta-climb.email', next)
+    } catch {
+      /* private mode */
+    }
+    enterApp()
+  }
 
   function enterApp() {
     if (!ready || profile) return
@@ -215,44 +549,298 @@ export function LoginPage() {
 
   const waiting = !ready || Boolean(profile) || googleBusy || yandexBusy
 
+  useEffect(() => {
+    if (!settling) return
+    const fill = trackRef.current?.querySelector<HTMLElement>('.login-slide-fill')
+    let done = false
+    const finish = () => {
+      if (done) return
+      done = true
+      setSettling(false)
+    }
+    const onEnd = (event: TransitionEvent) => {
+      if (event.target !== fill || event.propertyName !== 'width') return
+      finish()
+    }
+    fill?.addEventListener('transitionend', onEnd)
+    const timer = window.setTimeout(finish, 640)
+    return () => {
+      fill?.removeEventListener('transitionend', onEnd)
+      window.clearTimeout(timer)
+    }
+  }, [settling])
+
+  function slideTravel() {
+    const track = trackRef.current
+    if (!track) return 0
+    return Math.max(0, track.clientWidth - gripWidthRef.current)
+  }
+
+  function moveSlide(value: number) {
+    slideRef.current = value
+    setSlide(value)
+  }
+
+  function openAuth() {
+    const max = slideTravel()
+    if (max > 0) moveSlide(max)
+    setCommitted(true)
+  }
+
+  function closeAuth() {
+    const pop = popRef.current
+    const layer = authLayer(pop)
+    const active = document.activeElement
+    if (active instanceof HTMLElement && active.closest('.login-screen')) active.blur()
+    setCommitted(false)
+    setSettling(true)
+    settleFrame.current = window.requestAnimationFrame(() => moveSlide(0))
+    if (!pop || !emailMode) {
+      layer?.style.setProperty('--login-pop-keyboard', '0px')
+      layer?.classList.remove('is-keyboard')
+      setAuthOpen(false)
+      return
+    }
+    if (retractRef.current) return
+    retractRef.current = true
+    layer?.classList.add('is-keyboard')
+    layer?.style.setProperty('--login-pop-keyboard', '0px')
+    setEmailMode(false)
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    let done = false
+    const finish = () => {
+      if (done) return
+      done = true
+      pop.removeEventListener('transitionend', onEnd)
+      window.clearTimeout(timer)
+      layer?.classList.remove('is-keyboard')
+      retractRef.current = false
+      setAuthOpen(false)
+    }
+    const onEnd = (event: TransitionEvent) => {
+      if (event.target !== pop || event.propertyName !== 'height') return
+      finish()
+    }
+    pop.addEventListener('transitionend', onEnd)
+    const timer = window.setTimeout(finish, reduce ? 20 : 640)
+  }
+
+  function onSlideDown(event: ReactPointerEvent<HTMLDivElement>) {
+    if (waiting || committed || event.button !== 0) return
+    window.cancelAnimationFrame(settleFrame.current)
+    const fill = event.currentTarget.querySelector('.login-slide-fill')
+    if (fill instanceof HTMLElement) {
+      const visual = Math.max(0, fill.getBoundingClientRect().width - gripWidthRef.current)
+      if (Math.abs(visual - slideRef.current) > 1) moveSlide(visual)
+    }
+    setSettling(false)
+    const max = slideTravel()
+    dragRef.current = { pointer: event.pointerId, startX: event.clientX, start: slideRef.current, max }
+    try {
+      event.currentTarget.setPointerCapture(event.pointerId)
+    } catch {
+      /* the pointer already ended */
+    }
+    setSliding(true)
+  }
+
+  function onSlideMove(event: ReactPointerEvent<HTMLDivElement>) {
+    const drag = dragRef.current
+    if (!drag || drag.pointer !== event.pointerId) return
+    moveSlide(Math.min(drag.max, Math.max(0, drag.start + event.clientX - drag.startX)))
+  }
+
+  function onSlideUp(event: ReactPointerEvent<HTMLDivElement>) {
+    const drag = dragRef.current
+    if (!drag || drag.pointer !== event.pointerId) return
+    dragRef.current = null
+    setSliding(false)
+    if (drag.max > 0 && slideRef.current >= drag.max * 0.82) {
+      moveSlide(drag.max)
+      openAuth()
+      return
+    }
+    if (slideRef.current <= 0) {
+      moveSlide(0)
+      return
+    }
+    setSettling(true)
+    settleFrame.current = window.requestAnimationFrame(() => moveSlide(0))
+  }
+
+  function onSlideKey(event: ReactKeyboardEvent<HTMLDivElement>) {
+    if (waiting) return
+    if (committed) {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault()
+        submitEmail()
+      }
+      return
+    }
+    if (event.key === 'ArrowRight' || event.key === 'End' || event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault()
+      openAuth()
+    }
+  }
+
+  useEffect(() => {
+    if (!committed) return
+    const viewport = window.visualViewport
+    const screen = trackRef.current?.closest<HTMLElement>('.login-screen')
+    if (!viewport || !screen) return
+    const keyboard = (navigator as Navigator & { virtualKeyboard?: {
+      overlaysContent: boolean
+      boundingRect: DOMRect
+      addEventListener(type: 'geometrychange', listener: () => void): void
+      removeEventListener(type: 'geometrychange', listener: () => void): void
+    } }).virtualKeyboard
+    const previousOverlay = keyboard?.overlaysContent
+    if (keyboard) keyboard.overlaysContent = true
+
+    const apply = () => {
+      const fromViewport = Math.max(0, Math.round(window.innerHeight - viewport.height - viewport.offsetTop))
+      const fromKeyboard = Math.round(keyboard?.boundingRect.height ?? 0)
+      const raw = Math.max(fromViewport, fromKeyboard)
+      screen.style.setProperty('--login-keyboard', raw >= 80 ? `${raw}px` : '0px')
+      const root = document.scrollingElement
+      if (root && root.scrollTop !== 0) root.scrollTop = 0
+      if (screen.scrollTop !== 0) screen.scrollTop = 0
+    }
+    apply()
+    viewport.addEventListener('resize', apply)
+    viewport.addEventListener('scroll', apply)
+    keyboard?.addEventListener('geometrychange', apply)
+    return () => {
+      viewport.removeEventListener('resize', apply)
+      viewport.removeEventListener('scroll', apply)
+      keyboard?.removeEventListener('geometrychange', apply)
+      if (keyboard) keyboard.overlaysContent = previousOverlay ?? false
+      screen.style.setProperty('--login-keyboard', '0px')
+    }
+  }, [committed])
+
+  const slideMax = slideTravel()
+  const slideNow = slideMax > 0 ? Math.round((slide / slideMax) * 100) : 0
+  const reveal = committed ? 1 : slideMax > 0 ? slide / slideMax : 0
+  const screenClass = ['screen', 'login-screen', sliding ? 'is-dragging' : '', committed ? 'is-open' : ''].filter(Boolean).join(' ')
+  const slideClass = [
+    'login-slide',
+    !sliding && !settling && !committed && !waiting ? 'is-idle' : '',
+    sliding ? 'is-dragging' : '',
+    committed ? 'is-committed' : '',
+    waiting ? 'is-disabled' : '',
+  ].filter(Boolean).join(' ')
+
   return (
-    <div className="screen login-screen">
-      <h1 className="visually-hidden">Вход</h1>
-      <div className="login-media" aria-hidden="true">
-        <video
-          ref={videoRef}
-          src="/bg.mp4"
-          poster="/bg.webp"
-          autoPlay
-          muted
-          loop
-          playsInline
-          preload="auto"
-          disablePictureInPicture
-        />
+    <div className={screenClass} style={{ '--login-open': reveal } as CSSProperties}>
+      <div className="login-field">
+        <div className="login-media" aria-hidden="true">
+          <canvas ref={mediaRef} />
+        </div>
+        <LoginWelcome />
+      </div>
+      <div className="login-auth" inert={!committed}>
+        <button type="button" className="login-close" aria-label="Закрыть" onClick={closeAuth}>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden="true">
+            <path d="M6 6l12 12M18 6L6 18" strokeLinecap="round" />
+          </svg>
+        </button>
+        <h2 className="login-auth-title">Войдите по имейлу или через сервис</h2>
+        {authError ? <p className="login-pop-error" role="alert">{authError}</p> : null}
+        <form className="login-pop-fields" onSubmit={submitEmail}>
+          <input
+            ref={emailRef}
+            className="login-pop-input"
+            type="email"
+            inputMode="email"
+            autoComplete="email"
+            maxLength={80}
+            placeholder="Имейл"
+            onPointerDown={focusField}
+            value={email}
+            onChange={(event) => {
+              setEmail(event.target.value)
+              if (authError) setAuthError('')
+            }}
+          />
+          <input
+            className="login-pop-input"
+            type="password"
+            autoComplete="current-password"
+            maxLength={80}
+            placeholder="Пароль"
+            onPointerDown={focusField}
+            value={password}
+            onChange={(event) => {
+              setPassword(event.target.value)
+              if (authError) setAuthError('')
+            }}
+          />
+        </form>
+        <p className="login-auth-legal">Входя, ты принимаешь оферту, права и политику конфиденциальности.</p>
+        <p className="login-auth-rule"><span>или</span></p>
+        <div className="login-pop-logos">
+          <button type="button" className="login-pop-logo" disabled={waiting} onClick={signInGoogle}>
+            <GoogleMark />
+            <span>Войти через Google</span>
+          </button>
+          <button type="button" className="login-pop-logo" disabled={waiting} onClick={enterApp}>
+            <AppleMark />
+            <span>Войти через Apple</span>
+          </button>
+          <button type="button" className="login-pop-logo" disabled={waiting} onClick={startYandexSignIn}>
+            <YandexMark />
+            <span>Войти через Яндекс</span>
+          </button>
+          <button type="button" className="login-pop-logo" disabled={waiting} onClick={enterApp}>
+            <VkMark />
+            <span>Войти через VK</span>
+          </button>
+        </div>
       </div>
       <div className="login-sheet">
-        {authError ? <p className="login-error" role="alert">{authError}</p> : null}
-        <button type="button" className="login-btn is-google" disabled={waiting} onClick={signInGoogle}>
-          <GoogleMark />
-          <span>Вход через Google</span>
-        </button>
-        <button type="button" className="login-btn is-apple" disabled={waiting} onClick={enterApp}>
-          <AppleMark />
-          <span>Вход через Apple</span>
-        </button>
-        <button type="button" className="login-btn is-yandex" disabled={waiting} onClick={startYandexSignIn}>
-          <YandexMark />
-          <span>Вход через Яндекс</span>
-        </button>
-        <button type="button" className="login-btn is-vk" disabled={waiting} onClick={enterApp}>
-          <VkMark />
-          <span>Вход через VK</span>
-        </button>
-        <button type="button" className="login-btn is-email" disabled={waiting} onClick={() => navigate('/register')}>
-          <MailMark />
-          <span>Вход по имейлу</span>
-        </button>
+        <div
+          ref={trackRef}
+          className={slideClass}
+          role={committed ? 'button' : 'slider'}
+          tabIndex={waiting ? -1 : 0}
+          aria-label={committed ? 'Войти' : 'Вход'}
+          aria-valuemin={committed ? undefined : 0}
+          aria-valuemax={committed ? undefined : 100}
+          aria-valuenow={committed ? undefined : slideNow}
+          aria-valuetext={committed ? undefined : 'Вход'}
+          aria-disabled={waiting || undefined}
+          onPointerDown={onSlideDown}
+          onPointerMove={onSlideMove}
+          onPointerUp={onSlideUp}
+          onPointerCancel={onSlideUp}
+          onKeyDown={onSlideKey}
+          onClick={() => {
+            if (committed) submitEmail()
+          }}
+        >
+          <div className="login-slide-fill" style={{ width: gripWidth + slide }}>
+            <span ref={gripRef} className="login-slide-sizer" aria-hidden="true">
+              Вход
+              <svg viewBox="0 0 24 24">
+                <path d="M8 6.5 13.5 12 8 17.5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+                <path d="M13 6.5 18.5 12 13 17.5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </span>
+            <span className="login-slide-label">
+              <span className="login-slide-word is-rest">Вход</span>
+              <span className="login-slide-word is-go">Войти</span>
+            </span>
+            <span className="login-slide-arrows">
+              <svg className="login-slide-chevron login-slide-chevron--lead" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M8 6.5 13.5 12 8 17.5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+              <svg className="login-slide-chevron login-slide-chevron--follow" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M13 6.5 18.5 12 13 17.5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </span>
+          </div>
+        </div>
       </div>
     </div>
   )
