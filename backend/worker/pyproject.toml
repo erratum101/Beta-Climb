@@ -28,9 +28,11 @@ dependencies = [
 
 [tool.poetry]
 packages = [
-    {include = "core", from = "src"},
-    {include = "service", from = "src"},
+    {include = "app", from = "src"},
     {include = "database", from = "src"},
+    {include = "infrastructure", from = "src"},
+    {include = "service", from = "src"},
+    {include = "tasks", from = "src"},
 ]
 
 [build-system]

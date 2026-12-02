@@ -1,0 +1,81 @@
+{
+  "method": "Within each measured region, center the XYZ points, extract the normal as the last singular vector, angle from vertical = arcsin(abs(normal_z)). These are average unsigned inclinations of the sampled regions, not maximum slopes of every surface feature.",
+  "calibrations": {
+    "V01": {
+      "source": "BaVI_OA_Dataset/Map/map_data_V01.csv",
+      "sourceSha256": "61cf4f587ae22822c6f66ebea1587d800b1e5f3e9daeb8c8e26ceaec8b24d766",
+      "areas": {
+        "all": {
+          "pointIds": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "absAngleFromVerticalDeg": 4.43,
+          "orthogonalFitRms": 0.04235
+        },
+        "lower": {
+          "pointIds": [
+            1,
+            2,
+            5,
+            6
+          ],
+          "absAngleFromVerticalDeg": 6.91,
+          "orthogonalFitRms": 0.0014
+        },
+        "upper": {
+          "pointIds": [
+            2,
+            3,
+            4,
+            5
+          ],
+          "absAngleFromVerticalDeg": 0.877,
+          "orthogonalFitRms": 0.00191
+        }
+      }
+    },
+    "V02": {
+      "source": "BaVI_OA_Dataset/Map/map_data_V02.csv",
+      "sourceSha256": "0b274d910ccad45e938ec5c9ac42a1d59945b6e2683aec7706e0cdeff15fa580",
+      "areas": {
+        "all": {
+          "pointIds": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "absAngleFromVerticalDeg": 1.688,
+          "orthogonalFitRms": 0.03484
+        },
+        "lower": {
+          "pointIds": [
+            1,
+            2,
+            5,
+            6
+          ],
+          "absAngleFromVerticalDeg": 3.299,
+          "orthogonalFitRms": 0.02385
+        },
+        "upper": {
+          "pointIds": [
+            2,
+            3,
+            4,
+            5
+          ],
+          "absAngleFromVerticalDeg": 1.151,
+          "orthogonalFitRms": 0.01794
+        }
+      }
+    }
+  }
+}

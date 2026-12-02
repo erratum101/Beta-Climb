@@ -1,0 +1,86 @@
+---
+config:
+  theme: base
+  layout: grid
+  grid:
+    rowGap: 83
+    columnGap: 27
+    containerPadding: 27
+    titleGap: 6
+    placements:
+      climber: { row: 1, column: 1 }
+      beta: { row: 2, column: 1 }
+      integrations: { row: 3, column: 1 }
+      web: { row: 1, column: 2 }
+      api: { row: 2, column: 1 }
+      media: { row: 2, column: 3 }
+      db: { row: 3, column: 1 }
+      worker: { row: 3, column: 3 }
+      systemLabel: { row: 1, column: 1 }
+  look: classic
+  themeVariables:
+    background: '#121212'
+    fontFamily: Arial, Helvetica, sans-serif
+    fontSize: 15px
+    lineColor: '#B3B3B3'
+    edgeLabelBackground: '#121212'
+    clusterBkg: '#121212'
+    clusterBorder: '#8e969c'
+  themeCSS: |
+    .nodeLabel, .edgeLabel, .cluster-label { font-family: Arial, sans-serif; }
+    .labelBkg { max-width: none !important; width: max-content !important; }
+    .nodeLabel b { font-size: 1.28em; }
+    .nodeLabel small { font-size: 0.88em; }
+    .cluster-label span, .cluster-label p { color: #ABAFB2 !important; }
+    .edgeLabel, .edgeLabel p { background-color: #121212 !important; color: #C1C8CD !important; }
+  flowchart:
+    look: classic
+    wrappingWidth: 350
+    curve: linear
+    diagramPadding: 0
+    rankSpacing: 74
+    nodeSpacing: 50
+    padding: 16
+    useMaxWidth: false
+---
+flowchart TB
+    accTitle: C4, уровень 2. Контейнеры Beta Climb
+    accDescr: Веб-клиент скалолаза обращается к API и читает видео по подписанной ссылке. API сохраняет исходник в S3 и ставит задание в PostgreSQL. Воркер забирает задание, читает видео, сохраняет результаты и получает советы через Eliza.
+
+    subgraph canvas[" "]
+        direction TB
+        climber@{ shape: person, label: "<b>Скалолаз</b><br/><small>[Человек]</small><br/>Загружает видео<br/>и смотрит разбор" }
+        subgraph beta[" "]
+            systemLabel["<b>Beta Climb</b><br/>[System]"]
+            web("<b>Веб-клиент</b><br/><small>[Контейнер: React]</small><br/>Показывает профиль, историю<br/>попыток и видео с разбором")
+            api("<b>API попыток и профилей</b><br/><small>[Контейнер: Java / Spring Boot]</small><br/>Принимает видео, ставит таску<br/>и выдаёт статус и результат")
+            media[("<b>Хранилище видео</b><br/><small>[Контейнер: S3]</small><br/>Хранит исходники, превью<br/>и результаты этапов анализа")]
+            db[("<b>База данных и очередь</b><br/><small>[Контейнер: PostgreSQL]</small><br/>Хранит профили, попытки,<br/>таски и результаты")]
+            worker("<b>Воркер видеоанализа</b><br/><small>[Контейнер: Python / asyncio]</small><br/>Распознаёт зацепки и позу,<br/>собирает эпизоды и проверяет советы")
+        end
+
+        subgraph integrations["<b>Внешние системы</b>"]
+            eliza("<b>Шлюз моделей ИИ (Eliza)</b><br/><small>[Программная система]</small><br/>Предлагает советы по наблюдениям.")
+        end
+
+        climber -->|"Загружает попытку<br/>и открывает разбор"| web
+        web -->|"Загружает видео<br/>и опрашивает статус<br/>[HTTP через Nginx]"| api
+        web -->|"Читает видео<br/>по подписанной ссылке<br/>[HTTPS]"| media
+        api -->|"Сохраняет исходное видео<br/>[S3 API]"| media
+        api -->|"Сохраняет попытку, ставит задачу,<br/>читает готовый разбор<br/>[Протокол PostgreSQL]"| db
+        worker -->|"Берёт задачи и сохраняет разбор<br/>[Протокол PostgreSQL]"| db
+        worker -->|"Читает видео, сохраняет<br/>результаты этапов<br/>[S3 API]"| media
+        worker -->|"Запрашивает советы<br/>по наблюдениям<br/>[HTTPS]"| eliza
+
+    end
+    style canvas fill:#121212,stroke:#121212,stroke-width:200px
+
+    classDef person fill:#8FC2F3,stroke:#8FC2F3,color:#181B1E
+    classDef container fill:#70A6CF,stroke:#9dbbd1,color:#181B1E
+    classDef external fill:#A1A1A1,stroke:#A1A1A1,color:#181B1E
+    class climber person
+    class web,api,db,media,worker container
+    class eliza external
+    style systemLabel fill:#121212,stroke:none,color:#ABAFB2
+    style beta fill:#121212,stroke:#8e969c,stroke-width:1px
+    style integrations fill:#121212,stroke:#8e969c,stroke-width:1px,stroke-dasharray:6 5

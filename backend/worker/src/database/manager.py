@@ -9,21 +9,22 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from sqlalchemy.orm import aliased
 
 from database.connection import create_engine
-from database.enums import Stage, TaskStatus, VideoStage, VideoStatus
+from database.enums import Stage, TaskStatus, VideoStage
 from database.models import TaskModel, VideoAnalysisCommentModel, VideoModel
 from database.schemas import Task
 from database.settings import DBSettings, QueueSettings
+from service.outcome import AnalysisOutcome, VideoStatus
 
 ACTIVE_STATUSES = (TaskStatus.PENDING, TaskStatus.RUNNING)
 
 
 class DBManager:
-    def __init__(self, settings: DBSettings | None = None, queue: QueueSettings | None = None):
-        self._settings = queue or QueueSettings()
-        self.engine = create_engine(settings or DBSettings())
+    def __init__(self, settings: DBSettings, queue: QueueSettings):
+        self._settings = queue
+        self.engine = create_engine(settings)
         self.session = async_sessionmaker(self.engine, expire_on_commit=False)
 
-    async def claim(self, stage: Stage, inputs: Sequence[Stage] = ()) -> Task | None:
+    async def acquire_task_to_process(self, stage: Stage, inputs: Sequence[Stage] = ()) -> Task | None:
         ready = [
             TaskModel.type == stage,
             VideoModel.status == VideoStatus.PROCESSING,
@@ -107,7 +108,7 @@ class DBManager:
             )
 
     @staticmethod
-    def _owned_task(task: Task) -> ColumnElement[bool]:
+    def owned_task_condition(task: Task) -> ColumnElement[bool]:
         return and_(
             TaskModel.id == task.id,
             TaskModel.lease_token == task.lease_token,
@@ -115,11 +116,11 @@ class DBManager:
             TaskModel.lease_until > func.now(),
         )
 
-    async def heartbeat(self, task: Task) -> bool:
+    async def renew_task_lease(self, task: Task) -> bool:
         async with self.session.begin() as session:
             renewed = await session.scalar(
                 update(TaskModel)
-                .where(self._owned_task(task))
+                .where(self.owned_task_condition(task))
                 .values(
                     lease_until=func.now() + timedelta(seconds=self._settings.lease_seconds),
                     updated_at=func.now(),
@@ -128,7 +129,8 @@ class DBManager:
             )
             return renewed is not None
 
-    async def artifacts(self, task: Task) -> dict[str, str]:
+    async def get_video_artifact_keys(self, task: Task) -> dict[str, str]:
+        """Return storage keys by stage for the completed stages of this video."""
         async with self.session() as session:
             rows = await session.execute(
                 select(TaskModel.type, TaskModel.result_key)
@@ -139,11 +141,11 @@ class DBManager:
             )
             return {stage: key for stage, key in rows}
 
-    async def release(self, task: Task) -> None:
+    async def release_task(self, task: Task) -> None:
         async with self.session.begin() as session:
             await session.execute(
                 update(TaskModel)
-                .where(self._owned_task(task))
+                .where(self.owned_task_condition(task))
                 .values(
                     status=TaskStatus.PENDING,
                     tries=TaskModel.tries - 1,
@@ -154,10 +156,10 @@ class DBManager:
                 )
             )
 
-    async def _complete(self, session: AsyncSession, task: Task, result_key: str) -> bool:
+    async def _mark_task_succeeded(self, session: AsyncSession, task: Task, result_key: str) -> bool:
         completed = await session.scalar(
             update(TaskModel)
-            .where(self._owned_task(task))
+            .where(self.owned_task_condition(task))
             .values(
                 status=TaskStatus.SUCCEEDED,
                 result_key=result_key,
@@ -170,12 +172,11 @@ class DBManager:
         )
         return completed is not None
 
-    async def finish(self, task: Task, result_key: str) -> bool:
-        """Every finish returns False when the lease was lost and nothing was recorded."""
+    async def complete_task(self, task: Task, result_key: str) -> bool:
         async with self.session.begin() as session:
-            return await self._complete(session, task, result_key)
+            return await self._mark_task_succeeded(session, task, result_key)
 
-    async def finish_prepare_video(
+    async def complete_prepare_video_task(
         self,
         task: Task,
         result_key: str,
@@ -184,7 +185,7 @@ class DBManager:
         next_stages: Sequence[Stage],
     ) -> bool:
         async with self.session.begin() as session:
-            if not await self._complete(session, task, result_key):
+            if not await self._mark_task_succeeded(session, task, result_key):
                 return False
 
             await session.execute(
@@ -212,19 +213,21 @@ class DBManager:
             )
             return True
 
-    async def finish_build_feedback(self, task: Task, result_key: str, feedback: dict) -> bool:
+    async def complete_build_feedback_task(self, task: Task, result_key: str, outcome: AnalysisOutcome) -> bool:
         async with self.session.begin() as session:
-            if not await self._complete(session, task, result_key):
+            if not await self._mark_task_succeeded(session, task, result_key):
                 return False
 
             profile_id = await session.scalar(
                 update(VideoModel)
                 .where(VideoModel.id == task.video_id, VideoModel.status == VideoStatus.PROCESSING)
                 .values(
-                    status=VideoStatus.LIMITED if feedback["limitations"] else VideoStatus.READY,
+                    status=outcome.status,
                     stage=VideoStage.DONE,
-                    duration_sec=feedback["durationSec"],
-                    result_data=VideoModel.result_data.concat(feedback),
+                    duration_sec=outcome.duration_seconds,
+                    result_data=VideoModel.result_data.concat(
+                        outcome.feedback.model_dump(mode="json", by_alias=True, exclude_unset=True)
+                    ),
                 )
                 .returning(VideoModel.profile_id)
             )
@@ -234,20 +237,22 @@ class DBManager:
                         id=uuid4(),
                         profile_id=profile_id,
                         video_id=task.video_id,
-                        timecode=timedelta(seconds=moment["timeSec"]),
-                        comment=moment["action"],
+                        timecode=comment.timecode,
+                        comment=comment.text,
                         created_at=func.now(),
                     )
-                    for moment in feedback["moments"]
+                    for comment in outcome.comments
                 )
             return True
 
-    async def fail(self, task: Task, reason: str, *, rejected: bool = False, retryable: bool = True) -> None:
+    async def record_task_failure(
+        self, task: Task, reason: str, *, rejected: bool = False, retryable: bool = True,
+    ) -> None:
+        """Schedule another attempt or fail the task and cancel its remaining siblings."""
         retry = retryable and not rejected and task.tries < self._settings.max_tries
 
         async with self.session.begin() as session:
             if not retry:
-                # Lock sibling tasks in the same order before changing the video or cancelling its other branches.
                 await session.execute(
                     select(TaskModel.id)
                     .where(TaskModel.video_id == task.video_id, TaskModel.status.in_(ACTIVE_STATUSES))
@@ -260,7 +265,7 @@ class DBManager:
             )
             failed = await session.scalar(
                 update(TaskModel)
-                .where(self._owned_task(task))
+                .where(self.owned_task_condition(task))
                 .values(
                     status=TaskStatus.PENDING if retry else TaskStatus.FAILED,
                     error=reason,

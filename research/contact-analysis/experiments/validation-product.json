@@ -1,0 +1,440 @@
+{
+  "baseline": {
+    "total": {
+      "all": {
+        "tp": 53,
+        "fp": 75,
+        "fn": 78,
+        "precision": 0.4140625,
+        "recall": 0.40458015267175573,
+        "f1": 0.4092664092664093,
+        "macro_clip_f1": 0.44513479797884953
+      },
+      "hands": {
+        "tp": 35,
+        "fp": 45,
+        "fn": 35,
+        "precision": 0.4375,
+        "recall": 0.5,
+        "f1": 0.4666666666666667,
+        "macro_clip_f1": 0.5085164835164835
+      },
+      "feet": {
+        "tp": 18,
+        "fp": 30,
+        "fn": 43,
+        "precision": 0.375,
+        "recall": 0.29508196721311475,
+        "f1": 0.3302752293577982,
+        "macro_clip_f1": 0.3580662815445424
+      }
+    },
+    "clips": {
+      "p5_orange": {
+        "all": {
+          "tp": 7,
+          "fp": 41,
+          "fn": 32,
+          "precision": 0.14583333333333334,
+          "recall": 0.1794871794871795,
+          "f1": 0.16091954022988506
+        },
+        "hands": {
+          "tp": 4,
+          "fp": 21,
+          "fn": 19,
+          "precision": 0.16,
+          "recall": 0.17391304347826086,
+          "f1": 0.16666666666666666
+        },
+        "feet": {
+          "tp": 3,
+          "fp": 20,
+          "fn": 13,
+          "precision": 0.13043478260869565,
+          "recall": 0.1875,
+          "f1": 0.15384615384615383
+        },
+        "usedMapCount": 18,
+        "usedCount": 26,
+        "route": null,
+        "errors": {
+          "h": {
+            "FN_hold_missing_from_map": 4,
+            "FN_no_same_hold_limb_in_window": 12,
+            "correct": 4,
+            "FN_same_hold_limb_partial_overlap": 3,
+            "FP_unmapped_hold": 17,
+            "FP_same_hold_limb_partial_overlap": 4
+          },
+          "f": {
+            "FN_hold_missing_from_map": 8,
+            "correct": 3,
+            "FN_no_same_hold_limb_in_window": 3,
+            "FN_same_hold_limb_partial_overlap": 2,
+            "FP_unmapped_hold": 17,
+            "FP_no_same_hold_limb_in_window": 1,
+            "FP_same_hold_limb_partial_overlap": 2
+          }
+        },
+        "durationSec": 59.06667
+      },
+      "p5_green": {
+        "all": {
+          "tp": 13,
+          "fp": 23,
+          "fn": 13,
+          "precision": 0.3611111111111111,
+          "recall": 0.5,
+          "f1": 0.4193548387096774
+        },
+        "hands": {
+          "tp": 8,
+          "fp": 16,
+          "fn": 7,
+          "precision": 0.3333333333333333,
+          "recall": 0.5333333333333333,
+          "f1": 0.4102564102564102
+        },
+        "feet": {
+          "tp": 5,
+          "fp": 7,
+          "fn": 6,
+          "precision": 0.4166666666666667,
+          "recall": 0.45454545454545453,
+          "f1": 0.43478260869565216
+        },
+        "usedMapCount": 10,
+        "usedCount": 12,
+        "route": null,
+        "errors": {
+          "h": {
+            "correct": 8,
+            "FN_same_hold_limb_partial_overlap": 2,
+            "FN_no_same_hold_limb_in_window": 5,
+            "FP_same_hold_limb_partial_overlap": 6,
+            "FP_unmapped_hold": 10
+          },
+          "f": {
+            "FN_hold_missing_from_map": 3,
+            "correct": 5,
+            "FN_no_same_hold_limb_in_window": 3,
+            "FP_unmapped_hold": 7
+          }
+        },
+        "durationSec": 60.0
+      },
+      "p8_orange": {
+        "all": {
+          "tp": 16,
+          "fp": 5,
+          "fn": 16,
+          "precision": 0.7619047619047619,
+          "recall": 0.5,
+          "f1": 0.6037735849056604
+        },
+        "hands": {
+          "tp": 10,
+          "fp": 3,
+          "fn": 5,
+          "precision": 0.7692307692307693,
+          "recall": 0.6666666666666666,
+          "f1": 0.7142857142857142
+        },
+        "feet": {
+          "tp": 6,
+          "fp": 2,
+          "fn": 11,
+          "precision": 0.75,
+          "recall": 0.35294117647058826,
+          "f1": 0.48
+        },
+        "usedMapCount": 17,
+        "usedCount": 23,
+        "route": "orange",
+        "errors": {
+          "f": {
+            "FN_hold_missing_from_map": 6,
+            "correct": 6,
+            "FN_no_same_hold_limb_in_window": 4,
+            "FN_same_hold_limb_partial_overlap": 1,
+            "FP_same_hold_limb_partial_overlap": 1,
+            "FP_no_same_hold_limb_in_window": 1
+          },
+          "h": {
+            "FN_hold_missing_from_map": 1,
+            "correct": 10,
+            "FN_no_same_hold_limb_in_window": 3,
+            "FN_same_hold_limb_partial_overlap": 1,
+            "FP_same_hold_limb_partial_overlap": 3
+          }
+        },
+        "durationSec": 39.4
+      },
+      "p8_green": {
+        "all": {
+          "tp": 17,
+          "fp": 6,
+          "fn": 17,
+          "precision": 0.7391304347826086,
+          "recall": 0.5,
+          "f1": 0.5964912280701754
+        },
+        "hands": {
+          "tp": 13,
+          "fp": 5,
+          "fn": 4,
+          "precision": 0.7222222222222222,
+          "recall": 0.7647058823529411,
+          "f1": 0.7428571428571428
+        },
+        "feet": {
+          "tp": 4,
+          "fp": 1,
+          "fn": 13,
+          "precision": 0.8,
+          "recall": 0.23529411764705882,
+          "f1": 0.3636363636363636
+        },
+        "usedMapCount": 15,
+        "usedCount": 17,
+        "route": "green",
+        "errors": {
+          "h": {
+            "FN_no_same_hold_limb_in_window": 2,
+            "correct": 13,
+            "FN_same_hold_limb_partial_overlap": 2,
+            "FP_no_same_hold_limb_in_window": 1,
+            "FP_same_hold_limb_partial_overlap": 4
+          },
+          "f": {
+            "FN_hold_missing_from_map": 4,
+            "FN_no_same_hold_limb_in_window": 8,
+            "correct": 4,
+            "FN_same_hold_limb_partial_overlap": 1,
+            "FP_same_hold_limb_partial_overlap": 1
+          }
+        },
+        "durationSec": 60.0
+      }
+    }
+  },
+  "selected": {
+    "total": {
+      "all": {
+        "tp": 83,
+        "fp": 23,
+        "fn": 48,
+        "precision": 0.7830188679245284,
+        "recall": 0.6335877862595419,
+        "f1": 0.70042194092827,
+        "macro_clip_f1": 0.7162041326908821
+      },
+      "hands": {
+        "tp": 45,
+        "fp": 19,
+        "fn": 25,
+        "precision": 0.703125,
+        "recall": 0.6428571428571429,
+        "f1": 0.6716417910447762,
+        "macro_clip_f1": 0.6979782830143696
+      },
+      "feet": {
+        "tp": 38,
+        "fp": 4,
+        "fn": 23,
+        "precision": 0.9047619047619048,
+        "recall": 0.6229508196721312,
+        "f1": 0.7378640776699029,
+        "macro_clip_f1": 0.7481481481481482
+      }
+    },
+    "clips": {
+      "p5_orange": {
+        "all": {
+          "tp": 19,
+          "fp": 13,
+          "fn": 20,
+          "precision": 0.59375,
+          "recall": 0.48717948717948717,
+          "f1": 0.5352112676056338
+        },
+        "hands": {
+          "tp": 9,
+          "fp": 11,
+          "fn": 14,
+          "precision": 0.45,
+          "recall": 0.391304347826087,
+          "f1": 0.4186046511627907
+        },
+        "feet": {
+          "tp": 10,
+          "fp": 2,
+          "fn": 6,
+          "precision": 0.8333333333333334,
+          "recall": 0.625,
+          "f1": 0.7142857142857143
+        },
+        "usedMapCount": 22,
+        "usedCount": 26,
+        "route": "orange",
+        "errors": {
+          "h": {
+            "FN_same_hold_limb_partial_overlap": 4,
+            "correct": 9,
+            "FN_no_same_hold_limb_in_window": 9,
+            "FN_hold_missing_from_map": 1,
+            "FP_same_hold_limb_partial_overlap": 5,
+            "FP_no_same_hold_limb_in_window": 5,
+            "FP_unmapped_hold": 1
+          },
+          "f": {
+            "FN_hold_missing_from_map": 4,
+            "FN_no_same_hold_limb_in_window": 1,
+            "correct": 10,
+            "FN_same_hold_limb_partial_overlap": 1,
+            "FP_unmapped_hold": 1,
+            "FP_same_hold_limb_partial_overlap": 1
+          }
+        },
+        "durationSec": 59.06667,
+        "matchSeconds": 0.0662
+      },
+      "p5_green": {
+        "all": {
+          "tp": 18,
+          "fp": 1,
+          "fn": 8,
+          "precision": 0.9473684210526315,
+          "recall": 0.6923076923076923,
+          "f1": 0.7999999999999999
+        },
+        "hands": {
+          "tp": 9,
+          "fp": 1,
+          "fn": 6,
+          "precision": 0.9,
+          "recall": 0.6,
+          "f1": 0.7200000000000001
+        },
+        "feet": {
+          "tp": 9,
+          "fp": 0,
+          "fn": 2,
+          "precision": 1.0,
+          "recall": 0.8181818181818182,
+          "f1": 0.9
+        },
+        "usedMapCount": 10,
+        "usedCount": 12,
+        "route": null,
+        "errors": {
+          "h": {
+            "correct": 9,
+            "FN_no_same_hold_limb_in_window": 3,
+            "FN_hold_missing_from_map": 2,
+            "FN_same_hold_limb_partial_overlap": 1,
+            "FP_same_hold_limb_partial_overlap": 1
+          },
+          "f": {
+            "FN_hold_missing_from_map": 2,
+            "correct": 9
+          }
+        },
+        "durationSec": 60.0,
+        "matchSeconds": 0.065
+      },
+      "p8_orange": {
+        "all": {
+          "tp": 24,
+          "fp": 1,
+          "fn": 8,
+          "precision": 0.96,
+          "recall": 0.75,
+          "f1": 0.8421052631578947
+        },
+        "hands": {
+          "tp": 13,
+          "fp": 1,
+          "fn": 2,
+          "precision": 0.9285714285714286,
+          "recall": 0.8666666666666667,
+          "f1": 0.896551724137931
+        },
+        "feet": {
+          "tp": 11,
+          "fp": 0,
+          "fn": 6,
+          "precision": 1.0,
+          "recall": 0.6470588235294118,
+          "f1": 0.7857142857142858
+        },
+        "usedMapCount": 20,
+        "usedCount": 23,
+        "route": "orange",
+        "errors": {
+          "f": {
+            "FN_no_same_hold_limb_in_window": 3,
+            "correct": 11,
+            "FN_hold_missing_from_map": 3
+          },
+          "h": {
+            "correct": 13,
+            "FN_hold_missing_from_map": 1,
+            "FN_same_hold_limb_partial_overlap": 1,
+            "FP_same_hold_limb_partial_overlap": 1
+          }
+        },
+        "durationSec": 39.4,
+        "matchSeconds": 0.0441
+      },
+      "p8_green": {
+        "all": {
+          "tp": 22,
+          "fp": 8,
+          "fn": 12,
+          "precision": 0.7333333333333333,
+          "recall": 0.6470588235294118,
+          "f1": 0.6875
+        },
+        "hands": {
+          "tp": 14,
+          "fp": 6,
+          "fn": 3,
+          "precision": 0.7,
+          "recall": 0.8235294117647058,
+          "f1": 0.7567567567567567
+        },
+        "feet": {
+          "tp": 8,
+          "fp": 2,
+          "fn": 9,
+          "precision": 0.8,
+          "recall": 0.47058823529411764,
+          "f1": 0.5925925925925927
+        },
+        "usedMapCount": 16,
+        "usedCount": 17,
+        "route": "green",
+        "errors": {
+          "h": {
+            "correct": 14,
+            "FN_same_hold_limb_partial_overlap": 3,
+            "FP_no_same_hold_limb_in_window": 1,
+            "FP_same_hold_limb_partial_overlap": 4,
+            "FP_unmapped_hold": 1
+          },
+          "f": {
+            "FN_hold_missing_from_map": 2,
+            "correct": 8,
+            "FN_no_same_hold_limb_in_window": 5,
+            "FN_same_hold_limb_partial_overlap": 2,
+            "FP_same_hold_limb_partial_overlap": 2
+          }
+        },
+        "durationSec": 60.0,
+        "matchSeconds": 0.0645
+      }
+    }
+  }
+}

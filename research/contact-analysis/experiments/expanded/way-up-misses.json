@@ -1,0 +1,94 @@
+{
+  "baseline": {
+    "all": {
+      "tp": 102,
+      "gt_hold_unmapped": 38,
+      "no_same_limb_hold_in_clip": 90,
+      "below_time_iou": 24,
+      "no_intersection": 2
+    },
+    "per_limb": {
+      "lh": {
+        "tp": 38,
+        "no_same_limb_hold_in_clip": 17,
+        "below_time_iou": 8,
+        "num_predictions": 64,
+        "gt_hold_unmapped": 5
+      },
+      "rh": {
+        "tp": 28,
+        "below_time_iou": 13,
+        "no_same_limb_hold_in_clip": 21,
+        "num_predictions": 65,
+        "gt_hold_unmapped": 5,
+        "no_intersection": 1
+      },
+      "lf": {
+        "gt_hold_unmapped": 17,
+        "tp": 17,
+        "no_same_limb_hold_in_clip": 25,
+        "num_predictions": 39,
+        "no_intersection": 1,
+        "below_time_iou": 3
+      },
+      "rf": {
+        "gt_hold_unmapped": 11,
+        "no_same_limb_hold_in_clip": 27,
+        "tp": 19,
+        "num_predictions": 40
+      }
+    }
+  },
+  "current": {
+    "all": {
+      "tp": 165,
+      "gt_hold_unmapped": 20,
+      "no_same_limb_hold_in_clip": 46,
+      "below_time_iou": 21,
+      "no_intersection": 4
+    },
+    "per_limb": {
+      "lh": {
+        "tp": 51,
+        "below_time_iou": 7,
+        "num_predictions": 64,
+        "no_same_limb_hold_in_clip": 8,
+        "gt_hold_unmapped": 2
+      },
+      "rh": {
+        "tp": 44,
+        "below_time_iou": 10,
+        "no_same_limb_hold_in_clip": 10,
+        "num_predictions": 75,
+        "no_intersection": 3,
+        "gt_hold_unmapped": 1
+      },
+      "lf": {
+        "gt_hold_unmapped": 12,
+        "tp": 36,
+        "no_same_limb_hold_in_clip": 12,
+        "num_predictions": 39,
+        "below_time_iou": 2,
+        "no_intersection": 1
+      },
+      "rf": {
+        "gt_hold_unmapped": 5,
+        "tp": 34,
+        "no_same_limb_hold_in_clip": 16,
+        "num_predictions": 38,
+        "below_time_iou": 2
+      }
+    }
+  },
+  "occlusion": {
+    "handsMoreThanHalfHiddenOnAtLeastHalfOfDuration": {
+      "tp": 45,
+      "n": 72
+    },
+    "otherHands": {
+      "tp": 50,
+      "n": 64
+    },
+    "source": "Visibility spans in the official holdUsage.csv, restricted to the evaluated interval"
+  }
+}

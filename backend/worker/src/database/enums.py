@@ -11,14 +11,6 @@ class TaskStatus(StrEnum):
     CANCELLED = "cancelled"
 
 
-class VideoStatus(StrEnum):
-    PROCESSING = "processing"
-    READY = "ready"
-    LIMITED = "limited"  # analysed, but the recording limits what can be said
-    REJECTED = "rejected"
-    FAILED = "failed"
-
-
 class VideoStage(StrEnum):
     """Coarse progress of a video shown to the user."""
 

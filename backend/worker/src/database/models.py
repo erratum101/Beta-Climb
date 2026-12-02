@@ -31,10 +31,6 @@ class AthleteProfileModel(Base):
 
 class VideoModel(Base):
     __tablename__ = "videos"
-    __table_args__ = (
-        Index("idx_videos_profile_id", "profile_id"),
-        UniqueConstraint("owner_key", "request_id", name="videos_owner_request_unique"),
-    )
 
     id: Mapped[UUID] = mapped_column(primary_key=True)
     profile_id: Mapped[UUID] = mapped_column(ForeignKey("athlete_profiles.id"))
@@ -50,6 +46,12 @@ class VideoModel(Base):
     profile_snapshot: Mapped[dict] = mapped_column(JSONB, server_default="{}")
     result_data: Mapped[dict] = mapped_column(JSONB, server_default="{}")
     reject_reason: Mapped[str | None] = mapped_column(Text)
+    
+    __table_args__ = (
+        Index("idx_videos_profile_id", "profile_id"),
+        UniqueConstraint("owner_key", "request_id", name="videos_owner_request_unique"),
+    )
+
 
 
 class TaskModel(Base):
@@ -71,23 +73,31 @@ class TaskModel(Base):
 
     __table_args__ = (
         UniqueConstraint("video_id", "type", name="tasks_video_stage_unique"),
-        Index("idx_tasks_video_pending", next_attempt_at,
-              postgresql_where=and_(video_id.is_not(None), status == TaskStatus.PENDING)),
-        Index("idx_tasks_video_running", lease_until,
-              postgresql_where=and_(video_id.is_not(None), status == TaskStatus.RUNNING)),
+        Index(
+            "idx_tasks_video_pending", 
+            next_attempt_at,
+            postgresql_where=and_(video_id.is_not(None), status == TaskStatus.PENDING)
+        ),
+        Index(
+            "idx_tasks_video_running", 
+            lease_until,
+            postgresql_where=and_(video_id.is_not(None), status == TaskStatus.RUNNING)
+        ),
     )
 
 
 class VideoAnalysisCommentModel(Base):
     __tablename__ = "video_analyzation_comments"
-    __table_args__ = (
-        Index("idx_video_analyzation_comments_video_timecode", "video_id", "timecode"),
-        Index("idx_video_analyzation_comments_profile_id", "profile_id"),
-    )
-
+    
     id: Mapped[UUID] = mapped_column(primary_key=True)
     profile_id: Mapped[UUID] = mapped_column(ForeignKey("athlete_profiles.id"))
     video_id: Mapped[UUID] = mapped_column(ForeignKey("videos.id"))
     timecode: Mapped[timedelta] = mapped_column(INTERVAL)
     comment: Mapped[str] = mapped_column(Text)
     created_at: Mapped[datetime] = mapped_column(TIMESTAMP)
+    
+    __table_args__ = (
+        Index("idx_video_analyzation_comments_video_timecode", "video_id", "timecode"),
+        Index("idx_video_analyzation_comments_profile_id", "profile_id"),
+    )
+

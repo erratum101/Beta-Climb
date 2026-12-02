@@ -1,0 +1,1059 @@
+{
+  "selection": {
+    "rule": "First 8 Validset participant IDs having the 4 marker files, calibrated camera and a 10–32 MB compressed video. Per participant take six attempts with lowest SHA-256 of member directory path, prefer previously unrepresented TrackID then lowest hash. All selected have four publisher ground_truth_mask flags set. No worker outputs used for selection.",
+    "rows": [
+      {
+        "id": "P02_V01_T0012",
+        "member": "BaVI_OA_Dataset/Validset/P02/V01/trials/T0012/video_synched.mp4",
+        "metadata": {
+          "TrackID": "purple1",
+          "ground_truth_available": 1,
+          "video_available": 1,
+          "completed": 1,
+          "data_mask": {
+            "hip": 1,
+            "left_foot": 1,
+            "left_hand": 1,
+            "right_foot": 1,
+            "right_hand": 1
+          },
+          "ground_truth_mask": {
+            "hip": 1,
+            "left_foot": 1,
+            "left_hand": 1,
+            "right_foot": 1,
+            "right_hand": 1
+          },
+          "has_outliers": {
+            "hip": 0,
+            "left_foot": 0,
+            "left_hand": 0,
+            "right_foot": 0,
+            "right_hand": 0
+          },
+          "start_time": 3.0998966701109962,
+          "descent_time": 16.232792240258657,
+          "end_time": 25.365821139295356
+        },
+        "subscription": "Validset"
+      },
+      {
+        "id": "P04_V01_T0001",
+        "member": "BaVI_OA_Dataset/Validset/P04/V01/trials/T0001/video_synched.mp4",
+        "metadata": {
+          "TrackID": "green1",
+          "ground_truth_available": 1,
+          "video_available": 1,
+          "completed": 1,
+          "data_mask": {
+            "hip": 1,
+            "left_foot": 1,
+            "left_hand": 1,
+            "right_foot": 1,
+            "right_hand": 1
+          },
+          "ground_truth_mask": {
+            "hip": 1,
+            "left_foot": 1,
+            "left_hand": 1,
+            "right_foot": 1,
+            "right_hand": 1
+          },
+          "has_outliers": {
+            "hip": 0,
+            "left_foot": 0,
+            "left_hand": 0,
+            "right_foot": 0,
+            "right_hand": 0
+          },
+          "start_time": 5.068187122803508,
+          "descent_time": 19.472508419192426,
+          "end_time": 28.30849254776433
+        },
+        "subscription": "Validset"
+      },
+      {
+        "id": "P06_V01_T0014",
+        "member": "BaVI_OA_Dataset/Validset/P06/V01/trials/T0014/video_synched.mp4",
+        "metadata": {
+          "TrackID": "blue1",
+          "ground_truth_available": 1,
+          "video_available": 1,
+          "completed": 1,
+          "data_mask": {
+            "hip": 1,
+            "left_foot": 1,
+            "left_hand": 1,
+            "right_foot": 1,
+            "right_hand": 1
+          },
+          "ground_truth_mask": {
+            "hip": 1,
+            "left_foot": 1,
+            "left_hand": 1,
+            "right_foot": 1,
+            "right_hand": 1
+          },
+          "has_outliers": {
+            "hip": 0,
+            "left_foot": 0,
+            "left_hand": 0,
+            "right_foot": 0,
+            "right_hand": 0
+          },
+          "start_time": 2.1675336801387224,
+          "descent_time": 13.905562224889957,
+          "end_time": 20.30812324929972
+        },
+        "subscription": "Validset"
+      },
+      {
+        "id": "P14_V02_T0029",
+        "member": "BaVI_OA_Dataset/Validset/P14/V02/trials/T0029/video_synched.mp4",
+        "metadata": {
+          "TrackID": "blue2",
+          "ground_truth_available": 1,
+          "video_available": 1,
+          "completed": 1,
+          "data_mask": {
+            "hip": 1,
+            "left_foot": 1,
+            "left_hand": 1,
+            "right_foot": 1,
+            "right_hand": 1
+          },
+          "ground_truth_mask": {
+            "hip": 1,
+            "left_foot": 1,
+            "left_hand": 1,
+            "right_foot": 1,
+            "right_hand": 1
+          },
+          "has_outliers": {
+            "hip": 0,
+            "left_foot": 0,
+            "left_hand": 0,
+            "right_foot": 0,
+            "right_hand": 0
+          },
+          "start_time": 1.80734988955084,
+          "descent_time": 17.93962112591204,
+          "end_time": 35.075975634245935
+        },
+        "subscription": "Validset"
+      },
+      {
+        "id": "P15_V02_T0006",
+        "member": "BaVI_OA_Dataset/Validset/P15/V02/trials/T0006/video_synched.mp4",
+        "metadata": {
+          "TrackID": "black2",
+          "ground_truth_available": 1,
+          "video_available": 1,
+          "completed": 1,
+          "data_mask": {
+            "hip": 1,
+            "left_foot": 1,
+            "left_hand": 1,
+            "right_foot": 1,
+            "right_hand": 1
+          },
+          "ground_truth_mask": {
+            "hip": 1,
+            "left_foot": 1,
+            "left_hand": 1,
+            "right_foot": 1,
+            "right_hand": 1
+          },
+          "has_outliers": {
+            "hip": 0,
+            "left_foot": 0,
+            "left_hand": 0,
+            "right_foot": 0,
+            "right_hand": 0
+          },
+          "start_time": 3.000200013334222,
+          "descent_time": 22.101473431562102,
+          "end_time": 29.50196679778652
+        },
+        "subscription": "Validset"
+      },
+      {
+        "id": "P16_V01_T0014",
+        "member": "BaVI_OA_Dataset/Validset/P16/V01/trials/T0014/video_synched.mp4",
+        "metadata": {
+          "TrackID": "yellow1",
+          "ground_truth_available": 1,
+          "video_available": 1,
+          "completed": 1,
+          "data_mask": {
+            "hip": 1,
+            "left_foot": 1,
+            "left_hand": 1,
+            "right_foot": 1,
+            "right_hand": 1
+          },
+          "ground_truth_mask": {
+            "hip": 1,
+            "left_foot": 1,
+            "left_hand": 1,
+            "right_foot": 1,
+            "right_hand": 1
+          },
+          "has_outliers": {
+            "hip": 0,
+            "left_foot": 0,
+            "left_hand": 0,
+            "right_foot": 0,
+            "right_hand": 0
+          },
+          "start_time": 1.9679786524349565,
+          "descent_time": 10.37358238825884,
+          "end_time": 16.177451634422948
+        },
+        "subscription": "Validset"
+      },
+      {
+        "id": "P19_V01_T0007",
+        "member": "BaVI_OA_Dataset/Validset/P19/V01/trials/T0007/video_synched.mp4",
+        "metadata": {
+          "TrackID": "black1",
+          "ground_truth_available": 1,
+          "video_available": 1,
+          "completed": 1,
+          "data_mask": {
+            "hip": 1,
+            "left_foot": 1,
+            "left_hand": 1,
+            "right_foot": 1,
+            "right_hand": 1
+          },
+          "ground_truth_mask": {
+            "hip": 1,
+            "left_foot": 1,
+            "left_hand": 1,
+            "right_foot": 1,
+            "right_hand": 1
+          },
+          "has_outliers": {
+            "hip": 0,
+            "left_foot": 0,
+            "left_hand": 0,
+            "right_foot": 0,
+            "right_hand": 1
+          },
+          "start_time": 5.72838267268774,
+          "descent_time": -0.041813012209399564,
+          "end_time": 29.143669509951497
+        },
+        "subscription": "Validset"
+      },
+      {
+        "id": "P23_V02_T0026",
+        "member": "BaVI_OA_Dataset/Validset/P23/V02/trials/T0026/video_synched.mp4",
+        "metadata": {
+          "TrackID": "purple2",
+          "ground_truth_available": 1,
+          "video_available": 1,
+          "completed": 1,
+          "data_mask": {
+            "hip": 1,
+            "left_foot": 1,
+            "left_hand": 1,
+            "right_foot": 1,
+            "right_hand": 1
+          },
+          "ground_truth_mask": {
+            "hip": 1,
+            "left_foot": 1,
+            "left_hand": 1,
+            "right_foot": 1,
+            "right_hand": 1
+          },
+          "has_outliers": {
+            "hip": 0,
+            "left_foot": 0,
+            "left_hand": 0,
+            "right_foot": 0,
+            "right_hand": 0
+          },
+          "start_time": 7.396004149794184,
+          "descent_time": -0.03346608212576554,
+          "end_time": 27.843780328636925
+        },
+        "subscription": "Validset"
+      }
+    ]
+  },
+  "original": {
+    "study": "Bremen/BaVI DAV, CC BY-NC 4.0",
+    "source": "https://www.informatik.uni-bremen.de/zavi-datasets/info.html",
+    "paper": "https://easychair.org/publications/preprint/rhMf/download",
+    "definition": "RGB native 1920x1080 shown sideways (no rotation metadata), evaluated in 1280x720 worker pixels. At 10 Hz from trial start through end (includes descent), compare midpoint of wrist and index-finger landmarks on each hand or ankle and forefoot landmarks on each shoe against projected ART markers on dorsum of hand or shoe. Marker times nearest within 25 ms, in bounds only. Exclude trial limbs with ground_truth_mask=0 or has_outliers=1. Confidence is min(visibility,presence)>=0.5 on both endpoints. PCK-like rate includes missing model predictions in the denominator, but no unavailable marker. 2% image diagonal=29.37px. Physical sensor location and proxy differ; endpoint errors measure 2D projected sensor-to-proxy agreement rather than anatomical or contact accuracy. Camera extrinsics used directly (validated visually for each clip).",
+    "trialCount": 8,
+    "markerEligibleSlots": 7030,
+    "score": {
+      "all": {
+        "opticalSamples": 5388,
+        "proxyPredictions": 5388,
+        "confidentPredictions": 4400,
+        "medianErrorPx": 15.639299315361118,
+        "p90ErrorPx": 28.422343219207175,
+        "medianConfidentErrorPx": 15.772630182892438,
+        "within2PercentDiagonal": 4943,
+        "within2PercentDiagonalAllOptical": 0.9174090571640683
+      },
+      "hands": {
+        "opticalSamples": 2101,
+        "proxyPredictions": 2101,
+        "confidentPredictions": 1543,
+        "medianErrorPx": 11.06337590820764,
+        "p90ErrorPx": 18.41006741092849,
+        "medianConfidentErrorPx": 10.21739951145943,
+        "within2PercentDiagonal": 2035,
+        "within2PercentDiagonalAllOptical": 0.9685863874345549
+      },
+      "feet": {
+        "opticalSamples": 3287,
+        "proxyPredictions": 3287,
+        "confidentPredictions": 2857,
+        "medianErrorPx": 21.7044241739323,
+        "p90ErrorPx": 30.06324246461203,
+        "medianConfidentErrorPx": 22.087630547841066,
+        "within2PercentDiagonal": 2908,
+        "within2PercentDiagonalAllOptical": 0.8846972923638576
+      }
+    },
+    "clips": [
+      {
+        "id": "P02_V01_T0012",
+        "route": "purple1",
+        "completedClimb": true,
+        "sha256": "6fd55e0017fd291dfbc4fa11c161ab47538ed58189accb993f15164e8708f2d6",
+        "markerEligibleSlots": 892,
+        "durationSec": 27.6,
+        "frames": 276,
+        "posedFrames": 276,
+        "camera": {
+          "aligned": 276
+        },
+        "measured": {
+          "opticalSamples": 684,
+          "proxyPredictions": 684,
+          "confidentPredictions": 487,
+          "medianErrorPx": 12.287905129519483,
+          "p90ErrorPx": 23.14876940745581,
+          "medianConfidentErrorPx": 12.506824880197355,
+          "within2PercentDiagonal": 668,
+          "within2PercentDiagonalAllOptical": 0.9766081871345029
+        },
+        "byLimb": {
+          "left_hand": {
+            "opticalSamples": 80,
+            "proxyPredictions": 80,
+            "confidentPredictions": 43,
+            "medianErrorPx": 8.50649507098964,
+            "p90ErrorPx": 15.3633511177562,
+            "medianConfidentErrorPx": 7.648250464539778,
+            "within2PercentDiagonal": 77,
+            "within2PercentDiagonalAllOptical": 0.9625
+          },
+          "right_hand": {
+            "opticalSamples": 182,
+            "proxyPredictions": 182,
+            "confidentPredictions": 137,
+            "medianErrorPx": 13.930270793642556,
+            "p90ErrorPx": 22.111415406326692,
+            "medianConfidentErrorPx": 13.165125497147589,
+            "within2PercentDiagonal": 176,
+            "within2PercentDiagonalAllOptical": 0.967032967032967
+          },
+          "left_foot": {
+            "opticalSamples": 217,
+            "proxyPredictions": 217,
+            "confidentPredictions": 156,
+            "medianErrorPx": 13.068057398102086,
+            "p90ErrorPx": 23.42204577333309,
+            "medianConfidentErrorPx": 15.091632653870526,
+            "within2PercentDiagonal": 215,
+            "within2PercentDiagonalAllOptical": 0.9907834101382489
+          },
+          "right_foot": {
+            "opticalSamples": 205,
+            "proxyPredictions": 205,
+            "confidentPredictions": 151,
+            "medianErrorPx": 10.594731785670138,
+            "p90ErrorPx": 23.66350805049514,
+            "medianConfidentErrorPx": 11.254640190470406,
+            "within2PercentDiagonal": 200,
+            "within2PercentDiagonalAllOptical": 0.975609756097561
+          }
+        },
+        "contactEvents": 19,
+        "allSevenStagesComplete": true
+      },
+      {
+        "id": "P04_V01_T0001",
+        "route": "green1",
+        "completedClimb": true,
+        "sha256": "2028d154e2f1102ef9d7af0446c34d8ef20e548ed75d33ffc4eec8b2be11fa74",
+        "markerEligibleSlots": 932,
+        "durationSec": 29.56667,
+        "frames": 296,
+        "posedFrames": 296,
+        "camera": {
+          "aligned": 296
+        },
+        "measured": {
+          "opticalSamples": 643,
+          "proxyPredictions": 643,
+          "confidentPredictions": 494,
+          "medianErrorPx": 17.45652106627901,
+          "p90ErrorPx": 26.670856020381766,
+          "medianConfidentErrorPx": 19.32625894209523,
+          "within2PercentDiagonal": 603,
+          "within2PercentDiagonalAllOptical": 0.937791601866252
+        },
+        "byLimb": {
+          "left_hand": {
+            "opticalSamples": 146,
+            "proxyPredictions": 146,
+            "confidentPredictions": 75,
+            "medianErrorPx": 10.780687477586454,
+            "p90ErrorPx": 14.57806186740537,
+            "medianConfidentErrorPx": 10.938306910755417,
+            "within2PercentDiagonal": 146,
+            "within2PercentDiagonalAllOptical": 1.0
+          },
+          "right_hand": {
+            "opticalSamples": 86,
+            "proxyPredictions": 86,
+            "confidentPredictions": 54,
+            "medianErrorPx": 9.398799019357801,
+            "p90ErrorPx": 17.32006685691851,
+            "medianConfidentErrorPx": 9.425172267467474,
+            "within2PercentDiagonal": 86,
+            "within2PercentDiagonalAllOptical": 1.0
+          },
+          "left_foot": {
+            "opticalSamples": 224,
+            "proxyPredictions": 224,
+            "confidentPredictions": 190,
+            "medianErrorPx": 23.17313828328301,
+            "p90ErrorPx": 30.78383551151237,
+            "medianConfidentErrorPx": 24.183690987366703,
+            "within2PercentDiagonal": 188,
+            "within2PercentDiagonalAllOptical": 0.8392857142857143
+          },
+          "right_foot": {
+            "opticalSamples": 187,
+            "proxyPredictions": 187,
+            "confidentPredictions": 175,
+            "medianErrorPx": 19.9037144017699,
+            "p90ErrorPx": 24.96176637067361,
+            "medianConfidentErrorPx": 19.323355006033122,
+            "within2PercentDiagonal": 183,
+            "within2PercentDiagonalAllOptical": 0.9786096256684492
+          }
+        },
+        "contactEvents": 14,
+        "allSevenStagesComplete": true
+      },
+      {
+        "id": "P06_V01_T0014",
+        "route": "blue1",
+        "completedClimb": true,
+        "sha256": "fbc3dd4b17fb18e40fc5bbf0d95e09e099d4be9cc0fc0d9089ea119cd46368bd",
+        "markerEligibleSlots": 728,
+        "durationSec": 22.46667,
+        "frames": 225,
+        "posedFrames": 225,
+        "camera": {
+          "aligned": 225
+        },
+        "measured": {
+          "opticalSamples": 536,
+          "proxyPredictions": 536,
+          "confidentPredictions": 422,
+          "medianErrorPx": 18.492834531251432,
+          "p90ErrorPx": 30.255705917690186,
+          "medianConfidentErrorPx": 16.9592124504683,
+          "within2PercentDiagonal": 473,
+          "within2PercentDiagonalAllOptical": 0.8824626865671642
+        },
+        "byLimb": {
+          "left_hand": {
+            "opticalSamples": 142,
+            "proxyPredictions": 142,
+            "confidentPredictions": 130,
+            "medianErrorPx": 8.16303953931326,
+            "p90ErrorPx": 13.181473069354425,
+            "medianConfidentErrorPx": 8.082229037347215,
+            "within2PercentDiagonal": 135,
+            "within2PercentDiagonalAllOptical": 0.9507042253521126
+          },
+          "right_hand": {
+            "opticalSamples": 66,
+            "proxyPredictions": 66,
+            "confidentPredictions": 43,
+            "medianErrorPx": 12.419011926497731,
+            "p90ErrorPx": 26.011798073038015,
+            "medianConfidentErrorPx": 11.93182124505832,
+            "within2PercentDiagonal": 60,
+            "within2PercentDiagonalAllOptical": 0.9090909090909091
+          },
+          "left_foot": {
+            "opticalSamples": 168,
+            "proxyPredictions": 168,
+            "confidentPredictions": 155,
+            "medianErrorPx": 26.68563344556218,
+            "p90ErrorPx": 31.615264435639848,
+            "medianConfidentErrorPx": 26.931616106390422,
+            "within2PercentDiagonal": 123,
+            "within2PercentDiagonalAllOptical": 0.7321428571428571
+          },
+          "right_foot": {
+            "opticalSamples": 160,
+            "proxyPredictions": 160,
+            "confidentPredictions": 94,
+            "medianErrorPx": 19.526404821023583,
+            "p90ErrorPx": 27.150166516287552,
+            "medianConfidentErrorPx": 17.116934097884837,
+            "within2PercentDiagonal": 155,
+            "within2PercentDiagonalAllOptical": 0.96875
+          }
+        },
+        "contactEvents": 14,
+        "allSevenStagesComplete": true
+      },
+      {
+        "id": "P14_V02_T0029",
+        "route": "blue2",
+        "completedClimb": true,
+        "sha256": "4dd994fd98556149731ee73edb68974fa1041ae9827b1bda27e61cbde72facec",
+        "markerEligibleSlots": 1328,
+        "durationSec": 37.43333,
+        "frames": 375,
+        "posedFrames": 375,
+        "camera": {
+          "aligned": 375
+        },
+        "measured": {
+          "opticalSamples": 1120,
+          "proxyPredictions": 1120,
+          "confidentPredictions": 1052,
+          "medianErrorPx": 17.129830099026634,
+          "p90ErrorPx": 30.743600550945608,
+          "medianConfidentErrorPx": 17.63677608059468,
+          "within2PercentDiagonal": 964,
+          "within2PercentDiagonalAllOptical": 0.8607142857142858
+        },
+        "byLimb": {
+          "left_hand": {
+            "opticalSamples": 208,
+            "proxyPredictions": 208,
+            "confidentPredictions": 156,
+            "medianErrorPx": 13.604480451141097,
+            "p90ErrorPx": 18.547978824809753,
+            "medianConfidentErrorPx": 13.490051006800911,
+            "within2PercentDiagonal": 203,
+            "within2PercentDiagonalAllOptical": 0.9759615384615384
+          },
+          "right_hand": {
+            "opticalSamples": 272,
+            "proxyPredictions": 272,
+            "confidentPredictions": 269,
+            "medianErrorPx": 11.382180582742745,
+            "p90ErrorPx": 16.532850496133133,
+            "medianConfidentErrorPx": 11.30065250730266,
+            "within2PercentDiagonal": 270,
+            "within2PercentDiagonalAllOptical": 0.9926470588235294
+          },
+          "left_foot": {
+            "opticalSamples": 315,
+            "proxyPredictions": 315,
+            "confidentPredictions": 315,
+            "medianErrorPx": 20.993342410186973,
+            "p90ErrorPx": 28.243581455945577,
+            "medianConfidentErrorPx": 20.993342410186973,
+            "within2PercentDiagonal": 300,
+            "within2PercentDiagonalAllOptical": 0.9523809523809523
+          },
+          "right_foot": {
+            "opticalSamples": 325,
+            "proxyPredictions": 325,
+            "confidentPredictions": 312,
+            "medianErrorPx": 28.436468632761184,
+            "p90ErrorPx": 33.39611244335151,
+            "medianConfidentErrorPx": 28.599798769427164,
+            "within2PercentDiagonal": 191,
+            "within2PercentDiagonalAllOptical": 0.5876923076923077
+          }
+        },
+        "contactEvents": 25,
+        "allSevenStagesComplete": true
+      },
+      {
+        "id": "P15_V02_T0006",
+        "route": "black2",
+        "completedClimb": true,
+        "sha256": "6b74b5cb038b8d0a6f4ebee9398a70e924b82209185dd6d894ed3cc2f749e290",
+        "markerEligibleSlots": 1060,
+        "durationSec": 31.53333,
+        "frames": 316,
+        "posedFrames": 316,
+        "camera": {
+          "aligned": 316
+        },
+        "measured": {
+          "opticalSamples": 910,
+          "proxyPredictions": 910,
+          "confidentPredictions": 804,
+          "medianErrorPx": 12.336193047286816,
+          "p90ErrorPx": 26.523351818826008,
+          "medianConfidentErrorPx": 12.815472424961005,
+          "within2PercentDiagonal": 869,
+          "within2PercentDiagonalAllOptical": 0.954945054945055
+        },
+        "byLimb": {
+          "left_hand": {
+            "opticalSamples": 197,
+            "proxyPredictions": 197,
+            "confidentPredictions": 149,
+            "medianErrorPx": 7.760812409940667,
+            "p90ErrorPx": 15.10312059125002,
+            "medianConfidentErrorPx": 6.995756291774034,
+            "within2PercentDiagonal": 197,
+            "within2PercentDiagonalAllOptical": 1.0
+          },
+          "right_hand": {
+            "opticalSamples": 193,
+            "proxyPredictions": 193,
+            "confidentPredictions": 170,
+            "medianErrorPx": 7.035490964854344,
+            "p90ErrorPx": 13.129259477585656,
+            "medianConfidentErrorPx": 6.720069094289634,
+            "within2PercentDiagonal": 186,
+            "within2PercentDiagonalAllOptical": 0.9637305699481865
+          },
+          "left_foot": {
+            "opticalSamples": 258,
+            "proxyPredictions": 258,
+            "confidentPredictions": 256,
+            "medianErrorPx": 23.321175265038008,
+            "p90ErrorPx": 29.765274708246128,
+            "medianConfidentErrorPx": 23.270479628480224,
+            "within2PercentDiagonal": 230,
+            "within2PercentDiagonalAllOptical": 0.8914728682170543
+          },
+          "right_foot": {
+            "opticalSamples": 262,
+            "proxyPredictions": 262,
+            "confidentPredictions": 229,
+            "medianErrorPx": 14.092852748752307,
+            "p90ErrorPx": 22.71696859630332,
+            "medianConfidentErrorPx": 14.619899233786365,
+            "within2PercentDiagonal": 256,
+            "within2PercentDiagonalAllOptical": 0.9770992366412213
+          }
+        },
+        "contactEvents": 12,
+        "allSevenStagesComplete": true
+      },
+      {
+        "id": "P16_V01_T0014",
+        "route": "yellow1",
+        "completedClimb": true,
+        "sha256": "d012c848a7df946306cda098b0349299ab28f21c5559a5671b775692bbded920",
+        "markerEligibleSlots": 568,
+        "durationSec": 17.76667,
+        "frames": 178,
+        "posedFrames": 178,
+        "camera": {
+          "aligned": 178
+        },
+        "measured": {
+          "opticalSamples": 435,
+          "proxyPredictions": 435,
+          "confidentPredictions": 401,
+          "medianErrorPx": 17.151964410815857,
+          "p90ErrorPx": 34.579666584465265,
+          "medianConfidentErrorPx": 18.609527045048637,
+          "within2PercentDiagonal": 348,
+          "within2PercentDiagonalAllOptical": 0.8
+        },
+        "byLimb": {
+          "left_hand": {
+            "opticalSamples": 63,
+            "proxyPredictions": 63,
+            "confidentPredictions": 45,
+            "medianErrorPx": 15.1538248932531,
+            "p90ErrorPx": 18.477315792399462,
+            "medianConfidentErrorPx": 14.090295095012594,
+            "within2PercentDiagonal": 61,
+            "within2PercentDiagonalAllOptical": 0.9682539682539683
+          },
+          "right_hand": {
+            "opticalSamples": 114,
+            "proxyPredictions": 114,
+            "confidentPredictions": 109,
+            "medianErrorPx": 7.741728678330658,
+            "p90ErrorPx": 12.824547177176402,
+            "medianConfidentErrorPx": 7.673091491882163,
+            "within2PercentDiagonal": 109,
+            "within2PercentDiagonalAllOptical": 0.956140350877193
+          },
+          "left_foot": {
+            "opticalSamples": 126,
+            "proxyPredictions": 126,
+            "confidentPredictions": 125,
+            "medianErrorPx": 20.932383621470613,
+            "p90ErrorPx": 23.987567532342602,
+            "medianConfidentErrorPx": 20.934447804125,
+            "within2PercentDiagonal": 120,
+            "within2PercentDiagonalAllOptical": 0.9523809523809523
+          },
+          "right_foot": {
+            "opticalSamples": 132,
+            "proxyPredictions": 132,
+            "confidentPredictions": 122,
+            "medianErrorPx": 30.2178497849172,
+            "p90ErrorPx": 38.55441657382467,
+            "medianConfidentErrorPx": 30.901671268900486,
+            "within2PercentDiagonal": 58,
+            "within2PercentDiagonalAllOptical": 0.4393939393939394
+          }
+        },
+        "contactEvents": 7,
+        "allSevenStagesComplete": true
+      },
+      {
+        "id": "P19_V01_T0007",
+        "route": "black1",
+        "completedClimb": true,
+        "sha256": "f5f4e8ae73ddce6c1ec32496ff4e41762ec034497b4024ebe46da4e1a6e07dd6",
+        "markerEligibleSlots": 702,
+        "durationSec": 34.36667,
+        "frames": 344,
+        "posedFrames": 344,
+        "camera": {
+          "aligned": 344
+        },
+        "measured": {
+          "opticalSamples": 578,
+          "proxyPredictions": 578,
+          "confidentPredictions": 483,
+          "medianErrorPx": 10.366408983096472,
+          "p90ErrorPx": 24.91357471610963,
+          "medianConfidentErrorPx": 9.152254029196886,
+          "within2PercentDiagonal": 572,
+          "within2PercentDiagonalAllOptical": 0.9896193771626297
+        },
+        "byLimb": {
+          "left_hand": {
+            "opticalSamples": 145,
+            "proxyPredictions": 145,
+            "confidentPredictions": 124,
+            "medianErrorPx": 10.088934819919578,
+            "p90ErrorPx": 12.991036734872878,
+            "medianConfidentErrorPx": 9.893951727137027,
+            "within2PercentDiagonal": 139,
+            "within2PercentDiagonalAllOptical": 0.9586206896551724
+          },
+          "right_hand": {
+            "opticalSamples": 0,
+            "proxyPredictions": 0,
+            "confidentPredictions": 0,
+            "medianErrorPx": null,
+            "p90ErrorPx": null,
+            "medianConfidentErrorPx": null,
+            "within2PercentDiagonal": 0,
+            "within2PercentDiagonalAllOptical": null
+          },
+          "left_foot": {
+            "opticalSamples": 234,
+            "proxyPredictions": 234,
+            "confidentPredictions": 218,
+            "medianErrorPx": 6.9964044296701875,
+            "p90ErrorPx": 10.407879675097467,
+            "medianConfidentErrorPx": 6.884051593924146,
+            "within2PercentDiagonal": 234,
+            "within2PercentDiagonalAllOptical": 1.0
+          },
+          "right_foot": {
+            "opticalSamples": 199,
+            "proxyPredictions": 199,
+            "confidentPredictions": 141,
+            "medianErrorPx": 23.81712717123709,
+            "p90ErrorPx": 25.521963297286327,
+            "medianConfidentErrorPx": 23.791667979479936,
+            "within2PercentDiagonal": 199,
+            "within2PercentDiagonalAllOptical": 1.0
+          }
+        },
+        "contactEvents": 6,
+        "allSevenStagesComplete": true
+      },
+      {
+        "id": "P23_V02_T0026",
+        "route": "purple2",
+        "completedClimb": true,
+        "sha256": "5ce96612ca1875fb1777a9fd8373cfedb8a6c181572919a1a6863d87cd6130a4",
+        "markerEligibleSlots": 820,
+        "durationSec": 31.46667,
+        "frames": 315,
+        "posedFrames": 295,
+        "camera": {
+          "aligned": 315
+        },
+        "measured": {
+          "opticalSamples": 482,
+          "proxyPredictions": 482,
+          "confidentPredictions": 257,
+          "medianErrorPx": 22.8071573317858,
+          "p90ErrorPx": 28.318835632452853,
+          "medianConfidentErrorPx": 24.256798465938985,
+          "within2PercentDiagonal": 446,
+          "within2PercentDiagonalAllOptical": 0.9253112033195021
+        },
+        "byLimb": {
+          "left_hand": {
+            "opticalSamples": 177,
+            "proxyPredictions": 177,
+            "confidentPredictions": 37,
+            "medianErrorPx": 17.186636169370324,
+            "p90ErrorPx": 25.873088836947492,
+            "medianConfidentErrorPx": 18.006800712704724,
+            "within2PercentDiagonal": 162,
+            "within2PercentDiagonalAllOptical": 0.9152542372881356
+          },
+          "right_hand": {
+            "opticalSamples": 30,
+            "proxyPredictions": 30,
+            "confidentPredictions": 2,
+            "medianErrorPx": 9.744587715529983,
+            "p90ErrorPx": 16.935636371077077,
+            "medianConfidentErrorPx": 9.969934582579008,
+            "within2PercentDiagonal": 28,
+            "within2PercentDiagonalAllOptical": 0.9333333333333333
+          },
+          "left_foot": {
+            "opticalSamples": 197,
+            "proxyPredictions": 197,
+            "confidentPredictions": 167,
+            "medianErrorPx": 26.237278000837822,
+            "p90ErrorPx": 29.089430456945326,
+            "medianConfidentErrorPx": 26.313123786183024,
+            "within2PercentDiagonal": 178,
+            "within2PercentDiagonalAllOptical": 0.9035532994923858
+          },
+          "right_foot": {
+            "opticalSamples": 78,
+            "proxyPredictions": 78,
+            "confidentPredictions": 51,
+            "medianErrorPx": 22.912769569415605,
+            "p90ErrorPx": 24.987582888463496,
+            "medianConfidentErrorPx": 22.846073617407985,
+            "within2PercentDiagonal": 78,
+            "within2PercentDiagonalAllOptical": 1.0
+          }
+        },
+        "contactEvents": 6,
+        "allSevenStagesComplete": true
+      }
+    ]
+  },
+  "uprightControl": {
+    "dataset": "Bremen BaVI/DAV",
+    "condition": "Same eight 1920x1080 videos in paired test. Rotations fixed by physical flooring before examining predictions; all lossless rotated frames compared pixel-for-pixel against identical production-normalized source. Same unmodified TrackPoseTask and same optical scorer used twice. Pooled median conditional on returned landmark proxies; PCK-like denominator is all eligible measured optical markers. Error in 1280x720 pixel units. Optical sensor markers and anatomical proxies differ.",
+    "scoreSha256": "84adb1243a28053466b0c08eefe8026ebff45ace4f20e613eb70797b443417bb",
+    "causalVariable": "Input image orientation only. No contact stages run on upright videos.",
+    "pairedMarkerKeysAndTimesExact": true,
+    "uniqueVideos": 8,
+    "allFramesPixelExact": 6966,
+    "sampledFrames": 2325,
+    "originalPosed": 2305,
+    "uprightPosed": 2281,
+    "original": {
+      "all": {
+        "opticalSamples": 5388,
+        "proxyPredictions": 5388,
+        "confidentPredictions": 4400,
+        "medianErrorPx": 15.639299315361118,
+        "p90ErrorPx": 28.422343219207175,
+        "medianConfidentErrorPx": 15.772630182892438,
+        "within2PercentDiagonal": 4943,
+        "within2PercentDiagonalAllOptical": 0.9174090571640683
+      },
+      "hands": {
+        "opticalSamples": 2101,
+        "proxyPredictions": 2101,
+        "confidentPredictions": 1543,
+        "medianErrorPx": 11.06337590820764,
+        "p90ErrorPx": 18.41006741092849,
+        "medianConfidentErrorPx": 10.21739951145943,
+        "within2PercentDiagonal": 2035,
+        "within2PercentDiagonalAllOptical": 0.9685863874345549
+      },
+      "feet": {
+        "opticalSamples": 3287,
+        "proxyPredictions": 3287,
+        "confidentPredictions": 2857,
+        "medianErrorPx": 21.7044241739323,
+        "p90ErrorPx": 30.06324246461203,
+        "medianConfidentErrorPx": 22.087630547841066,
+        "within2PercentDiagonal": 2908,
+        "within2PercentDiagonalAllOptical": 0.8846972923638576
+      }
+    },
+    "upright": {
+      "all": {
+        "opticalSamples": 5388,
+        "proxyPredictions": 5388,
+        "confidentPredictions": 4409,
+        "medianErrorPx": 15.737173681885773,
+        "p90ErrorPx": 28.501212876142134,
+        "medianConfidentErrorPx": 15.942912976334057,
+        "within2PercentDiagonal": 4945,
+        "within2PercentDiagonalAllOptical": 0.9177802524127692
+      },
+      "hands": {
+        "opticalSamples": 2101,
+        "proxyPredictions": 2101,
+        "confidentPredictions": 1545,
+        "medianErrorPx": 11.098587847863085,
+        "p90ErrorPx": 18.543649369148184,
+        "medianConfidentErrorPx": 10.200076313786283,
+        "within2PercentDiagonal": 2038,
+        "within2PercentDiagonalAllOptical": 0.9700142789148025
+      },
+      "feet": {
+        "opticalSamples": 3287,
+        "proxyPredictions": 3287,
+        "confidentPredictions": 2864,
+        "medianErrorPx": 21.798132642365328,
+        "p90ErrorPx": 29.97897236289334,
+        "medianConfidentErrorPx": 22.165013490206064,
+        "within2PercentDiagonal": 2907,
+        "within2PercentDiagonalAllOptical": 0.884393063583815
+      }
+    },
+    "commonPredictionsOriginal": {
+      "n": 5388,
+      "median": 15.639299315361118,
+      "p90": 28.422343219207175
+    },
+    "commonPredictionsUpright": {
+      "n": 5388,
+      "median": 15.737173681885773,
+      "p90": 28.501212876142134
+    },
+    "clips": [
+      {
+        "clip": "P02_V01_T0012",
+        "rotation": "CCW",
+        "rgbFramesVerified": 828,
+        "sampledFrames": 276,
+        "posedOriginal": 276,
+        "posedUpright": 276,
+        "PCKorig": 0.9766081871345029,
+        "PCKupright": 0.97953216374269,
+        "originalMedianPx": 12.287905129519483,
+        "uprightMedianPx": 12.276448990746125
+      },
+      {
+        "clip": "P04_V01_T0001",
+        "rotation": "CW",
+        "rgbFramesVerified": 887,
+        "sampledFrames": 296,
+        "posedOriginal": 296,
+        "posedUpright": 296,
+        "PCKorig": 0.937791601866252,
+        "PCKupright": 0.9331259720062208,
+        "originalMedianPx": 17.45652106627901,
+        "uprightMedianPx": 17.456989810947505
+      },
+      {
+        "clip": "P06_V01_T0014",
+        "rotation": "CCW",
+        "rgbFramesVerified": 674,
+        "sampledFrames": 225,
+        "posedOriginal": 225,
+        "posedUpright": 225,
+        "PCKorig": 0.8824626865671642,
+        "PCKupright": 0.8843283582089553,
+        "originalMedianPx": 18.492834531251432,
+        "uprightMedianPx": 18.760686021614518
+      },
+      {
+        "clip": "P14_V02_T0029",
+        "rotation": "CCW",
+        "rgbFramesVerified": 1123,
+        "sampledFrames": 375,
+        "posedOriginal": 375,
+        "posedUpright": 375,
+        "PCKorig": 0.8607142857142858,
+        "PCKupright": 0.8589285714285714,
+        "originalMedianPx": 17.129830099026634,
+        "uprightMedianPx": 17.252447023185283
+      },
+      {
+        "clip": "P15_V02_T0006",
+        "rotation": "CCW",
+        "rgbFramesVerified": 946,
+        "sampledFrames": 316,
+        "posedOriginal": 316,
+        "posedUpright": 316,
+        "PCKorig": 0.954945054945055,
+        "PCKupright": 0.954945054945055,
+        "originalMedianPx": 12.336193047286816,
+        "uprightMedianPx": 12.32724184847719
+      },
+      {
+        "clip": "P16_V01_T0014",
+        "rotation": "CW",
+        "rgbFramesVerified": 533,
+        "sampledFrames": 178,
+        "posedOriginal": 178,
+        "posedUpright": 178,
+        "PCKorig": 0.8,
+        "PCKupright": 0.8068965517241379,
+        "originalMedianPx": 17.151964410815857,
+        "uprightMedianPx": 17.10721317370549
+      },
+      {
+        "clip": "P19_V01_T0007",
+        "rotation": "CW",
+        "rgbFramesVerified": 1031,
+        "sampledFrames": 344,
+        "posedOriginal": 344,
+        "posedUpright": 344,
+        "PCKorig": 0.9896193771626297,
+        "PCKupright": 0.9896193771626297,
+        "originalMedianPx": 10.366408983096472,
+        "uprightMedianPx": 10.367880999410367
+      },
+      {
+        "clip": "P23_V02_T0026",
+        "rotation": "CW",
+        "rgbFramesVerified": 944,
+        "sampledFrames": 315,
+        "posedOriginal": 295,
+        "posedUpright": 271,
+        "PCKorig": 0.9253112033195021,
+        "PCKupright": 0.9273858921161826,
+        "originalMedianPx": 22.8071573317858,
+        "uprightMedianPx": 22.567123460523014
+      }
+    ],
+    "rotations": {
+      "P02_V01_T0012": "CCW",
+      "P04_V01_T0001": "CW",
+      "P06_V01_T0014": "CCW",
+      "P14_V02_T0029": "CCW",
+      "P15_V02_T0006": "CCW",
+      "P16_V01_T0014": "CW",
+      "P19_V01_T0007": "CW",
+      "P23_V02_T0026": "CW"
+    }
+  }
+}

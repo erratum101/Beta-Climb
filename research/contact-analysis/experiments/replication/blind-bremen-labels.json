@@ -1,0 +1,616 @@
+{
+  "protocol": {
+    "sample": "Four distinct volunteers, four routes, two wall sections from BaVI; three videos previously used in a positional-marker study and one additional video. The contact reading for all was performed here. Times are 25%, 50%, 75% of the documented ascent interval rounded to nearest second. All four anatomical limbs at each instant.",
+    "labels": "One AI assistant, inspecting raw RGB crops, neighbouring frames and uncovered wall views. No worker predictions, pose landmarks, marker coordinates, route geometries or other contact annotations for these clips were used. Visible dots on the participant are physical markers recorded by the source camera. No coach or second rater adjudicated the observations.",
+    "geometry": "The observer hand-drew a bounding box on the oriented 432x768 display for each observed hold. The frozen boxes and centres below are converted back to normalized original full-frame xyxy/xy coordinates before worker scoring. A structural volume with clear contact on its top or face is counted as one support. The mask over part of the fourth source clip was baked into the published video.",
+    "states": "contact = identifiable support; air = visibly in transit without using a hold; occluded = end-effector or its target hidden; ambiguous = unclear support or adjacent targets. Exclude latter two from scoring. Positives and resolved free states are reported separately; repeated observations at different instants are correlated.",
+    "comparison": "At exact time t score the predicted event for the same anatomical limb with startSec <= t < endSec. A hit requires IoU >= 0.30 between the predicted hold bounding box and the frozen mark. Wrong means some other or insufficiently overlapping box; absent means no contact. Report correct free states separately.",
+    "geometry_source": "Fixed sharp boundaries and stable shadows allowed many holds to be outlined on frames where the participant had moved away. For each mark the observer inspected the video without keypoints, dots rendered by the analysis, or overlays."
+  },
+  "clips": [
+    {
+      "id": "P02_V01_T0012",
+      "route": "purple1",
+      "srcAngleForViewing": "CCW 90",
+      "nativeDimensions": [
+        1920,
+        1080
+      ],
+      "sourceSha256": "6fd55e0017fd291dfbc4fa11c161ab47538ed58189accb993f15164e8708f2d6",
+      "holds": {
+        "a": {
+          "bbox": [
+            0.5091146,
+            0.2824074,
+            0.5273438,
+            0.3229167
+          ],
+          "center": [
+            0.5182292,
+            0.302662
+          ]
+        },
+        "b": {
+          "bbox": [
+            0.2838542,
+            0.2060185,
+            0.3001302,
+            0.2430556
+          ],
+          "center": [
+            0.2919922,
+            0.224537
+          ]
+        },
+        "c": {
+          "bbox": [
+            0.3639323,
+            0.287037,
+            0.375,
+            0.3148148
+          ],
+          "center": [
+            0.3694661,
+            0.3009259
+          ]
+        },
+        "d": {
+          "bbox": [
+            0.6022135,
+            0.2939815,
+            0.6236979,
+            0.3368056
+          ],
+          "center": [
+            0.6129557,
+            0.3153935
+          ]
+        },
+        "e": {
+          "bbox": [
+            0.40625,
+            0.2048611,
+            0.421875,
+            0.244213
+          ],
+          "center": [
+            0.4140625,
+            0.224537
+          ]
+        },
+        "f": {
+          "bbox": [
+            0.4244792,
+            0.2847222,
+            0.4401042,
+            0.3194444
+          ],
+          "center": [
+            0.4322917,
+            0.3020833
+          ]
+        },
+        "g": {
+          "bbox": [
+            0.671875,
+            0.2974537,
+            0.6920573,
+            0.3402778
+          ],
+          "center": [
+            0.6819661,
+            0.3188657
+          ]
+        },
+        "h": {
+          "bbox": [
+            0.4654948,
+            0.2118056,
+            0.4856771,
+            0.2395833
+          ],
+          "center": [
+            0.4755859,
+            0.2256944
+          ]
+        }
+      },
+      "samples": [
+        {
+          "t": 6,
+          "sourceFrame": 180,
+          "limbs": {
+            "leftHand": {
+              "state": "occluded"
+            },
+            "rightHand": {
+              "state": "contact",
+              "target": "a"
+            },
+            "leftFoot": {
+              "state": "contact",
+              "target": "b"
+            },
+            "rightFoot": {
+              "state": "contact",
+              "target": "c"
+            }
+          }
+        },
+        {
+          "t": 10,
+          "sourceFrame": 300,
+          "limbs": {
+            "leftHand": {
+              "state": "occluded"
+            },
+            "rightHand": {
+              "state": "contact",
+              "target": "d"
+            },
+            "leftFoot": {
+              "state": "contact",
+              "target": "e"
+            },
+            "rightFoot": {
+              "state": "contact",
+              "target": "f"
+            }
+          }
+        },
+        {
+          "t": 13,
+          "sourceFrame": 390,
+          "limbs": {
+            "leftHand": {
+              "state": "occluded"
+            },
+            "rightHand": {
+              "state": "contact",
+              "target": "g"
+            },
+            "leftFoot": {
+              "state": "contact",
+              "target": "h"
+            },
+            "rightFoot": {
+              "state": "contact",
+              "target": "f"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "P04_V01_T0001",
+      "route": "green1",
+      "srcAngleForViewing": "CW 90",
+      "nativeDimensions": [
+        1920,
+        1080
+      ],
+      "sourceSha256": "2028d154e2f1102ef9d7af0446c34d8ef20e548ed75d33ffc4eec8b2be11fa74",
+      "holds": {
+        "a": {
+          "bbox": [
+            0.5826823,
+            0.4085648,
+            0.6035156,
+            0.4351852
+          ],
+          "center": [
+            0.593099,
+            0.421875
+          ]
+        },
+        "b": {
+          "bbox": [
+            0.5397135,
+            0.3340278,
+            0.5579427,
+            0.369213
+          ],
+          "center": [
+            0.5488281,
+            0.3516204
+          ]
+        },
+        "c": {
+          "bbox": [
+            0.7109375,
+            0.4060185,
+            0.7255208,
+            0.4231481
+          ],
+          "center": [
+            0.7182292,
+            0.4145833
+          ]
+        },
+        "d": {
+          "bbox": [
+            0.7714844,
+            0.394213,
+            0.7875,
+            0.4305556
+          ],
+          "center": [
+            0.7794922,
+            0.4123843
+          ]
+        },
+        "e": {
+          "bbox": [
+            0.4760417,
+            0.4064815,
+            0.4902344,
+            0.4351852
+          ],
+          "center": [
+            0.483138,
+            0.4208333
+          ]
+        },
+        "f": {
+          "bbox": [
+            0.6441406,
+            0.4016204,
+            0.6625,
+            0.4393519
+          ],
+          "center": [
+            0.6533203,
+            0.4204861
+          ]
+        },
+        "g": {
+          "bbox": [
+            0.3911458,
+            0.3328704,
+            0.4101562,
+            0.3715278
+          ],
+          "center": [
+            0.400651,
+            0.3521991
+          ]
+        }
+      },
+      "samples": [
+        {
+          "t": 9,
+          "sourceFrame": 270,
+          "limbs": {
+            "leftHand": {
+              "state": "contact",
+              "target": "a"
+            },
+            "rightHand": {
+              "state": "contact",
+              "target": "b"
+            },
+            "leftFoot": {
+              "state": "contact",
+              "target": "d"
+            },
+            "rightFoot": {
+              "state": "contact",
+              "target": "c"
+            }
+          }
+        },
+        {
+          "t": 12,
+          "sourceFrame": 360,
+          "limbs": {
+            "leftHand": {
+              "state": "contact",
+              "target": "e"
+            },
+            "rightHand": {
+              "state": "occluded"
+            },
+            "leftFoot": {
+              "state": "contact",
+              "target": "f"
+            },
+            "rightFoot": {
+              "state": "ambiguous"
+            }
+          }
+        },
+        {
+          "t": 16,
+          "sourceFrame": 480,
+          "limbs": {
+            "leftHand": {
+              "state": "occluded"
+            },
+            "rightHand": {
+              "state": "contact",
+              "target": "g"
+            },
+            "leftFoot": {
+              "state": "contact",
+              "target": "a"
+            },
+            "rightFoot": {
+              "state": "contact",
+              "target": "b"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "P14_V02_T0029",
+      "route": "blue2",
+      "srcAngleForViewing": "CCW 90",
+      "nativeDimensions": [
+        1920,
+        1080
+      ],
+      "sourceSha256": "4dd994fd98556149731ee73edb68974fa1041ae9827b1bda27e61cbde72facec",
+      "holds": {
+        "a": {
+          "bbox": [
+            0.5696615,
+            0.2696759,
+            0.59375,
+            0.3252315
+          ],
+          "center": [
+            0.5817057,
+            0.2974537
+          ]
+        },
+        "b": {
+          "bbox": [
+            0.3236979,
+            0.2083333,
+            0.3348958,
+            0.224537
+          ],
+          "center": [
+            0.3292969,
+            0.2164352
+          ]
+        },
+        "c": {
+          "bbox": [
+            0.3893229,
+            0.4050926,
+            0.3997396,
+            0.4236111
+          ],
+          "center": [
+            0.3945312,
+            0.4143519
+          ]
+        },
+        "d": {
+          "bbox": [
+            0.6471354,
+            0.394213,
+            0.6770833,
+            0.4340278
+          ],
+          "center": [
+            0.6621094,
+            0.4141204
+          ]
+        },
+        "e": {
+          "bbox": [
+            0.671875,
+            0.5560185,
+            0.6890625,
+            0.5875
+          ],
+          "center": [
+            0.6804687,
+            0.5717593
+          ]
+        },
+        "f": {
+          "bbox": [
+            0.4511719,
+            0.2800926,
+            0.4674479,
+            0.3143519
+          ],
+          "center": [
+            0.4593099,
+            0.2972222
+          ]
+        },
+        "g": {
+          "bbox": [
+            0.4916667,
+            0.5916667,
+            0.5022135,
+            0.6104167
+          ],
+          "center": [
+            0.4969401,
+            0.6010417
+          ]
+        },
+        "h": {
+          "bbox": [
+            0.4915365,
+            0.630787,
+            0.5,
+            0.6481481
+          ],
+          "center": [
+            0.4957682,
+            0.6394676
+          ]
+        }
+      },
+      "samples": [
+        {
+          "t": 6,
+          "sourceFrame": 179,
+          "limbs": {
+            "leftHand": {
+              "state": "contact",
+              "target": "a"
+            },
+            "rightHand": {
+              "state": "contact",
+              "target": "a"
+            },
+            "leftFoot": {
+              "state": "contact",
+              "target": "b"
+            },
+            "rightFoot": {
+              "state": "contact",
+              "target": "c"
+            }
+          }
+        },
+        {
+          "t": 10,
+          "sourceFrame": 299,
+          "limbs": {
+            "leftHand": {
+              "state": "contact",
+              "target": "d"
+            },
+            "rightHand": {
+              "state": "contact",
+              "target": "e"
+            },
+            "leftFoot": {
+              "state": "contact",
+              "target": "f"
+            },
+            "rightFoot": {
+              "state": "air"
+            }
+          }
+        },
+        {
+          "t": 14,
+          "sourceFrame": 418,
+          "limbs": {
+            "leftHand": {
+              "state": "occluded"
+            },
+            "rightHand": {
+              "state": "occluded"
+            },
+            "leftFoot": {
+              "state": "contact",
+              "target": "g"
+            },
+            "rightFoot": {
+              "state": "contact",
+              "target": "h"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "P15_V02_T0022",
+      "route": "purple2",
+      "srcAngleForViewing": "CCW 90",
+      "nativeDimensions": [
+        1920,
+        1080
+      ],
+      "sourceSha256": "e84a742caf4b7bc2e9de930ff39d223e957d67052aaa76a320a8f58eeded0119",
+      "holds": {
+        "upper_volume": {
+          "bbox": [
+            0.499349,
+            0.8055556,
+            0.5983073,
+            0.8842593
+          ],
+          "center": [
+            0.5488281,
+            0.8449074
+          ]
+        },
+        "foothold": {
+          "bbox": [
+            0.34375,
+            0.7731481,
+            0.3497396,
+            0.7861111
+          ],
+          "center": [
+            0.3467448,
+            0.7796296
+          ]
+        }
+      },
+      "samples": [
+        {
+          "t": 7,
+          "sourceFrame": 210,
+          "limbs": {
+            "leftHand": {
+              "state": "contact",
+              "target": "upper_volume"
+            },
+            "rightHand": {
+              "state": "occluded"
+            },
+            "leftFoot": {
+              "state": "contact",
+              "target": "foothold"
+            },
+            "rightFoot": {
+              "state": "occluded"
+            }
+          }
+        },
+        {
+          "t": 11,
+          "sourceFrame": 330,
+          "limbs": {
+            "leftHand": {
+              "state": "contact",
+              "target": "upper_volume"
+            },
+            "rightHand": {
+              "state": "contact",
+              "target": "upper_volume"
+            },
+            "leftFoot": {
+              "state": "air"
+            },
+            "rightFoot": {
+              "state": "occluded"
+            }
+          }
+        },
+        {
+          "t": 15,
+          "sourceFrame": 450,
+          "limbs": {
+            "leftHand": {
+              "state": "contact",
+              "target": "upper_volume"
+            },
+            "rightHand": {
+              "state": "occluded"
+            },
+            "leftFoot": {
+              "state": "ambiguous"
+            },
+            "rightFoot": {
+              "state": "occluded"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

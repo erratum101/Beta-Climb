@@ -2,3 +2,5 @@ node_modules
 dist
 backups/
 /.env
+.DS_Store
+__pycache__/

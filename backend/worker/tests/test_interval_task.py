@@ -2,7 +2,7 @@ import asyncio
 import unittest
 from unittest.mock import AsyncMock
 
-from core.tasks.interval_task import IntervalTask, IntervalTaskSettings
+from tasks.interval_task import IntervalTask, IntervalTaskSettings
 
 
 class IntervalTaskForTest(IntervalTask[None]):
@@ -38,7 +38,7 @@ class IntervalTaskTests(unittest.IsolatedAsyncioTestCase):
     async def test_error_does_not_stop_the_task(self):
         func = AsyncMock(side_effect=Exception("Test error"))
         task = IntervalTaskForTest(func)
-        with self.assertLogs("core.tasks.interval_task", level="ERROR"):
+        with self.assertLogs("tasks.interval_task", level="ERROR"):
             await task.start()
             await asyncio.sleep(0.1)
             await task.stop()

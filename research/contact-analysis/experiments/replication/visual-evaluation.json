@@ -1,0 +1,19 @@
+{
+  "reference": "One assistant visually read raw frames without worker predictions, pose, route geometry or Real2Sim labels. The first three entries of the preregistered holdout were inspected at 8, 15 and 22 seconds. Boxes bound visible hold bodies estimated on a 360 x 640 rendering and median wall image. Adjacent frames at +/-0.6 s establish stationarity. A question mark omits uncertain contact, side or hold. Free means visibly swinging away from the wall. These are individual time samples rather than independent events. The reading is not coach ground truth.",
+  "dimensions": [360, 640],
+  "limbs": ["leftHand", "rightHand", "leftFoot", "rightFoot"],
+  "recordings": {
+    "DRuZziTCcro": {
+      "boxes": {"A": [244,355,260,367], "B": [296,373,314,385], "C": [227,418,240,433], "D": [244,418,261,432]},
+      "samples": [[8,"A","?","?","?"],[15,"A","B","?","?"],[22,"?","?","C","D"]]
+    },
+    "DQ3VA8NEakc": {
+      "boxes": {"A": [235,352,247,361], "B": [254,324,265,332], "C": [183,314,195,321], "D": [114,271,129,282], "E": [155,307,166,317]},
+      "samples": [[8,"A","B","free","free"],[15,"C","C","free","free"],[22,"D","E","free","free"]]
+    },
+    "DSScjkZFepM": {
+      "boxes": {"A": [103,398,116,411], "B": [156,354,170,369], "C": [75,435,91,446], "D": [98,247,116,260], "E": [166,425,174,432]},
+      "samples": [[8,"A","?","?","?"],[15,"?","B","C","?"],[22,"?","D","?","E"]]
+    }
+  }
+}

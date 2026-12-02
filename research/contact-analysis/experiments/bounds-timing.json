@@ -1,0 +1,27 @@
+{
+  "p2a_orange": {
+    "identical": true,
+    "beforeSec": 2.3802387079922482,
+    "afterSec": 0.3662073750165291
+  },
+  "p3_orange": {
+    "identical": true,
+    "beforeSec": 1.6121095839771442,
+    "afterSec": 0.48799683299148455
+  },
+  "p4_green": {
+    "identical": true,
+    "beforeSec": 3.7947404999868013,
+    "afterSec": 0.5482130830059759
+  },
+  "p6_orange": {
+    "identical": true,
+    "beforeSec": 2.7579831249895506,
+    "afterSec": 0.2969647500431165
+  },
+  "p7_green": {
+    "identical": true,
+    "beforeSec": 3.2907238750485703,
+    "afterSec": 0.7414768330054358
+  }
+}

@@ -1,0 +1,897 @@
+{
+  "note": "Qualitative visual readings by AI assistants from video frames before looking at predictions or Real2Sim labels. Different short scopes; units are limb by time, not independent contact events.",
+  "recordings": {
+    "Rdk_1sbf8vU": {
+      "current": {
+        "annotation": {
+          "recording": "Rdk_1sbf8vU",
+          "source_url": "https://www.youtube.com/watch?v=Rdk_1sbf8vU",
+          "reference_type": "assistant visual reading of source frames without access to worker or Real2Sim predictions; one annotator",
+          "scope": "Both hands at integer seconds 6 through 12 inclusive. For an unclear moving hand record unknown. Feet outside scope.",
+          "source_dimensions": [
+            360,
+            640
+          ],
+          "boxes_xyxy": {
+            "A": [
+              214,
+              398,
+              224,
+              406
+            ],
+            "B": [
+              255,
+              337,
+              266,
+              347
+            ],
+            "C": [
+              205,
+              328,
+              217,
+              338
+            ],
+            "D": [
+              213,
+              309,
+              225,
+              320
+            ]
+          },
+          "samples": [
+            [
+              6,
+              "A",
+              "B"
+            ],
+            [
+              7,
+              "unknown",
+              "B"
+            ],
+            [
+              8,
+              "C",
+              "B"
+            ],
+            [
+              9,
+              "C",
+              "B"
+            ],
+            [
+              10,
+              "C",
+              "D"
+            ],
+            [
+              11,
+              "C",
+              "D"
+            ],
+            [
+              12,
+              "C",
+              "D"
+            ]
+          ],
+          "measure": "one-to-one assignment of worker hold boxes to reference boxes at IoU >= 0.3; equal hold and limb in active interval at t. Unknown excluded. Left and right are from climber perspective.",
+          "reference_notes": "Back-facing climber, illuminated holds. Box edges traced by eye on nearby unobstructed frames, independent of both models."
+        },
+        "boxBindings": {
+          "D": {
+            "workerHoldId": "h211",
+            "iou": 0.7585349469572767
+          },
+          "B": {
+            "workerHoldId": "h262",
+            "iou": 0.6779255178249235
+          },
+          "C": {
+            "workerHoldId": "h277",
+            "iou": 0.8343529225653934
+          },
+          "A": {
+            "workerHoldId": "h450",
+            "iou": 0.8496807644578449
+          }
+        },
+        "outcomes": {
+          "missed": 6,
+          "unscored": 1,
+          "correct": 7
+        },
+        "samples": [
+          {
+            "time": 6,
+            "limb": "leftHand",
+            "reference": "A",
+            "candidate": "none",
+            "result": "missed"
+          },
+          {
+            "time": 6,
+            "limb": "rightHand",
+            "reference": "B",
+            "candidate": "none",
+            "result": "missed"
+          },
+          {
+            "time": 7,
+            "limb": "leftHand",
+            "reference": "unknown",
+            "candidate": "none",
+            "result": "unscored"
+          },
+          {
+            "time": 7,
+            "limb": "rightHand",
+            "reference": "B",
+            "candidate": "none",
+            "result": "missed"
+          },
+          {
+            "time": 8,
+            "limb": "leftHand",
+            "reference": "C",
+            "candidate": "C",
+            "result": "correct"
+          },
+          {
+            "time": 8,
+            "limb": "rightHand",
+            "reference": "B",
+            "candidate": "none",
+            "result": "missed"
+          },
+          {
+            "time": 9,
+            "limb": "leftHand",
+            "reference": "C",
+            "candidate": "C",
+            "result": "correct"
+          },
+          {
+            "time": 9,
+            "limb": "rightHand",
+            "reference": "B",
+            "candidate": "none",
+            "result": "missed"
+          },
+          {
+            "time": 10,
+            "limb": "leftHand",
+            "reference": "C",
+            "candidate": "C",
+            "result": "correct"
+          },
+          {
+            "time": 10,
+            "limb": "rightHand",
+            "reference": "D",
+            "candidate": "none",
+            "result": "missed"
+          },
+          {
+            "time": 11,
+            "limb": "leftHand",
+            "reference": "C",
+            "candidate": "C",
+            "result": "correct"
+          },
+          {
+            "time": 11,
+            "limb": "rightHand",
+            "reference": "D",
+            "candidate": "D",
+            "result": "correct"
+          },
+          {
+            "time": 12,
+            "limb": "leftHand",
+            "reference": "C",
+            "candidate": "C",
+            "result": "correct"
+          },
+          {
+            "time": 12,
+            "limb": "rightHand",
+            "reference": "D",
+            "candidate": "D",
+            "result": "correct"
+          }
+        ]
+      },
+      "baseline": {
+        "annotation": {
+          "recording": "Rdk_1sbf8vU",
+          "source_url": "https://www.youtube.com/watch?v=Rdk_1sbf8vU",
+          "reference_type": "assistant visual reading of source frames without access to worker or Real2Sim predictions; one annotator",
+          "scope": "Both hands at integer seconds 6 through 12 inclusive. For an unclear moving hand record unknown. Feet outside scope.",
+          "source_dimensions": [
+            360,
+            640
+          ],
+          "boxes_xyxy": {
+            "A": [
+              214,
+              398,
+              224,
+              406
+            ],
+            "B": [
+              255,
+              337,
+              266,
+              347
+            ],
+            "C": [
+              205,
+              328,
+              217,
+              338
+            ],
+            "D": [
+              213,
+              309,
+              225,
+              320
+            ]
+          },
+          "samples": [
+            [
+              6,
+              "A",
+              "B"
+            ],
+            [
+              7,
+              "unknown",
+              "B"
+            ],
+            [
+              8,
+              "C",
+              "B"
+            ],
+            [
+              9,
+              "C",
+              "B"
+            ],
+            [
+              10,
+              "C",
+              "D"
+            ],
+            [
+              11,
+              "C",
+              "D"
+            ],
+            [
+              12,
+              "C",
+              "D"
+            ]
+          ],
+          "measure": "one-to-one assignment of worker hold boxes to reference boxes at IoU >= 0.3; equal hold and limb in active interval at t. Unknown excluded. Left and right are from climber perspective.",
+          "reference_notes": "Back-facing climber, illuminated holds. Box edges traced by eye on nearby unobstructed frames, independent of both models."
+        },
+        "boxBindings": {
+          "D": {
+            "workerHoldId": "h164",
+            "iou": 0.7515922385917411
+          },
+          "B": {
+            "workerHoldId": "h183",
+            "iou": 0.7107469090592177
+          },
+          "C": {
+            "workerHoldId": "h186",
+            "iou": 0.824993463508902
+          },
+          "A": {
+            "workerHoldId": "h314",
+            "iou": 0.325412663905148
+          }
+        },
+        "outcomes": {
+          "correct": 8,
+          "unscored": 1,
+          "missed": 5
+        },
+        "samples": [
+          {
+            "time": 6,
+            "limb": "leftHand",
+            "reference": "A",
+            "candidate": "A",
+            "result": "correct"
+          },
+          {
+            "time": 6,
+            "limb": "rightHand",
+            "reference": "B",
+            "candidate": "B",
+            "result": "correct"
+          },
+          {
+            "time": 7,
+            "limb": "leftHand",
+            "reference": "unknown",
+            "candidate": "none",
+            "result": "unscored"
+          },
+          {
+            "time": 7,
+            "limb": "rightHand",
+            "reference": "B",
+            "candidate": "B",
+            "result": "correct"
+          },
+          {
+            "time": 8,
+            "limb": "leftHand",
+            "reference": "C",
+            "candidate": "C",
+            "result": "correct"
+          },
+          {
+            "time": 8,
+            "limb": "rightHand",
+            "reference": "B",
+            "candidate": "none",
+            "result": "missed"
+          },
+          {
+            "time": 9,
+            "limb": "leftHand",
+            "reference": "C",
+            "candidate": "C",
+            "result": "correct"
+          },
+          {
+            "time": 9,
+            "limb": "rightHand",
+            "reference": "B",
+            "candidate": "none",
+            "result": "missed"
+          },
+          {
+            "time": 10,
+            "limb": "leftHand",
+            "reference": "C",
+            "candidate": "C",
+            "result": "correct"
+          },
+          {
+            "time": 10,
+            "limb": "rightHand",
+            "reference": "D",
+            "candidate": "none",
+            "result": "missed"
+          },
+          {
+            "time": 11,
+            "limb": "leftHand",
+            "reference": "C",
+            "candidate": "C",
+            "result": "correct"
+          },
+          {
+            "time": 11,
+            "limb": "rightHand",
+            "reference": "D",
+            "candidate": "none",
+            "result": "missed"
+          },
+          {
+            "time": 12,
+            "limb": "leftHand",
+            "reference": "C",
+            "candidate": "C",
+            "result": "correct"
+          },
+          {
+            "time": 12,
+            "limb": "rightHand",
+            "reference": "D",
+            "candidate": "none",
+            "result": "missed"
+          }
+        ]
+      },
+      "annotationSha256": "976c47c11b330b58a70af255bcfebb40dd19a480d34a22241ce042b54e0a6b58"
+    },
+    "DR7P_B5EcPL": {
+      "annotation": {
+        "clip": "DR7P_B5EcPL",
+        "width": 360,
+        "height": 640,
+        "fps": 30,
+        "protocol": "Independent single-observer visual labels from source RGB only. Evaluate all four limbs at integer seconds 6 through 12, fixed before any predictions. Do not interpolate labels between samples. The observer used neighboring video frames to identify resting support and physical left/right. These are snapshots, not event intervals. A capital letter is a positive named hold, 'free' is visible transit without hold, '?' is uncertain/occluded and excluded. Hold coordinates are XYXY pixels in the source image. Single-observer annotations are provisional.",
+        "boxes": {
+          "A": [
+            116,
+            348,
+            133,
+            360
+          ],
+          "B": [
+            200,
+            339,
+            219,
+            357
+          ],
+          "C": [
+            207,
+            269,
+            228,
+            285
+          ],
+          "D": [
+            255,
+            415,
+            265,
+            423
+          ],
+          "E": [
+            104,
+            497,
+            111,
+            504
+          ]
+        },
+        "limb_order": [
+          "leftHand",
+          "rightHand",
+          "leftFoot",
+          "rightFoot"
+        ],
+        "labels": {
+          "6": [
+            "A",
+            "free",
+            "?",
+            "E"
+          ],
+          "7": [
+            "A",
+            "B",
+            "free",
+            "free"
+          ],
+          "8": [
+            "A",
+            "B",
+            "?",
+            "D"
+          ],
+          "9": [
+            "A",
+            "C",
+            "?",
+            "D"
+          ],
+          "10": [
+            "A",
+            "C",
+            "free",
+            "D"
+          ],
+          "11": [
+            "?",
+            "C",
+            "free",
+            "?"
+          ],
+          "12": [
+            "?",
+            "C",
+            "?",
+            "D"
+          ]
+        },
+        "scoring": "One-to-one ground-truth box to detector box association with IoU >= .30. Count the emitted tentative interval on the sampled video time, using [startSec,endSec). Absence of emitted events is 'free'. A prediction on any unmatched detected hold remains an incorrect hold. Report both positive-hold matches and free-state matches, plus total judged observations and unknown count."
+      },
+      "current": {
+        "clip": "DR7P_B5EcPL",
+        "outcomes": {
+          "hold_correct": 6,
+          "free_correct": 5,
+          "unknown": 7,
+          "hold_wrong": 10
+        },
+        "byLimb": {
+          "leftHand": {
+            "hold_correct": 3,
+            "hold_wrong": 2
+          },
+          "rightHand": {
+            "free_correct": 1,
+            "hold_wrong": 6
+          },
+          "rightFoot": {
+            "hold_wrong": 2,
+            "free_correct": 1,
+            "hold_correct": 3
+          },
+          "leftFoot": {
+            "free_correct": 3
+          }
+        },
+        "mapping": {
+          "A": {
+            "bestIoU": 0.7760644277937699,
+            "assigned": "h178"
+          },
+          "B": {
+            "bestIoU": 0.8091852367433715,
+            "assigned": "h62"
+          },
+          "C": {
+            "bestIoU": 0.8130991518567418,
+            "assigned": "h53"
+          },
+          "D": {
+            "bestIoU": 0.7652824835112229,
+            "assigned": "h167"
+          },
+          "E": {
+            "bestIoU": 0.5211977606112926,
+            "assigned": "h362"
+          }
+        },
+        "observations": [
+          {
+            "t": 6.0,
+            "limb": "leftHand",
+            "reference": "A",
+            "prediction": "A",
+            "result": "hold_correct"
+          },
+          {
+            "t": 6.0,
+            "limb": "rightHand",
+            "reference": "free",
+            "prediction": "free",
+            "result": "free_correct"
+          },
+          {
+            "t": 6.0,
+            "limb": "rightFoot",
+            "reference": "E",
+            "prediction": "free",
+            "result": "hold_wrong"
+          },
+          {
+            "t": 7.0,
+            "limb": "leftHand",
+            "reference": "A",
+            "prediction": "A",
+            "result": "hold_correct"
+          },
+          {
+            "t": 7.0,
+            "limb": "rightHand",
+            "reference": "B",
+            "prediction": "free",
+            "result": "hold_wrong"
+          },
+          {
+            "t": 7.0,
+            "limb": "leftFoot",
+            "reference": "free",
+            "prediction": "free",
+            "result": "free_correct"
+          },
+          {
+            "t": 7.0,
+            "limb": "rightFoot",
+            "reference": "free",
+            "prediction": "free",
+            "result": "free_correct"
+          },
+          {
+            "t": 8.0,
+            "limb": "leftHand",
+            "reference": "A",
+            "prediction": "A",
+            "result": "hold_correct"
+          },
+          {
+            "t": 8.0,
+            "limb": "rightHand",
+            "reference": "B",
+            "prediction": "free",
+            "result": "hold_wrong"
+          },
+          {
+            "t": 8.0,
+            "limb": "rightFoot",
+            "reference": "D",
+            "prediction": "D",
+            "result": "hold_correct"
+          },
+          {
+            "t": 9.0,
+            "limb": "leftHand",
+            "reference": "A",
+            "prediction": "free",
+            "result": "hold_wrong"
+          },
+          {
+            "t": 9.0,
+            "limb": "rightHand",
+            "reference": "C",
+            "prediction": "free",
+            "result": "hold_wrong"
+          },
+          {
+            "t": 9.0,
+            "limb": "rightFoot",
+            "reference": "D",
+            "prediction": "D",
+            "result": "hold_correct"
+          },
+          {
+            "t": 10.0,
+            "limb": "leftHand",
+            "reference": "A",
+            "prediction": "free",
+            "result": "hold_wrong"
+          },
+          {
+            "t": 10.0,
+            "limb": "rightHand",
+            "reference": "C",
+            "prediction": "free",
+            "result": "hold_wrong"
+          },
+          {
+            "t": 10.0,
+            "limb": "leftFoot",
+            "reference": "free",
+            "prediction": "free",
+            "result": "free_correct"
+          },
+          {
+            "t": 10.0,
+            "limb": "rightFoot",
+            "reference": "D",
+            "prediction": "D",
+            "result": "hold_correct"
+          },
+          {
+            "t": 11.0,
+            "limb": "rightHand",
+            "reference": "C",
+            "prediction": "free",
+            "result": "hold_wrong"
+          },
+          {
+            "t": 11.0,
+            "limb": "leftFoot",
+            "reference": "free",
+            "prediction": "free",
+            "result": "free_correct"
+          },
+          {
+            "t": 12.0,
+            "limb": "rightHand",
+            "reference": "C",
+            "prediction": "free",
+            "result": "hold_wrong"
+          },
+          {
+            "t": 12.0,
+            "limb": "rightFoot",
+            "reference": "D",
+            "prediction": "free",
+            "result": "hold_wrong"
+          }
+        ]
+      },
+      "baseline": {
+        "clip": "DR7P_B5EcPL",
+        "outcomes": {
+          "hold_correct": 6,
+          "free_correct": 5,
+          "unknown": 7,
+          "hold_wrong": 10
+        },
+        "byLimb": {
+          "leftHand": {
+            "hold_correct": 3,
+            "hold_wrong": 2
+          },
+          "rightHand": {
+            "free_correct": 1,
+            "hold_wrong": 6
+          },
+          "rightFoot": {
+            "hold_wrong": 2,
+            "free_correct": 1,
+            "hold_correct": 3
+          },
+          "leftFoot": {
+            "free_correct": 3
+          }
+        },
+        "mapping": {
+          "A": {
+            "bestIoU": 0.7740997845116668,
+            "assigned": "h130"
+          },
+          "B": {
+            "bestIoU": 0.8053138511305231,
+            "assigned": "h112"
+          },
+          "C": {
+            "bestIoU": 0.8149391326152946,
+            "assigned": "h344"
+          },
+          "D": {
+            "bestIoU": 0.7689958644246621,
+            "assigned": "h123"
+          },
+          "E": {
+            "bestIoU": 0.0,
+            "assigned": null
+          }
+        },
+        "observations": [
+          {
+            "t": 6.0,
+            "limb": "leftHand",
+            "reference": "A",
+            "prediction": "A",
+            "result": "hold_correct"
+          },
+          {
+            "t": 6.0,
+            "limb": "rightHand",
+            "reference": "free",
+            "prediction": "free",
+            "result": "free_correct"
+          },
+          {
+            "t": 6.0,
+            "limb": "rightFoot",
+            "reference": "E",
+            "prediction": "free",
+            "result": "hold_wrong"
+          },
+          {
+            "t": 7.0,
+            "limb": "leftHand",
+            "reference": "A",
+            "prediction": "A",
+            "result": "hold_correct"
+          },
+          {
+            "t": 7.0,
+            "limb": "rightHand",
+            "reference": "B",
+            "prediction": "free",
+            "result": "hold_wrong"
+          },
+          {
+            "t": 7.0,
+            "limb": "leftFoot",
+            "reference": "free",
+            "prediction": "free",
+            "result": "free_correct"
+          },
+          {
+            "t": 7.0,
+            "limb": "rightFoot",
+            "reference": "free",
+            "prediction": "free",
+            "result": "free_correct"
+          },
+          {
+            "t": 8.0,
+            "limb": "leftHand",
+            "reference": "A",
+            "prediction": "A",
+            "result": "hold_correct"
+          },
+          {
+            "t": 8.0,
+            "limb": "rightHand",
+            "reference": "B",
+            "prediction": "free",
+            "result": "hold_wrong"
+          },
+          {
+            "t": 8.0,
+            "limb": "rightFoot",
+            "reference": "D",
+            "prediction": "D",
+            "result": "hold_correct"
+          },
+          {
+            "t": 9.0,
+            "limb": "leftHand",
+            "reference": "A",
+            "prediction": "free",
+            "result": "hold_wrong"
+          },
+          {
+            "t": 9.0,
+            "limb": "rightHand",
+            "reference": "C",
+            "prediction": "free",
+            "result": "hold_wrong"
+          },
+          {
+            "t": 9.0,
+            "limb": "rightFoot",
+            "reference": "D",
+            "prediction": "D",
+            "result": "hold_correct"
+          },
+          {
+            "t": 10.0,
+            "limb": "leftHand",
+            "reference": "A",
+            "prediction": "free",
+            "result": "hold_wrong"
+          },
+          {
+            "t": 10.0,
+            "limb": "rightHand",
+            "reference": "C",
+            "prediction": "other",
+            "result": "hold_wrong"
+          },
+          {
+            "t": 10.0,
+            "limb": "leftFoot",
+            "reference": "free",
+            "prediction": "free",
+            "result": "free_correct"
+          },
+          {
+            "t": 10.0,
+            "limb": "rightFoot",
+            "reference": "D",
+            "prediction": "D",
+            "result": "hold_correct"
+          },
+          {
+            "t": 11.0,
+            "limb": "rightHand",
+            "reference": "C",
+            "prediction": "free",
+            "result": "hold_wrong"
+          },
+          {
+            "t": 11.0,
+            "limb": "leftFoot",
+            "reference": "free",
+            "prediction": "free",
+            "result": "free_correct"
+          },
+          {
+            "t": 12.0,
+            "limb": "rightHand",
+            "reference": "C",
+            "prediction": "free",
+            "result": "hold_wrong"
+          },
+          {
+            "t": 12.0,
+            "limb": "rightFoot",
+            "reference": "D",
+            "prediction": "free",
+            "result": "hold_wrong"
+          }
+        ]
+      },
+      "annotationSha256": "0ad5bb89a70e222b5c4d27fdf58baff72371458b0cb49de296000569163178d0"
+    }
+  }
+}

@@ -1,23 +1,21 @@
 import json
-import os
 import unittest
-from unittest.mock import patch
 
 import httpx
+from pydantic import SecretStr
 
-from service.llm import ElizaChatClient, LLMError
+from infrastructure.eliza import ElizaChatClient, ElizaSettings
+from service.llm import LLMError
 
 
 class ElizaChatClientTests(unittest.IsolatedAsyncioTestCase):
-    async def asyncSetUp(self):
-        env = patch.dict(os.environ, {"MEMORY_ELIZA_OAUTH_TOKEN": "mock-token"}, clear=True)
-        env.start()
-        self.addCleanup(env.stop)
-
-    def client(self, handler):
+    def client(self, handler, *, url="https://api.eliza.yandex.net/raw/zai/v1/chat/completions",
+               model="glm-5.3-flash", reasoning_effort="low"):
         http = httpx.AsyncClient(transport=httpx.MockTransport(handler), follow_redirects=True)
         self.addAsyncCleanup(http.aclose)
-        return ElizaChatClient(http)
+        settings = ElizaSettings(url=url, model=model, reasoning_effort=reasoning_effort,
+                                 oauth_token=SecretStr("mock-token"))
+        return ElizaChatClient(http, settings)
 
     async def test_completion(self):
         messages = [{"role": "user", "content": "Hello"}]
@@ -51,9 +49,9 @@ class ElizaChatClientTests(unittest.IsolatedAsyncioTestCase):
             "http://api.eliza.yandex.net/chat",
             "https://api.eliza.yandex.net:8443/chat",
         ]:
-            with self.subTest(url=bad_url), patch.dict(os.environ, {"LLM__URL": bad_url}):
+            with self.subTest(url=bad_url):
                 with self.assertRaises(LLMError):
-                    self.client(lambda request: self.fail("Request should never be sent"))
+                    self.client(lambda request: self.fail("Request should never be sent"), url=bad_url)
 
     async def test_failure_classification(self):
         for status, retryable in [(401, False), (429, True), (503, True)]:
@@ -83,8 +81,8 @@ class ElizaChatClientTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(request.headers["Authorization"], "Bearer mock-token")
             return httpx.Response(200, json={"choices": [{"finish_reason": "stop", "message": {"content": "ok"}}]})
 
-        with patch.dict(os.environ, {"LLM__URL": url, "LLM__MODEL": "alternative-model"}):
-            self.assertEqual(await self.client(handler).complete([]), "ok")
+        client = self.client(handler, url=url, model="alternative-model")
+        self.assertEqual(await client.complete([]), "ok")
 
     async def test_reasoning_effort_only_applies_to_supported_model_and_provider(self):
         route = "https://api.eliza.yandex.net/raw"
@@ -102,7 +100,7 @@ class ElizaChatClientTests(unittest.IsolatedAsyncioTestCase):
                     self.assertEqual(payload["reasoning_effort"], expected)
                 return httpx.Response(200, json={"choices": [{"finish_reason": "stop", "message": {"content": "ok"}}]})
 
-            settings = {"LLM__URL": f"{route}/{provider}/v1/chat/completions", "LLM__MODEL": model,
-                        "LLM__REASONING_EFFORT": effort}
-            with self.subTest(provider=provider, model=model, effort=effort), patch.dict(os.environ, settings):
-                self.assertEqual(await self.client(handler).complete([]), "ok")
+            with self.subTest(provider=provider, model=model, effort=effort):
+                client = self.client(handler, url=f"{route}/{provider}/v1/chat/completions",
+                                     model=model, reasoning_effort=effort)
+                self.assertEqual(await client.complete([]), "ok")

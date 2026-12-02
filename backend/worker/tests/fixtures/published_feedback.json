@@ -1,0 +1,74 @@
+{
+  "durationSec": 9,
+  "holds": [
+    {
+      "id": "h1",
+      "x": 0.5,
+      "y": 0.3,
+      "polygon": [
+        [
+          0.45,
+          0.3
+        ],
+        [
+          0.5,
+          0.3
+        ],
+        [
+          0.45,
+          0.4
+        ]
+      ]
+    }
+  ],
+  "route": {
+    "status": "unknown"
+  },
+  "moments": [
+    {
+      "id": "moment-1",
+      "category": "sequence",
+      "title": "Подготовка к движению влево",
+      "timeSec": 3.2,
+      "startSec": 3.2,
+      "endSec": 5.4,
+      "problem": "Направление корпуса может помочь с подготовкой перехода.",
+      "happened": "От первого до последнего видимого кадра центр таза сместился влево на 3% ширины кадра и вниз на 5% высоты кадра.",
+      "action": "Сравни положение корпуса перед переходом в следующей попытке.",
+      "primary": true,
+      "holdIds": [],
+      "evidenceIds": [
+        "window-1"
+      ],
+      "anchorObservation": {
+        "field": "hipCenterInImage",
+        "value": {
+          "firstXY": [
+            0.64,
+            0.4
+          ],
+          "lastXY": [
+            0.61,
+            0.45
+          ],
+          "visibleSamples": 20
+        }
+      },
+      "principleIds": [
+        "prepare_lateral_reach"
+      ],
+      "sources": [
+        {
+          "id": "balance",
+          "author": "Andrew Shelley, Climb Strong",
+          "title": "Fundamental Skills: Precision, Execution, and Balance",
+          "url": "https://www.climbstrong.com/resource-posts/fundamental-skills-precision-execution-and-balance"
+        }
+      ]
+    }
+  ],
+  "primaryAction": "Сравни положение корпуса перед переходом в следующей попытке.",
+  "limitations": [
+    "Цвет трассы неизвестен."
+  ]
+}

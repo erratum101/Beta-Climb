@@ -1,0 +1,243 @@
+{
+  "total": {
+    "all": {
+      "tp": 148,
+      "fp": 67,
+      "fn": 72,
+      "precision": 0.6883720930232559,
+      "recall": 0.6727272727272727,
+      "f1": 0.6804597701149425,
+      "macro_clip_f1": 0.6791060925867994
+    },
+    "hands": {
+      "tp": 82,
+      "fp": 55,
+      "fn": 28,
+      "precision": 0.5985401459854015,
+      "recall": 0.7454545454545455,
+      "f1": 0.6639676113360324,
+      "macro_clip_f1": 0.6597272559481863
+    },
+    "feet": {
+      "tp": 66,
+      "fp": 12,
+      "fn": 44,
+      "precision": 0.8461538461538461,
+      "recall": 0.6,
+      "f1": 0.7021276595744681,
+      "macro_clip_f1": 0.7146176094959057
+    }
+  },
+  "clips": {
+    "p1_orange": {
+      "all": {
+        "tp": 18,
+        "fp": 23,
+        "fn": 11,
+        "precision": 0.43902439024390244,
+        "recall": 0.6206896551724138,
+        "f1": 0.5142857142857142
+      },
+      "hands": {
+        "tp": 9,
+        "fp": 17,
+        "fn": 7,
+        "precision": 0.34615384615384615,
+        "recall": 0.5625,
+        "f1": 0.4285714285714286
+      },
+      "feet": {
+        "tp": 9,
+        "fp": 6,
+        "fn": 4,
+        "precision": 0.6,
+        "recall": 0.6923076923076923,
+        "f1": 0.6428571428571429
+      },
+      "stageSeconds": {
+        "prepare_video": 1.978,
+        "detect_holds": 3.594,
+        "segment_holds": 5.975,
+        "track_pose": 37.987,
+        "match_contacts": 0.939,
+        "infer_route": 0.886,
+        "find_episodes": 0.769
+      }
+    },
+    "p1_green": {
+      "all": {
+        "tp": 18,
+        "fp": 7,
+        "fn": 8,
+        "precision": 0.72,
+        "recall": 0.6923076923076923,
+        "f1": 0.7058823529411765
+      },
+      "hands": {
+        "tp": 9,
+        "fp": 7,
+        "fn": 5,
+        "precision": 0.5625,
+        "recall": 0.6428571428571429,
+        "f1": 0.6000000000000001
+      },
+      "feet": {
+        "tp": 9,
+        "fp": 0,
+        "fn": 3,
+        "precision": 1.0,
+        "recall": 0.75,
+        "f1": 0.8571428571428571
+      },
+      "stageSeconds": {
+        "prepare_video": 1.708,
+        "detect_holds": 3.139,
+        "segment_holds": 5.84,
+        "track_pose": 38.013,
+        "match_contacts": 0.841,
+        "infer_route": 0.803,
+        "find_episodes": 0.851
+      }
+    },
+    "p9_orange": {
+      "all": {
+        "tp": 25,
+        "fp": 7,
+        "fn": 19,
+        "precision": 0.78125,
+        "recall": 0.5681818181818182,
+        "f1": 0.6578947368421052
+      },
+      "hands": {
+        "tp": 15,
+        "fp": 6,
+        "fn": 4,
+        "precision": 0.7142857142857143,
+        "recall": 0.7894736842105263,
+        "f1": 0.7500000000000001
+      },
+      "feet": {
+        "tp": 10,
+        "fp": 1,
+        "fn": 15,
+        "precision": 0.9090909090909091,
+        "recall": 0.4,
+        "f1": 0.5555555555555556
+      },
+      "stageSeconds": {
+        "prepare_video": 1.587,
+        "detect_holds": 3.075,
+        "segment_holds": 6.006,
+        "track_pose": 33.597,
+        "match_contacts": 0.98,
+        "infer_route": 0.883,
+        "find_episodes": 0.82
+      }
+    },
+    "p9_green": {
+      "all": {
+        "tp": 31,
+        "fp": 8,
+        "fn": 12,
+        "precision": 0.7948717948717948,
+        "recall": 0.7209302325581395,
+        "f1": 0.7560975609756098
+      },
+      "hands": {
+        "tp": 17,
+        "fp": 8,
+        "fn": 6,
+        "precision": 0.68,
+        "recall": 0.7391304347826086,
+        "f1": 0.7083333333333334
+      },
+      "feet": {
+        "tp": 14,
+        "fp": 0,
+        "fn": 6,
+        "precision": 1.0,
+        "recall": 0.7,
+        "f1": 0.8235294117647058
+      },
+      "stageSeconds": {
+        "prepare_video": 1.68,
+        "detect_holds": 3.013,
+        "segment_holds": 5.632,
+        "track_pose": 37.468,
+        "match_contacts": 0.928,
+        "infer_route": 0.826,
+        "find_episodes": 0.834
+      }
+    },
+    "p10_orange": {
+      "all": {
+        "tp": 29,
+        "fp": 12,
+        "fn": 14,
+        "precision": 0.7073170731707317,
+        "recall": 0.6744186046511628,
+        "f1": 0.6904761904761904
+      },
+      "hands": {
+        "tp": 16,
+        "fp": 8,
+        "fn": 4,
+        "precision": 0.6666666666666666,
+        "recall": 0.8,
+        "f1": 0.7272727272727272
+      },
+      "feet": {
+        "tp": 13,
+        "fp": 4,
+        "fn": 10,
+        "precision": 0.7647058823529411,
+        "recall": 0.5652173913043478,
+        "f1": 0.65
+      },
+      "stageSeconds": {
+        "prepare_video": 1.755,
+        "detect_holds": 3.218,
+        "segment_holds": 5.832,
+        "track_pose": 36.24,
+        "match_contacts": 1.013,
+        "infer_route": 0.823,
+        "find_episodes": 0.838
+      }
+    },
+    "p10_green": {
+      "all": {
+        "tp": 27,
+        "fp": 10,
+        "fn": 8,
+        "precision": 0.7297297297297297,
+        "recall": 0.7714285714285715,
+        "f1": 0.75
+      },
+      "hands": {
+        "tp": 16,
+        "fp": 9,
+        "fn": 2,
+        "precision": 0.64,
+        "recall": 0.8888888888888888,
+        "f1": 0.7441860465116279
+      },
+      "feet": {
+        "tp": 11,
+        "fp": 1,
+        "fn": 6,
+        "precision": 0.9166666666666666,
+        "recall": 0.6470588235294118,
+        "f1": 0.7586206896551724
+      },
+      "stageSeconds": {
+        "prepare_video": 1.617,
+        "detect_holds": 3.036,
+        "segment_holds": 5.149,
+        "track_pose": 37.412,
+        "match_contacts": 0.862,
+        "infer_route": 0.759,
+        "find_episodes": 0.774
+      }
+    }
+  }
+}

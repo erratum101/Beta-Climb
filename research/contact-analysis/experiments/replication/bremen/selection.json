@@ -1,0 +1,791 @@
+{
+  "source": "https://www.informatik.uni-bremen.de/zavi-datasets/info.html",
+  "archive": "https://www.informatik.uni-bremen.de/zavi-datasets/Boulder.zip",
+  "selector": "Exclude the previous eight recordings; restrict Validset, camera setup V01/V02, four optical marker CSVs and calibrated camera, compressed video 8\u201334 MB. For each person take eight lowest SHA256(beta-vertical-2026-11-28/ + trial directory). In participant order, retain trials with four ground-truth flags and end_time < 59 s, choose least-represented route, then least-represented wall, then hash. No model results supplied.",
+  "candidates": 436,
+  "eligibleParticipants": 23,
+  "rows": [
+    {
+      "id": "P02_V01_T0007",
+      "member": "BaVI_OA_Dataset/Validset/P02/V01/trials/T0007/video_synched.mp4",
+      "metadata": {
+        "TrackID": "black1",
+        "ground_truth_available": 1,
+        "video_available": 1,
+        "completed": 1,
+        "data_mask": {
+          "hip": 1,
+          "left_foot": 1,
+          "left_hand": 1,
+          "right_foot": 1,
+          "right_hand": 1
+        },
+        "ground_truth_mask": {
+          "hip": 1,
+          "left_foot": 1,
+          "left_hand": 1,
+          "right_foot": 1,
+          "right_hand": 1
+        },
+        "has_outliers": {
+          "hip": 0,
+          "left_foot": 0,
+          "left_hand": 0,
+          "right_foot": 1,
+          "right_hand": 1
+        },
+        "start_time": 3.667400146696006,
+        "descent_time": -0.03334000133360005,
+        "end_time": 20.204040808161633
+      }
+    },
+    {
+      "id": "P04_V02_T0017",
+      "member": "BaVI_OA_Dataset/Validset/P04/V02/trials/T0017/video_synched.mp4",
+      "metadata": {
+        "TrackID": "black2",
+        "ground_truth_available": 1,
+        "video_available": 1,
+        "completed": 1,
+        "data_mask": {
+          "hip": 1,
+          "left_foot": 1,
+          "left_hand": 1,
+          "right_foot": 1,
+          "right_hand": 1
+        },
+        "ground_truth_mask": {
+          "hip": 1,
+          "left_foot": 1,
+          "left_hand": 1,
+          "right_foot": 1,
+          "right_hand": 1
+        },
+        "has_outliers": {
+          "hip": 0,
+          "left_foot": 0,
+          "left_hand": 0,
+          "right_foot": 0,
+          "right_hand": 0
+        },
+        "start_time": 11.211512717536815,
+        "descent_time": -0.03346720214190094,
+        "end_time": 16.365461847389557
+      }
+    },
+    {
+      "id": "P06_V02_T0016",
+      "member": "BaVI_OA_Dataset/Validset/P06/V02/trials/T0016/video_synched.mp4",
+      "metadata": {
+        "TrackID": "blue2",
+        "ground_truth_available": 1,
+        "video_available": 1,
+        "completed": 1,
+        "data_mask": {
+          "hip": 1,
+          "left_foot": 1,
+          "left_hand": 1,
+          "right_foot": 1,
+          "right_hand": 1
+        },
+        "ground_truth_mask": {
+          "hip": 1,
+          "left_foot": 1,
+          "left_hand": 1,
+          "right_foot": 1,
+          "right_hand": 1
+        },
+        "has_outliers": {
+          "hip": 0,
+          "left_foot": 1,
+          "left_hand": 0,
+          "right_foot": 0,
+          "right_hand": 0
+        },
+        "start_time": 1.900506801813817,
+        "descent_time": 16.304347826086957,
+        "end_time": 26.97385969591891
+      }
+    },
+    {
+      "id": "P14_V01_T0002",
+      "member": "BaVI_OA_Dataset/Validset/P14/V01/trials/T0002/video_synched.mp4",
+      "metadata": {
+        "TrackID": "green1",
+        "ground_truth_available": 1,
+        "video_available": 1,
+        "completed": 1,
+        "data_mask": {
+          "hip": 1,
+          "left_foot": 1,
+          "left_hand": 1,
+          "right_foot": 1,
+          "right_hand": 1
+        },
+        "ground_truth_mask": {
+          "hip": 1,
+          "left_foot": 1,
+          "left_hand": 1,
+          "right_foot": 1,
+          "right_hand": 1
+        },
+        "has_outliers": {
+          "hip": 0,
+          "left_foot": 0,
+          "left_hand": 0,
+          "right_foot": 0,
+          "right_hand": 0
+        },
+        "start_time": 2.5499540172226403,
+        "descent_time": 10.994064041468105,
+        "end_time": 16.3865897500209
+      }
+    },
+    {
+      "id": "P15_V02_T0022",
+      "member": "BaVI_OA_Dataset/Validset/P15/V02/trials/T0022/video_synched.mp4",
+      "metadata": {
+        "TrackID": "purple2",
+        "ground_truth_available": 1,
+        "video_available": 1,
+        "completed": 1,
+        "data_mask": {
+          "hip": 1,
+          "left_foot": 1,
+          "left_hand": 1,
+          "right_foot": 1,
+          "right_hand": 1
+        },
+        "ground_truth_mask": {
+          "hip": 1,
+          "left_foot": 1,
+          "left_hand": 1,
+          "right_foot": 1,
+          "right_hand": 1
+        },
+        "has_outliers": {
+          "hip": 0,
+          "left_foot": 0,
+          "left_hand": 0,
+          "right_foot": 0,
+          "right_hand": 0
+        },
+        "start_time": 3.7012337445815273,
+        "descent_time": 18.606202067355785,
+        "end_time": 31.377125708569526
+      }
+    },
+    {
+      "id": "P16_V01_T0012",
+      "member": "BaVI_OA_Dataset/Validset/P16/V01/trials/T0012/video_synched.mp4",
+      "metadata": {
+        "TrackID": "yellow1",
+        "ground_truth_available": 1,
+        "video_available": 1,
+        "completed": 1,
+        "data_mask": {
+          "hip": 1,
+          "left_foot": 1,
+          "left_hand": 1,
+          "right_foot": 1,
+          "right_hand": 1
+        },
+        "ground_truth_mask": {
+          "hip": 1,
+          "left_foot": 1,
+          "left_hand": 1,
+          "right_foot": 1,
+          "right_hand": 1
+        },
+        "has_outliers": {
+          "hip": 0,
+          "left_foot": 0,
+          "left_hand": 0,
+          "right_foot": 1,
+          "right_hand": 0
+        },
+        "start_time": 3.567855951983995,
+        "descent_time": 11.370456818939648,
+        "end_time": 17.172390796932312
+      }
+    },
+    {
+      "id": "P19_V01_T0004",
+      "member": "BaVI_OA_Dataset/Validset/P19/V01/trials/T0004/video_synched.mp4",
+      "metadata": {
+        "TrackID": "blue1",
+        "ground_truth_available": 1,
+        "video_available": 1,
+        "completed": 1,
+        "data_mask": {
+          "hip": 1,
+          "left_foot": 1,
+          "left_hand": 1,
+          "right_foot": 1,
+          "right_hand": 1
+        },
+        "ground_truth_mask": {
+          "hip": 1,
+          "left_foot": 1,
+          "left_hand": 1,
+          "right_foot": 1,
+          "right_hand": 1
+        },
+        "has_outliers": {
+          "hip": 0,
+          "left_foot": 0,
+          "left_hand": 0,
+          "right_foot": 0,
+          "right_hand": 0
+        },
+        "start_time": 4.640856258884522,
+        "descent_time": 33.656660255874236,
+        "end_time": 43.60732502717619
+      }
+    },
+    {
+      "id": "P23_V01_T0015",
+      "member": "BaVI_OA_Dataset/Validset/P23/V01/trials/T0015/video_synched.mp4",
+      "metadata": {
+        "TrackID": "purple1",
+        "ground_truth_available": 1,
+        "video_available": 1,
+        "completed": 1,
+        "data_mask": {
+          "hip": 1,
+          "left_foot": 1,
+          "left_hand": 1,
+          "right_foot": 1,
+          "right_hand": 1
+        },
+        "ground_truth_mask": {
+          "hip": 1,
+          "left_foot": 1,
+          "left_hand": 1,
+          "right_foot": 1,
+          "right_hand": 1
+        },
+        "has_outliers": {
+          "hip": 0,
+          "left_foot": 0,
+          "left_hand": 0,
+          "right_foot": 0,
+          "right_hand": 0
+        },
+        "start_time": 2.3832420454070324,
+        "descent_time": 14.341263536396704,
+        "end_time": 22.703516327298573
+      }
+    },
+    {
+      "id": "P24_V02_T0057",
+      "member": "BaVI_OA_Dataset/Validset/P24/V02/trials/T0057/video_synched.mp4",
+      "metadata": {
+        "TrackID": "blue2",
+        "ground_truth_available": 1,
+        "video_available": 1,
+        "completed": 1,
+        "data_mask": {
+          "hip": 1,
+          "left_foot": 1,
+          "left_hand": 1,
+          "right_foot": 1,
+          "right_hand": 1
+        },
+        "ground_truth_mask": {
+          "hip": 1,
+          "left_foot": 1,
+          "left_hand": 1,
+          "right_foot": 1,
+          "right_hand": 1
+        },
+        "has_outliers": {
+          "hip": 0,
+          "left_foot": 1,
+          "left_hand": 0,
+          "right_foot": 0,
+          "right_hand": 1
+        },
+        "start_time": 1.0338847385272145,
+        "descent_time": 21.47812166488794,
+        "end_time": 29.115528281750265
+      }
+    },
+    {
+      "id": "P25_V02_T0032",
+      "member": "BaVI_OA_Dataset/Validset/P25/V02/trials/T0032/video_synched.mp4",
+      "metadata": {
+        "TrackID": "yellow2",
+        "ground_truth_available": 1,
+        "video_available": 1,
+        "completed": 1,
+        "data_mask": {
+          "hip": 1,
+          "left_foot": 1,
+          "left_hand": 1,
+          "right_foot": 1,
+          "right_hand": 1
+        },
+        "ground_truth_mask": {
+          "hip": 1,
+          "left_foot": 1,
+          "left_hand": 1,
+          "right_foot": 1,
+          "right_hand": 1
+        },
+        "has_outliers": {
+          "hip": 0,
+          "left_foot": 0,
+          "left_hand": 0,
+          "right_foot": 0,
+          "right_hand": 0
+        },
+        "start_time": 3.899350108315281,
+        "descent_time": 14.997500416597234,
+        "end_time": 24.129311781369772
+      }
+    },
+    {
+      "id": "P27_V01_T0006",
+      "member": "BaVI_OA_Dataset/Validset/P27/V01/trials/T0006/video_synched.mp4",
+      "metadata": {
+        "TrackID": "blue1",
+        "ground_truth_available": 1,
+        "video_available": 1,
+        "completed": 1,
+        "data_mask": {
+          "hip": 1,
+          "left_foot": 1,
+          "left_hand": 1,
+          "right_foot": 1,
+          "right_hand": 1
+        },
+        "ground_truth_mask": {
+          "hip": 1,
+          "left_foot": 1,
+          "left_hand": 1,
+          "right_foot": 1,
+          "right_hand": 1
+        },
+        "has_outliers": {
+          "hip": 0,
+          "left_foot": 0,
+          "left_hand": 0,
+          "right_foot": 0,
+          "right_hand": 0
+        },
+        "start_time": 1.9001900190019,
+        "descent_time": 11.667833450011669,
+        "end_time": 17.2017201720172
+      }
+    },
+    {
+      "id": "P28_V01_T0010",
+      "member": "BaVI_OA_Dataset/Validset/P28/V01/trials/T0010/video_synched.mp4",
+      "metadata": {
+        "TrackID": "purple1",
+        "ground_truth_available": 1,
+        "video_available": 1,
+        "completed": 1,
+        "data_mask": {
+          "hip": 1,
+          "left_foot": 1,
+          "left_hand": 1,
+          "right_foot": 1,
+          "right_hand": 1
+        },
+        "ground_truth_mask": {
+          "hip": 1,
+          "left_foot": 1,
+          "left_hand": 1,
+          "right_foot": 1,
+          "right_hand": 1
+        },
+        "has_outliers": {
+          "hip": 0,
+          "left_foot": 0,
+          "left_hand": 0,
+          "right_foot": 0,
+          "right_hand": 0
+        },
+        "start_time": 2.9789797831034943,
+        "descent_time": 18.1081804793145,
+        "end_time": 26.978176462712543
+      }
+    },
+    {
+      "id": "P29_V02_T0029",
+      "member": "BaVI_OA_Dataset/Validset/P29/V02/trials/T0029/video_synched.mp4",
+      "metadata": {
+        "TrackID": "yellow2",
+        "ground_truth_available": 1,
+        "video_available": 1,
+        "completed": 1,
+        "data_mask": {
+          "hip": 1,
+          "left_foot": 1,
+          "left_hand": 1,
+          "right_foot": 1,
+          "right_hand": 1
+        },
+        "ground_truth_mask": {
+          "hip": 1,
+          "left_foot": 1,
+          "left_hand": 1,
+          "right_foot": 1,
+          "right_hand": 1
+        },
+        "has_outliers": {
+          "hip": 0,
+          "left_foot": 0,
+          "left_hand": 0,
+          "right_foot": 0,
+          "right_hand": 0
+        },
+        "start_time": 4.0662600406626,
+        "descent_time": 16.1317201613172,
+        "end_time": 23.5309802353098
+      }
+    },
+    {
+      "id": "P31_V01_T0004",
+      "member": "BaVI_OA_Dataset/Validset/P31/V01/trials/T0004/video_synched.mp4",
+      "metadata": {
+        "TrackID": "green1",
+        "ground_truth_available": 1,
+        "video_available": 1,
+        "completed": 1,
+        "data_mask": {
+          "hip": 1,
+          "left_foot": 1,
+          "left_hand": 1,
+          "right_foot": 1,
+          "right_hand": 1
+        },
+        "ground_truth_mask": {
+          "hip": 1,
+          "left_foot": 1,
+          "left_hand": 1,
+          "right_foot": 1,
+          "right_hand": 1
+        },
+        "has_outliers": {
+          "hip": 0,
+          "left_foot": 0,
+          "left_hand": 0,
+          "right_foot": 0,
+          "right_hand": 0
+        },
+        "start_time": 2.5769745649263722,
+        "descent_time": 18.105756358768406,
+        "end_time": 31.559571619812584
+      }
+    },
+    {
+      "id": "P32_V01_T0008",
+      "member": "BaVI_OA_Dataset/Validset/P32/V01/trials/T0008/video_synched.mp4",
+      "metadata": {
+        "TrackID": "black1",
+        "ground_truth_available": 1,
+        "video_available": 1,
+        "completed": 1,
+        "data_mask": {
+          "hip": 1,
+          "left_foot": 1,
+          "left_hand": 1,
+          "right_foot": 1,
+          "right_hand": 1
+        },
+        "ground_truth_mask": {
+          "hip": 1,
+          "left_foot": 1,
+          "left_hand": 1,
+          "right_foot": 1,
+          "right_hand": 1
+        },
+        "has_outliers": {
+          "hip": 0,
+          "left_foot": 0,
+          "left_hand": 1,
+          "right_foot": 0,
+          "right_hand": 0
+        },
+        "start_time": 2.382943143812709,
+        "descent_time": 23.3695652173913,
+        "end_time": 30.643812709030097
+      }
+    },
+    {
+      "id": "P37_V02_T0025",
+      "member": "BaVI_OA_Dataset/Validset/P37/V02/trials/T0025/video_synched.mp4",
+      "metadata": {
+        "TrackID": "white2",
+        "ground_truth_available": 1,
+        "video_available": 1,
+        "completed": 1,
+        "data_mask": {
+          "hip": 1,
+          "left_foot": 1,
+          "left_hand": 1,
+          "right_foot": 1,
+          "right_hand": 1
+        },
+        "ground_truth_mask": {
+          "hip": 1,
+          "left_foot": 1,
+          "left_hand": 1,
+          "right_foot": 1,
+          "right_hand": 1
+        },
+        "has_outliers": {
+          "hip": 0,
+          "left_foot": 0,
+          "left_hand": 0,
+          "right_foot": 0,
+          "right_hand": 0
+        },
+        "start_time": 4.1354010338502585,
+        "descent_time": 27.51375687843922,
+        "end_time": 34.784058696014675
+      }
+    },
+    {
+      "id": "P46_V02_T0021",
+      "member": "BaVI_OA_Dataset/Validset/P46/V02/trials/T0021/video_synched.mp4",
+      "metadata": {
+        "TrackID": "black2",
+        "ground_truth_available": 1,
+        "video_available": 1,
+        "completed": 1,
+        "data_mask": {
+          "hip": 1,
+          "left_foot": 1,
+          "left_hand": 1,
+          "right_foot": 1,
+          "right_hand": 1
+        },
+        "ground_truth_mask": {
+          "hip": 1,
+          "left_foot": 1,
+          "left_hand": 1,
+          "right_foot": 1,
+          "right_hand": 1
+        },
+        "has_outliers": {
+          "hip": 0,
+          "left_foot": 1,
+          "left_hand": 0,
+          "right_foot": 0,
+          "right_hand": 1
+        },
+        "start_time": 2.3764894898915516,
+        "descent_time": -0.03347168295621904,
+        "end_time": 8.535279153835855
+      }
+    },
+    {
+      "id": "P47_V02_T0031",
+      "member": "BaVI_OA_Dataset/Validset/P47/V02/trials/T0031/video_synched.mp4",
+      "metadata": {
+        "TrackID": "yellow2",
+        "ground_truth_available": 1,
+        "video_available": 1,
+        "completed": 1,
+        "data_mask": {
+          "hip": 1,
+          "left_foot": 1,
+          "left_hand": 1,
+          "right_foot": 1,
+          "right_hand": 1
+        },
+        "ground_truth_mask": {
+          "hip": 1,
+          "left_foot": 1,
+          "left_hand": 1,
+          "right_foot": 1,
+          "right_hand": 1
+        },
+        "has_outliers": {
+          "hip": 0,
+          "left_foot": 0,
+          "left_hand": 0,
+          "right_foot": 0,
+          "right_hand": 0
+        },
+        "start_time": 5.989626903128659,
+        "descent_time": 23.523506775974568,
+        "end_time": 30.316212146561817
+      }
+    },
+    {
+      "id": "P48_V01_T0012",
+      "member": "BaVI_OA_Dataset/Validset/P48/V01/trials/T0012/video_synched.mp4",
+      "metadata": {
+        "TrackID": "yellow1",
+        "ground_truth_available": 1,
+        "video_available": 1,
+        "completed": 1,
+        "data_mask": {
+          "hip": 1,
+          "left_foot": 1,
+          "left_hand": 1,
+          "right_foot": 1,
+          "right_hand": 1
+        },
+        "ground_truth_mask": {
+          "hip": 1,
+          "left_foot": 1,
+          "left_hand": 1,
+          "right_foot": 1,
+          "right_hand": 1
+        },
+        "has_outliers": {
+          "hip": 0,
+          "left_foot": 0,
+          "left_hand": 0,
+          "right_foot": 0,
+          "right_hand": 1
+        },
+        "start_time": 2.9013539651837523,
+        "descent_time": 21.976922563863134,
+        "end_time": 27.479490428866804
+      }
+    },
+    {
+      "id": "P49_V01_T0002",
+      "member": "BaVI_OA_Dataset/Validset/P49/V01/trials/T0002/video_synched.mp4",
+      "metadata": {
+        "TrackID": "green1",
+        "ground_truth_available": 1,
+        "video_available": 1,
+        "completed": 1,
+        "data_mask": {
+          "hip": 1,
+          "left_foot": 1,
+          "left_hand": 1,
+          "right_foot": 1,
+          "right_hand": 1
+        },
+        "ground_truth_mask": {
+          "hip": 1,
+          "left_foot": 1,
+          "left_hand": 1,
+          "right_foot": 1,
+          "right_hand": 1
+        },
+        "has_outliers": {
+          "hip": 0,
+          "left_foot": 0,
+          "left_hand": 0,
+          "right_foot": 1,
+          "right_hand": 0
+        },
+        "start_time": 2.8777941373310134,
+        "descent_time": 14.991299692142952,
+        "end_time": 23.82545843929862
+      }
+    },
+    {
+      "id": "P52_V02_T0033",
+      "member": "BaVI_OA_Dataset/Validset/P52/V02/trials/T0033/video_synched.mp4",
+      "metadata": {
+        "TrackID": "white2",
+        "ground_truth_available": 1,
+        "video_available": 1,
+        "completed": 1,
+        "data_mask": {
+          "hip": 1,
+          "left_foot": 1,
+          "left_hand": 1,
+          "right_foot": 1,
+          "right_hand": 1
+        },
+        "ground_truth_mask": {
+          "hip": 1,
+          "left_foot": 1,
+          "left_hand": 1,
+          "right_foot": 1,
+          "right_hand": 1
+        },
+        "has_outliers": {
+          "hip": 0,
+          "left_foot": 0,
+          "left_hand": 0,
+          "right_foot": 0,
+          "right_hand": 0
+        },
+        "start_time": 3.30044005867449,
+        "descent_time": 19.1692225630084,
+        "end_time": 30.27070276036805
+      }
+    },
+    {
+      "id": "P53_V01_T0005",
+      "member": "BaVI_OA_Dataset/Validset/P53/V01/trials/T0005/video_synched.mp4",
+      "metadata": {
+        "TrackID": "blue1",
+        "ground_truth_available": 1,
+        "video_available": 1,
+        "completed": 1,
+        "data_mask": {
+          "hip": 1,
+          "left_foot": 1,
+          "left_hand": 1,
+          "right_foot": 1,
+          "right_hand": 1
+        },
+        "ground_truth_mask": {
+          "hip": 1,
+          "left_foot": 1,
+          "left_hand": 1,
+          "right_foot": 1,
+          "right_hand": 1
+        },
+        "has_outliers": {
+          "hip": 0,
+          "left_foot": 0,
+          "left_hand": 0,
+          "right_foot": 0,
+          "right_hand": 0
+        },
+        "start_time": 2.677376171352075,
+        "descent_time": 21.485943775100402,
+        "end_time": 32.1954484605087
+      }
+    },
+    {
+      "id": "P54_V02_T0021",
+      "member": "BaVI_OA_Dataset/Validset/P54/V02/trials/T0021/video_synched.mp4",
+      "metadata": {
+        "TrackID": "black2",
+        "ground_truth_available": 1,
+        "video_available": 1,
+        "completed": 0,
+        "data_mask": {
+          "hip": 1,
+          "left_foot": 1,
+          "left_hand": 1,
+          "right_foot": 1,
+          "right_hand": 1
+        },
+        "ground_truth_mask": {
+          "hip": 1,
+          "left_foot": 1,
+          "left_hand": 1,
+          "right_foot": 1,
+          "right_hand": 1
+        },
+        "has_outliers": {
+          "hip": 0,
+          "left_foot": 0,
+          "left_hand": 0,
+          "right_foot": 0,
+          "right_hand": 0
+        },
+        "start_time": 8.036815953579884,
+        "descent_time": -0.03334778403975056,
+        "end_time": 19.741888151532333
+      }
+    }
+  ]
+}

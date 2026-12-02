@@ -1,0 +1,42 @@
+--- hold_sequence.py
++++ hold_sequence.py
+@@ -144,8 +144,6 @@
+             ]
+             features = np.stack(terms, axis=-1)
+             values = np.clip(features, -4, 4) @ weights + intercept
+-            resting = np.minimum(support, np.exp(-.5 * velocity ** 2))
+-            values = np.maximum(values, 4 * (resting - .5))
+             scores[start + row, candidates + 1] = np.clip(values, -18, 12)
+         results[limb] = LimbScores(scores, valid, speeds, low_visibility[:, tip])
+     return results
+@@ -216,20 +214,9 @@
+         scores[:, 1:] += bonus - .4
+         path = best_path(scores)
+         path[~track.valid] = 0
+-        # Краткий сбой отслеживания может разбить непрерывный контакт с одной зацепкой
+-        # Объединяем его в одно событие и сохраняем исходные покадровые наблюдения для рекомендаций
+-        event_path = path.copy()
+         edges = np.r_[0, np.flatnonzero(np.diff(path)) + 1, len(path)]
+         for a, b in zip(edges[:-1], edges[1:]):
+-            if (
+-                a > 0 and b < len(path)
+-                and path[a] == 0 and path[a - 1] == path[b]
+-                and track.valid[a:b].all() and times[b] - times[a] <= 1.0 + 1e-6
+-            ):
+-                event_path[a:b] = path[b]
+-        edges = np.r_[0, np.flatnonzero(np.diff(event_path)) + 1, len(path)]
+-        for a, b in zip(edges[:-1], edges[1:]):
+-            state = event_path[a]
++            state = path[a]
+             if state == 0:
+                 continue
+             # Быстрое движение мимо широкой зацепки исключаем из интервалов опоры
+@@ -243,7 +230,7 @@
+             side = int(limb.startswith("right"))
+             indices = (31 + side,) if limb.endswith("Foot") else (15 + side, 19 + side)
+             for t in range(a, b):
+-                if path[t] != state or scores[t, state] <= -.01:
++                if scores[t, state] <= -.01:
+                     continue
+                 xy = landmarks[t]
+                 torso = np.linalg.norm((xy[11] + xy[12] - xy[23] - xy[24]) / 2)

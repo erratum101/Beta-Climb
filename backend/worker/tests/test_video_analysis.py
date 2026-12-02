@@ -3,54 +3,115 @@ import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 import numpy as np
 
-from core.tasks.find_episodes import FindEpisodesTask
-from core.tasks.prepare_video import PrepareVideoTask
-from service.video import VideoRejected
-from service.video.analysis import find_episodes, infer_route, match_contacts
-from service.video.vision import CameraReference
+from service.analysis.contacts import match_contacts
+from service.analysis.episodes import find_episodes
+from service.analysis.models import ContactEvent, ContactObservations, ContactTrack
+from service.analysis.route import infer_route
+from service.video.camera import CameraReference
+from service.video.media import VideoRejected
+from service.video.models import (
+    CameraAssessment,
+    CameraState,
+    LandmarkWithoutPresence,
+    NormalizedLandmark,
+    PoseFrame,
+    PoseTrack,
+    SegmentedHold,
+    TimedVideoInfo,
+    WallMap,
+)
+from service.video.pose import track_pose
+from tasks.find_episodes import FindEpisodesTask
+from tasks.prepare_video import PrepareVideoTask
 
 
 class VideoAnalysisTests(unittest.TestCase):
     def setUp(self):
-        info = {"width": 100, "height": 100, "durationSec": 0.9, "fps": 30, "frameCount": 27}
-        points = [[0.5, 0.5, 1, 1] for _ in range(33)]
+        info = TimedVideoInfo(width=100, height=100, duration_sec=0.9, fps=30, frame_count=27)
+        points = [NormalizedLandmark(0.5, 0.5, 1, 1) for _ in range(33)]
         for index in (11, 12):
-            points[index][1] = 0.3
-        self.wall = {"video": info, "holds": [{"id": "h1", "color": "green",
-                      "polygon": [[0.4, 0.4], [0.6, 0.4], [0.6, 0.6], [0.4, 0.6]]}]}
-        self.pose = {"video": info, "sampleFps": 10, "frames": [
-            {"t": i / 10, "keypoints": points, "camera": {"state": "aligned"}} for i in range(9)]}
+            points[index] = points[index]._replace(y=0.3)
+        self.wall = WallMap(
+            video=info,
+            holds=[SegmentedHold(
+                id="h1",
+                color="green",
+                polygon=[(0.4, 0.4), (0.6, 0.4), (0.6, 0.6), (0.4, 0.6)],
+            )],
+        )
+        self.pose = PoseTrack(
+            video=info,
+            sample_fps=10,
+            frames=[
+                PoseFrame(t=i / 10, keypoints=points, camera=CameraAssessment(state=CameraState.ALIGNED))
+                for i in range(9)
+            ],
+        )
 
     def test_camera_displacement_breaks_a_contact_even_across_a_short_gap(self):
+        self.wall.holds[0].bbox_normalized = (0.4, 0.4, 0.6, 0.6)
+        self.wall.holds[0].x = self.wall.holds[0].y = 0.5
         aligned = match_contacts(self.wall, self.pose)
-        self.assertTrue(aligned["events"])
-        self.pose["frames"][4]["camera"]["state"] = "shifted"
+        self.assertTrue(aligned.events)
+        self.pose.frames[4].camera.state = CameraState.SHIFTED
         result = match_contacts(self.wall, self.pose)
-        self.assertEqual(result["frames"][4]["limbs"]["leftHand"]["state"], "mapUnavailable")
-        self.assertEqual(result["events"], [])
+        self.assertEqual(result.frames[4].limbs["leftHand"].state, "mapUnavailable")
+        self.assertEqual(result.events, [])
+
+    def test_short_gap_between_uses_of_one_hold_keeps_its_unobserved_frames(self):
+        self.wall.holds[0].bbox_normalized = (0.4, 0.4, 0.6, 0.6)
+        # Isolate interval construction from the learned association scores.
+        decoded = np.array([1, 1, 1, 0, 0, 0, 1, 1, 1])
+        with patch("service.analysis.hold_sequence.best_path", side_effect=lambda scores: decoded.copy()):
+            result = match_contacts(self.wall, self.pose)
+        event = next(e for e in result.events if e.observations.limb == "leftHand")
+        self.assertEqual((event.start_sec, event.end_sec), (0, .9))
+        self.assertEqual(event.observations.observed_sec, .6)
+        self.assertFalse(event.usable_for_advice)
+        self.assertEqual(result.frames[4].limbs["leftHand"].state, "noCandidate")
 
     def test_low_landmark_visibility_is_reported_without_dropping_the_contact(self):
-        for frame in self.pose["frames"]:
-            frame["keypoints"] = [list(p) for p in frame["keypoints"]]
+        for frame in self.pose.frames:
             for index in (15, 19):
-                frame["keypoints"][index][2] = 0.05
-        events = match_contacts(self.wall, self.pose)["events"]
-        left = next(e for e in events if e["observations"]["limb"] == "leftHand")
-        right = next(e for e in events if e["observations"]["limb"] == "rightHand")
-        self.assertEqual(left["observations"]["lowVisibilitySec"], left["observations"]["observedSec"])
-        self.assertEqual(right["observations"]["lowVisibilitySec"], 0)
+                frame.keypoints[index] = frame.keypoints[index]._replace(visibility=0.05)
+        events = match_contacts(self.wall, self.pose).events
+        left = next(e for e in events if e.observations.limb == "leftHand")
+        right = next(e for e in events if e.observations.limb == "rightHand")
+        self.assertEqual(left.observations.low_visibility_sec, left.observations.observed_sec)
+        self.assertEqual(right.observations.low_visibility_sec, 0)
 
     def test_limb_passing_over_a_hold_is_not_a_contact(self):
-        for i, frame in enumerate(self.pose["frames"]):
-            frame["keypoints"] = [list(p) for p in frame["keypoints"]]
+        self.wall.holds[0].bbox_normalized = (0.4, 0.4, 0.6, 0.6)
+        self.wall.holds[0].x = self.wall.holds[0].y = 0.5
+        for i, frame in enumerate(self.pose.frames):
             for index in (15, 19):
-                frame["keypoints"][index][0] = 0.42 + 0.02 * i
+                frame.keypoints[index] = frame.keypoints[index]._replace(x=0.42 + 0.02 * i)
         result = match_contacts(self.wall, self.pose)
-        self.assertEqual(result["frames"][4]["limbs"]["leftHand"]["state"], "moving")
-        self.assertNotIn("leftHand", {e["observations"]["limb"] for e in result["events"]})
+        self.assertEqual(result.frames[4].limbs["leftHand"].state, "moving")
+        self.assertNotIn("leftHand", {e.observations.limb for e in result.events})
+
+    def test_out_of_frame_hand_cannot_start_an_event_or_receive_advice(self):
+        self.wall.holds[0].bbox_normalized = (0.4, 0.4, 0.6, 0.6)
+        self.wall.holds[0].x = self.wall.holds[0].y = 0.5
+        for frame in self.pose.frames:
+            frame.keypoints[19] = frame.keypoints[19]._replace(x=-0.1)
+        result = match_contacts(self.wall, self.pose)
+        self.assertTrue(all(f.limbs["leftHand"].state == "unknown" for f in result.frames))
+        self.assertNotIn("leftHand", {e.observations.limb for e in result.events})
+        self.assertIn("rightHand", {e.observations.limb for e in result.events})
+        json.loads(result.model_dump_json())
+
+    def test_three_field_landmarks_match_the_four_field_contact_result(self):
+        self.wall.holds[0].bbox_normalized = (0.4, 0.4, 0.6, 0.6)
+        self.wall.holds[0].x = self.wall.holds[0].y = 0.5
+        expected = match_contacts(self.wall, self.pose)
+        for frame in self.pose.frames:
+            frame.keypoints = [LandmarkWithoutPresence(*p[:3]) for p in frame.keypoints]
+        self.assertEqual(match_contacts(self.wall, self.pose), expected)
 
     def test_supported_route_colour_removes_neighbouring_holds_from_matching(self):
         info = {"width": 400, "height": 600, "durationSec": 12.0, "fps": 30, "frameCount": 360}
@@ -70,22 +131,24 @@ class VideoAnalysisTests(unittest.TestCase):
                 points[index][:2] = [0.1, (row + 1) / 7]
             points[32][:2] = [0.16, 1 / 7]
             frames.append({"t": step / 10, "keypoints": points, "camera": {"state": "aligned"}})
-        result = match_contacts({"video": info, "holds": holds}, {"video": info, "sampleFps": 10, "frames": frames})
-        self.assertEqual((result["holdScope"], result["route"]["color"]), ("route", "green"))
-        self.assertEqual({e["observations"]["holdId"] for e in result["events"]}, {f"h{i}-0" for i in range(6)})
-        self.assertEqual(infer_route({}, result), result["route"])
+        wall = WallMap.model_validate({"video": info, "holds": holds})
+        pose = PoseTrack.model_validate({"video": info, "sampleFps": 10, "frames": frames})
+        result = match_contacts(wall, pose)
+        self.assertEqual((result.hold_scope, result.route.color), ("route", "green"))
+        self.assertEqual({e.observations.hold_id for e in result.events}, {f"h{i}-0" for i in range(6)})
+        self.assertEqual(infer_route(WallMap(video=wall.video, holds=[]), result), result.route)
 
     def test_missing_pose_is_a_time_addressable_window_without_advice(self):
-        for f in self.pose["frames"]:
-            f["keypoints"] = []
+        for f in self.pose.frames:
+            f.keypoints = []
         matched = match_contacts(self.wall, self.pose)
         route = infer_route(self.wall, matched)
         evidence = find_episodes(self.wall, self.pose, matched, route)
-        window = next(e for e in evidence["events"] if e["type"] == "movementWindow")
-        self.assertEqual((window["id"], window["startSec"], window["endSec"]), ("window-1", 0, 0.9))
-        self.assertFalse(window["usableForAdvice"])
-        self.assertEqual(route["status"], "unknown")
-        self.assertTrue(evidence["limitations"])
+        window = next(e for e in evidence.events if e.type == "movementWindow")
+        self.assertEqual((window.id, window.start_sec, window.end_sec), ("window-1", 0, 0.9))
+        self.assertFalse(window.usable_for_advice)
+        self.assertEqual(route.status, "unknown")
+        self.assertTrue(evidence.limitations)
 
     def test_full_timeline_can_be_rebuilt_without_access_to_the_video(self):
         matched = match_contacts(self.wall, self.pose)
@@ -95,7 +158,7 @@ class VideoAnalysisTests(unittest.TestCase):
                          "infer_route": infer_route(self.wall, matched)}
             paths = {name: tmp / name for name in artifacts}
             for name, data in artifacts.items():
-                paths[name].write_text(json.dumps(data))
+                paths[name].write_text(data.model_dump_json(by_alias=True, exclude_unset=True))
             output = tmp / "report.json"
             FindEpisodesTask.run(tmp / "absent-video.mp4", paths, output, tmp)
             events = json.loads(output.read_text())["events"]
@@ -106,29 +169,67 @@ class VideoAnalysisTests(unittest.TestCase):
     def test_camera_quality_distinguishes_motion_and_missing_texture(self):
         frame = np.random.default_rng(2026).integers(0, 256, (300, 400, 3), dtype=np.uint8)
         reference = CameraReference(frame)
-        self.assertEqual(reference.assess(frame)["state"], "aligned")
-        self.assertEqual(reference.assess(np.roll(frame, 40, axis=1))["state"], "shifted")
-        self.assertEqual(reference.assess(np.zeros_like(frame))["state"], "unverified")
+        self.assertEqual(reference.assess(frame).state, CameraState.ALIGNED)
+        self.assertEqual(reference.assess(np.roll(frame, 40, axis=1)).state, CameraState.SHIFTED)
+        self.assertEqual(reference.assess(np.zeros_like(frame)).state, CameraState.UNVERIFIED)
+
+    def test_brief_camera_shift_is_seen_between_half_second_marks(self):
+        import cv2
+        import mediapipe as mp
+
+        frame = np.random.default_rng(42).integers(0, 256, (300, 400, 3), dtype=np.uint8)
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "camera.avi"
+            writer = cv2.VideoWriter(str(path), cv2.VideoWriter_fourcc(*"MJPG"), 30, (400, 300))
+            try:
+                for i in range(16):
+                    writer.write(np.roll(frame, 40, axis=1) if 3 <= i < 15 else frame)
+            finally:
+                writer.release()
+            (Path(folder) / "pose_landmarker_heavy.task").touch()
+            with patch.object(mp.tasks.vision.PoseLandmarker, "create_from_options") as make_pose:
+                make_pose.return_value.__enter__.return_value.detect_for_video.return_value.pose_landmarks = []
+                result = track_pose(path, Path(folder))
+        self.assertEqual(
+            [frame.camera.state for frame in result.frames],
+            ["aligned", "shifted", "shifted", "shifted", "shifted", "aligned"],
+        )
 
     def test_route_color_repeats_above_local_background_across_time(self):
-        wall = {"video": {"width": 400, "height": 600}, "holds": []}
-        events = []
+        wall = WallMap.model_validate({"video": {"width": 400, "height": 600}, "holds": []})
+        contacts = ContactTrack(frames=[], events=[])
+
+        def add_contact(start, hold_id):
+            contacts.events.append(ContactEvent(
+                id=f"contact-{len(contacts.events) + 1}",
+                type="tentativeContact",
+                start_sec=start,
+                end_sec=start + 1,
+                usable_for_advice=True,
+                hold_ids=[hold_id],
+                observations=ContactObservations(limb="leftHand", hold_id=hold_id, observed_sec=1),
+            ))
+
         for i in range(4):
             for j in range(12):
-                wall["holds"].append({"id": f"h{i}-{j}", "x": 0.2 + j / 100,
-                                      "y": (i + 1) / 5, "color": "green" if j == 0 else "yellow"})
-            events.append({"startSec": 2 * i, "observations": {"holdId": f"h{i}-0"}})
-        result = infer_route(wall, {"events": events})
-        self.assertEqual(result["color"], "green")
-        self.assertEqual(result["colorEvidence"]["green"]["observedByHalf"], [2, 2])
-        self.assertEqual(len(result["supportHoldIds"]), 4)
+                wall.holds.append(SegmentedHold(
+                    id=f"h{i}-{j}",
+                    x=0.2 + j / 100,
+                    y=(i + 1) / 5,
+                    color="green" if j == 0 else "yellow",
+                ))
+            add_contact(2 * i, f"h{i}-0")
+        result = infer_route(wall, contacts)
+        self.assertEqual(result.color, "green")
+        self.assertEqual(result.color_evidence["green"].observed_by_half, (2, 2))
+        self.assertEqual(len(result.support_hold_ids), 4)
         # The four green holds now occur in a single half, followed by an unrelated hold.
-        events.append({"startSec": 20, "observations": {"holdId": "h3-1"}})
-        self.assertIsNone(infer_route(wall, {"events": events})["color"])
+        add_contact(20, "h3-1")
+        self.assertIsNone(infer_route(wall, contacts).color)
         # Every contact matches yellow on a yellow-only wall; local color gives no discrimination.
-        for h in wall["holds"]:
-            h["color"] = "yellow"
-        self.assertIsNone(infer_route(wall, {"events": events})["color"])
+        for hold in wall.holds:
+            hold.color = "yellow"
+        self.assertIsNone(infer_route(wall, contacts).color)
 
     def test_long_video_is_rejected_before_replacing_a_previous_artifact(self):
         with tempfile.TemporaryDirectory() as root:
