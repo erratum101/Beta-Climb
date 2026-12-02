@@ -12,6 +12,7 @@ interface SessionValue {
   night: boolean
   setNight: (next: boolean | ((current: boolean) => boolean)) => void
   saveProfile: (profile: AthleteProfile) => Promise<void>
+  openAccount: (profileId: string) => Promise<void>
   startAttempt: (input: CreateAttemptInput) => Promise<Attempt>
   statusError: boolean
   resetLocal: () => Promise<void>
@@ -79,6 +80,30 @@ function readNightPreference(): boolean {
   if (stored != null && (seen == null || seen === systemValue)) return stored
   clearNightOverride()
   return system
+}
+
+function channel(value: number) {
+  const c = value / 255
+  return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
+}
+
+function chromeLuminance(color: string) {
+  const match = color.match(/rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)/)
+  if (!match) return 1
+  const r = channel(Number(match[1]))
+  const g = channel(Number(match[2]))
+  const b = channel(Number(match[3]))
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b
+}
+
+/** iOS красит блюр под часами по цвету документа. На странице входа светлый или тёмный материал берётся из яркости фона. */
+export function syncStatusChrome() {
+  if (!document.querySelector('.login-screen')) return
+  document.getElementById('login-chrome')?.remove()
+  const root = document.documentElement
+  document.querySelectorAll('meta[name="color-scheme"]').forEach((node) => node.remove())
+  const color = getComputedStyle(root).backgroundColor
+  root.style.colorScheme = chromeLuminance(color) < 0.22 ? 'dark' : 'light'
 }
 
 function applyNightTheme(on: boolean) {
@@ -237,6 +262,14 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       await climbApi.saveProfile(saved)
       if (!profile) setAttempts((await climbApi.listAttempts()).map(clipOf))
       setProfile(saved)
+    },
+    openAccount: async (profileId) => {
+      climbApi.rememberProfile(profileId)
+      const nextProfile = await climbApi.getProfile()
+      if (!nextProfile) throw new Error('Не удалось открыть профиль.')
+      setProfile(nextProfile)
+      setAttempts((await climbApi.listAttempts()).map(clipOf))
+      setReady(true)
     },
     startAttempt: async (input) => {
       const attempt = await climbApi.createAttempt(input)

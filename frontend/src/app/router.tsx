@@ -6,6 +6,8 @@ import { BottomNav } from '../shared/ui/BottomNav'
 import { RouteTransition } from '../shared/ui/RouteTransition'
 import { useClientKind } from '../shared/clientKind'
 import { LandingPage } from '../pages/LandingPage'
+import { LoginPage } from '../pages/LoginPage'
+import { RegisterPage } from '../pages/RegisterPage'
 import { SplashPage, SPLASH_ENTER_KEY } from '../pages/SplashPage'
 import { WelcomePage } from '../pages/WelcomePage'
 import { OnboardingPage, ProfilePage } from '../pages/ProfilePage'
@@ -122,7 +124,17 @@ export function AppRouter() {
   const kind = useClientKind()
   const key = routeTransitionKey(location.pathname)
 
-  if (kind === 'desktop' || (kind === 'mobile' && location.pathname === '/')) {
+  if (location.pathname === '/login') return <LoginPage />
+  if (location.pathname === '/register') return <RegisterPage />
+
+  let openedApp = false
+  try {
+    openedApp = sessionStorage.getItem('beta-climb.desktop-app') === '1'
+  } catch {
+    openedApp = false
+  }
+
+  if ((kind === 'desktop' && !openedApp) || (kind === 'mobile' && location.pathname === '/')) {
     return <LandingPage mode={kind === 'desktop' ? 'desktop' : 'mobile'} />
   }
 
