@@ -82,7 +82,7 @@ body,
 }
 
 html {
-  background: var(--chrome);
+  background: var(--bg);
   cursor: var(--cursor);
   -webkit-tap-highlight-color: transparent;
   -webkit-touch-callout: none;
@@ -92,26 +92,40 @@ html {
   overscroll-behavior-x: none;
 }
 
-/* iOS красит блюр под часами цветом документа. --chrome равен фону под часами:
-   тёмный фон — тёмный блюр, светлый — светлый, оранжевый — оранжевый.
-   Класс темы здесь ни при чём: видео под часами всегда тёмное. */
-html:has(.login-screen),
-html:has(.flow-edit) {
-  --chrome: #363636;
+/* Шторка берёт цвет документа. Серая оболочка меню давала сверху чужой блюр,
+   поэтому здесь цвет самого экрана. Серым остаётся только низ под меню. */
+html:has(.app-shell),
+body:has(.app-shell),
+#root:has(.app-shell) {
+  background: var(--bg);
 }
 
-/* Форма имейла стоит на оранжевом фоне, и блюр под часами берёт его. */
-html:has(.login-screen.is-open) {
-  --chrome: var(--accent);
+/* Шторка сэмплирует оболочку. На «Трассе» это цвет экрана текущей темы,
+   иначе сверху остаётся чужая подложка. */
+html:has(.flow-route),
+body:has(.flow-route),
+#root:has(.flow-route) {
+  background: #fd7115;
 }
 
-html:has(.flow-confirm) {
-  --chrome: #111;
+html.is-night:has(.flow-route),
+html.is-night:has(.flow-route) body,
+html.is-night:has(.flow-route) #root {
+  background: var(--bg);
+}
+
+/* Видео под часами. iOS размывает цвет документа в зоне статус-бара: серый
+   или прозрачный дают полосу, тёмный — нет. Видимый экран красит .flow-edit. */
+html:has(.flow-edit),
+body:has(.flow-edit),
+#root:has(.flow-edit) {
+  background: #111;
+  color-scheme: dark;
 }
 
 body {
   margin: 0;
-  background: var(--chrome);
+  background: var(--bg);
   color: var(--text);
   -webkit-touch-callout: none;
   -webkit-user-select: none;
@@ -131,7 +145,7 @@ textarea {
 #root {
   width: 100%;
   margin: 0;
-  background: var(--chrome);
+  background: var(--bg);
   position: relative;
 }
 
@@ -236,10 +250,8 @@ html[data-route-transition="screen"] [data-route-layer="screen"] {
   padding-bottom: 28px;
 }
 
-/* Не position: fixed. iOS сэмплирует fixed-слой у верхнего края и рисует под
-   часами блюр. Оболочка absolute на весь #root (он position: relative). */
 .app-shell {
-  position: absolute;
+  position: fixed;
   inset: 0;
   height: auto;
   max-height: none;
@@ -445,7 +457,31 @@ html.is-night .app-shell:has(.flow-route) {
   padding:
     calc(16px + env(safe-area-inset-top))
     25px
-    max(20px, env(safe-area-inset-bottom));
+    env(safe-area-inset-bottom);
+}
+
+.welcome-title {
+  margin: 12px 0 0;
+  flex: none;
+  text-align: center;
+  color: var(--heading);
+  font-size: 28px;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+}
+
+.welcome-art {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  min-height: 0;
+}
+
+.welcome-photo {
+  width: min(380px, 94%);
+  max-height: 64vh;
+  object-fit: contain;
 }
 
 .profile-form > .btn,
@@ -2060,7 +2096,7 @@ input.field-control {
 }
 
 .capture-source {
-  position: absolute;
+  position: fixed;
   inset: 0;
   z-index: 80;
   display: flex;
@@ -2990,6 +3026,20 @@ html[data-route-transition]::view-transition-new(shared-attempt) {
   #root {
     box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.06);
   }
+}
+
+/* iOS красит блюр под часами цветом документа. На странице входа это цвет видео, затем оранжевой формы. */
+html:has(.login-screen),
+body:has(.login-screen),
+#root:has(.login-screen) {
+  --chrome: #363636;
+  background: var(--chrome);
+}
+
+html:has(.login-screen.is-open),
+body:has(.login-screen.is-open),
+#root:has(.login-screen.is-open) {
+  --chrome: var(--accent);
 }
 
 .login-screen.screen {

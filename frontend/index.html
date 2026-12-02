@@ -5,6 +5,7 @@
     <link rel="icon" type="image/svg+xml" href="/icon.svg" />
     <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <meta name="color-scheme" content="light" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -14,12 +15,12 @@
     <title>Beta Climb</title>
     <style>
       /* Первый кадр. Те же значения, что --bg в src/shared/theme.css */
-      :root { --bg: #fd7115; --chrome: var(--bg); }
+      :root { --bg: #fd7115; }
       html.is-night { --bg: #1e1e1e; }
       html, body, #root {
         margin: 0;
         height: 100%;
-        background: var(--chrome);
+        background: var(--bg);
       }
     </style>
     <script>
@@ -107,8 +108,18 @@
         var night = choice === 'dark' || (choice == null && systemDark)
         root.classList.toggle('is-night', night)
         root.classList.toggle('is-light', !night)
-        if (location.pathname === '/login') root.style.setProperty('--chrome', '#363636')
-        root.style.colorScheme = location.pathname === '/login' || night ? 'dark' : 'light'
+        var scheme = night ? 'dark' : 'light'
+        var installed = window.navigator.standalone === true
+          || window.matchMedia('(display-mode: standalone)').matches
+          || window.matchMedia('(display-mode: fullscreen)').matches
+        root.style.colorScheme = installed ? scheme : 'normal'
+        if (location.pathname === '/login') {
+          root.style.colorScheme = 'dark'
+          var loginChrome = document.createElement('style')
+          loginChrome.id = 'login-chrome'
+          loginChrome.textContent = 'html,body,#root{background:#363636}'
+          document.head.appendChild(loginChrome)
+        }
         var screenW = Math.min(screen.width, screen.height)
         var screenH = Math.max(screen.width, screen.height)
         var screenCorners = {
@@ -128,7 +139,11 @@
         }
         root.style.setProperty('--screen-corner', (screenCorner || 47) + 'px')
         var schemeMeta = document.querySelector('meta[name="color-scheme"]')
-        if (schemeMeta) schemeMeta.remove()
+        if (installed) {
+          if (schemeMeta) schemeMeta.setAttribute('content', scheme)
+        } else if (schemeMeta) {
+          schemeMeta.remove()
+        }
       })()
     </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />

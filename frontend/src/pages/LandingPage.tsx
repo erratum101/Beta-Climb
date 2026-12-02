@@ -1,7 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { mountCanvasLoop } from '../shared/hiddenLoop'
 import { createPortal } from 'react-dom'
-import { syncStatusChrome, useSession } from '../app/session'
+import { useSession } from '../app/session'
 import { readPhonePlatform } from '../shared/clientKind'
 import { isAppInstalled, promptInstall, subscribeInstallPrompt } from '../shared/installPrompt'
 import { SiteQr } from '../shared/ui/SiteQr'
@@ -9,8 +8,6 @@ import { SvgIcon } from '../shared/ui/SvgIcon'
 import Magnet from '../shared/ui/Magnet'
 import ScrollFloat from '../shared/ui/ScrollFloat'
 import VariableProximity from '../shared/ui/VariableProximity'
-import { FaqPage } from './FaqPage'
-import { HowWorks } from './HowWorks'
 import { SiteIntro } from './SiteIntro'
 
 const INSTALL_PAGES = {
@@ -134,7 +131,7 @@ const NAV = [
   { id: 'home', ru: 'Главная', en: 'Home' },
   { id: 'install', ru: 'Установка', en: 'Install' },
   { id: 'how', ru: 'Как это работает?', en: 'How it works' },
-  { id: 'faq', ru: 'FAQ', en: 'FAQ' },
+  { id: 'about', ru: 'О нас', en: 'About' },
 ] as const
 
 type SectionId = (typeof NAV)[number]['id']
@@ -367,7 +364,7 @@ function AppleMark() {
   )
 }
 
-function IosShareHint({ russian, onClose }: { russian: boolean; onClose: () => void }) {
+function IosShareHint({ russian }: { russian: boolean }) {
   const [open, setOpen] = useState(true)
   const copy = russian
     ? { tap: 'Нажмите', then: 'затем', add: 'На экран «Домой»', close: 'Закрыть', label: 'Нажмите «Поделиться», затем «На экран Домой»' }
@@ -380,10 +377,7 @@ function IosShareHint({ russian, onClose }: { russian: boolean; onClose: () => v
           type="button"
           className="ios-share-hint-close"
           aria-label={copy.close}
-          onClick={() => {
-            onClose()
-            setOpen(false)
-          }}
+          onClick={() => setOpen(false)}
         >
           <svg viewBox="0 0 12 12" aria-hidden="true">
             <path d="M1.2 1.2l9.6 9.6M10.8 1.2L1.2 10.8" />
@@ -423,11 +417,9 @@ function IosShareHint({ russian, onClose }: { russian: boolean; onClose: () => v
 function PhoneInstall({
   russian,
   onGuide,
-  onHintClose,
 }: {
   russian: boolean
   onGuide: (platform: GuideId) => void
-  onHintClose: () => void
 }) {
   const platform = useState(readPhonePlatform)[0]
   const [done, setDone] = useState(isAppInstalled)
@@ -435,9 +427,7 @@ function PhoneInstall({
   useEffect(() => subscribeInstallPrompt(() => setDone(isAppInstalled())), [])
 
   if (platform === 'ios' && !done) {
-    return (
-      <IosShareHint russian={russian} onClose={onHintClose} />
-    )
+    return <IosShareHint russian={russian} />
   }
 
   async function onClick() {
@@ -670,27 +660,17 @@ function ensureHeroVideo(host: HTMLElement) {
   return video
 }
 
-function HeroVideo({ onReady, canvas }: { onReady: () => void; canvas: boolean }) {
+function HeroVideo({ onReady }: { onReady: () => void }) {
   const hostRef = useRef<HTMLDivElement>(null)
   const onReadyRef = useRef(onReady)
   onReadyRef.current = onReady
 
   useLayoutEffect(() => {
     const host = hostRef.current
-    if (!host || !canvas) return
-    const surface = document.createElement('canvas')
-    host.replaceChildren(surface)
-    return mountCanvasLoop(surface, '/bg.mp4', () => onReadyRef.current())
-  }, [canvas])
-
-  useLayoutEffect(() => {
-    if (canvas) return
-    const host = hostRef.current
     if (host) ensureHeroVideo(host)
   })
 
   useLayoutEffect(() => {
-    if (canvas) return
     const host = hostRef.current
     const video = host ? ensureHeroVideo(host) : null
     if (!video) return
@@ -801,7 +781,7 @@ function HeroVideo({ onReady, canvas }: { onReady: () => void; canvas: boolean }
       window.removeEventListener('pointerdown', unlock, true)
       window.removeEventListener('touchstart', unlock, true)
     }
-  }, [canvas])
+  }, [])
 
   return <div ref={hostRef} className="landing-hero-video" />
 }
@@ -1177,14 +1157,20 @@ export function LandingPage({ mode }: { mode: 'mobile' | 'desktop' }) {
     root.classList.add('is-landing')
     window.scrollTo(0, landingOverhang())
     if (!root.classList.contains('is-landing-menu')) {
+      root.style.colorScheme = 'normal'
       document.querySelectorAll('meta[name="theme-color"], meta[name="color-scheme"]').forEach((node) => node.remove())
     }
-    syncStatusChrome()
     return () => {
       root.classList.remove('is-landing')
       window.scrollTo(0, 0)
+      const on = root.classList.contains('is-night')
+      const scheme = on ? 'dark' : 'light'
+      root.style.colorScheme = scheme
       document.querySelectorAll('meta[name="theme-color"], meta[name="color-scheme"]').forEach((node) => node.remove())
-      syncStatusChrome()
+      const colorScheme = document.createElement('meta')
+      colorScheme.setAttribute('name', 'color-scheme')
+      colorScheme.setAttribute('content', scheme)
+      document.head.appendChild(colorScheme)
     }
   }, [mode])
   const stageRef = useRef<HTMLDivElement>(null)
@@ -1198,55 +1184,6 @@ export function LandingPage({ mode }: { mode: 'mobile' | 'desktop' }) {
   const [videoReady, setVideoReady] = useState(false)
   const [active, setActive] = useState<SectionId>('home')
   const [guidePlatform, setGuidePlatform] = useState<GuideId>(readPhonePlatform)
-  const [hintClosed, setHintClosed] = useState(false)
-  const hintShiftRef = useRef<number[] | null>(null)
-
-  function closeShareHint() {
-    const stage = stageRef.current
-    if (!stage || hintClosed) return
-    hintShiftRef.current = [...stage.querySelectorAll<HTMLElement>('.install-page.has-shot')].map(
-      (page) => page.querySelector('.apple-step-shot')?.getBoundingClientRect().top ?? 0,
-    )
-    setHintClosed(true)
-  }
-
-  useLayoutEffect(() => {
-    if (!hintClosed) return
-    const before = hintShiftRef.current
-    if (!before?.length) return
-    hintShiftRef.current = null
-    const stage = stageRef.current
-    if (!stage || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
-    const pending: HTMLElement[] = []
-    stage.querySelectorAll<HTMLElement>('.install-page.has-shot').forEach((page, index) => {
-      const nodes = [...page.querySelectorAll<HTMLElement>('.apple-step-shot, .install-page-copy')]
-      const after = nodes[0]?.getBoundingClientRect().top ?? before[index] ?? 0
-      const dy = (before[index] ?? after) - after
-      if (Math.abs(dy) < 0.5) return
-      for (const node of nodes) {
-        node.style.transition = 'none'
-        node.style.transform = `translateY(${dy}px)`
-        pending.push(node)
-      }
-    })
-    if (!pending.length) return
-    const release = (event: TransitionEvent) => {
-      const node = event.currentTarget
-      if (!(node instanceof HTMLElement) || event.propertyName !== 'transform') return
-      node.style.transition = ''
-      node.style.transform = ''
-      node.removeEventListener('transitionend', release)
-    }
-    requestAnimationFrame(() => {
-      requestAnimationFrame(() => {
-        for (const node of pending) {
-          node.style.transition = 'transform 0.55s cubic-bezier(0.23, 1, 0.32, 1)'
-          node.style.transform = 'translateY(0)'
-          node.addEventListener('transitionend', release)
-        }
-      })
-    })
-  }, [hintClosed])
 
   useEffect(() => {
     const stage = stageRef.current
@@ -1279,13 +1216,22 @@ export function LandingPage({ mode }: { mode: 'mobile' | 'desktop' }) {
       const root = document.documentElement
       root.classList.toggle('is-landing-menu', open)
       document.querySelectorAll('meta[name="theme-color"], meta[name="color-scheme"]').forEach((node) => node.remove())
-      if (open) {
-        const theme = document.createElement('meta')
-        theme.setAttribute('name', 'theme-color')
-        theme.setAttribute('content', getComputedStyle(root).backgroundColor)
-        document.head.appendChild(theme)
+      const night = root.classList.contains('is-night')
+      if (!open) {
+        root.style.colorScheme = 'normal'
+        return
       }
-      syncStatusChrome()
+      const scheme = night ? 'dark' : 'light'
+      root.style.colorScheme = scheme
+      const theme = document.createElement('meta')
+      theme.setAttribute('name', 'theme-color')
+      const bg = getComputedStyle(root).getPropertyValue('--bg').trim()
+      theme.setAttribute('content', bg || (night ? '#1e1e1e' : '#fd7115'))
+      document.head.appendChild(theme)
+      const colorScheme = document.createElement('meta')
+      colorScheme.setAttribute('name', 'color-scheme')
+      colorScheme.setAttribute('content', scheme)
+      document.head.appendChild(colorScheme)
     }
 
     const paint = (next: number) => {
@@ -1905,7 +1851,6 @@ export function LandingPage({ mode }: { mode: 'mobile' | 'desktop' }) {
     mode === 'desktop' ? 'is-desktop' : '',
     intro ? 'is-intro' : '',
     shown ? 'is-shown' : '',
-    hintClosed ? 'is-hint-closed' : '',
   ]
     .filter(Boolean)
     .join(' ')
@@ -1929,13 +1874,13 @@ export function LandingPage({ mode }: { mode: 'mobile' | 'desktop' }) {
       <div className="landing-scroll" ref={scrollRef}>
         <section className="landing-frame landing-hero-frame" id="home" aria-label="Beta Climb">
           <div className="landing-hero-media" aria-hidden="true">
-            <HeroVideo onReady={() => setVideoReady(true)} canvas={mode === 'mobile'} />
+            <HeroVideo onReady={() => setVideoReady(true)} />
           </div>
           <div className="landing-hero-copy" lang={russian ? 'ru' : 'en'}>
             <HeroTitle russian={russian} night={night} plain={phone} />
             <div className="landing-hero-actions">
               {mode === 'mobile' ? (
-                <PhoneInstall russian={russian} onGuide={showGuide} onHintClose={closeShareHint} />
+                <PhoneInstall russian={russian} onGuide={showGuide} />
               ) : (
                 <>
                   <Magnet
@@ -1979,13 +1924,6 @@ export function LandingPage({ mode }: { mode: 'mobile' | 'desktop' }) {
           onPlatform={selectGuide}
           scrollContainerRef={mode === 'mobile' ? null : scrollRef}
         />
-        <HowWorks
-          russian={russian}
-          pageScroll={mode === 'mobile'}
-          scrollRef={scrollRef}
-          onJump={scrollToId}
-        />
-        <FaqPage russian={russian} />
       </div>
       </div>
 

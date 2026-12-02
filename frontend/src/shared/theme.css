@@ -13,12 +13,9 @@
 @property --ink-soft { syntax: "<color>"; inherits: true; initial-value: #343434; }
 @property --accent-soft { syntax: "<color>"; inherits: true; initial-value: #fff1e6; }
 @property --quiet { syntax: "<color>"; inherits: true; initial-value: #8a8a92; }
-@property --chrome { syntax: "<color>"; inherits: true; initial-value: #fd7115; }
 
 :root {
-  /* Блюр под часами берёт --chrome: это цвет фона под ним, не класс темы. */
-  color-scheme: normal;
-  --chrome: var(--bg);
+  color-scheme: light;
 
   /* Акцент */
   --accent: #fd7115;
@@ -61,11 +58,11 @@
 
 /* Явный светлый выбор */
 html.is-light {
-  color-scheme: normal;
+  color-scheme: light;
 }
 
 html.is-night {
-  color-scheme: normal;
+  color-scheme: dark;
 
   --bg: #1e1e1e;
   --bg-secondary: #2a2a2a;

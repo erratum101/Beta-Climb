@@ -37,7 +37,6 @@ function VideoCover({ src, onFrame }: { src: string; onFrame: (url: string) => v
   useEffect(() => {
     const canvas = canvasRef.current
     if (!canvas) return
-    const surface: HTMLCanvasElement = canvas
     const cached = frameCache.get(src)
     if (cached) {
       onFrameRef.current(cached)
@@ -70,22 +69,22 @@ function VideoCover({ src, onFrame }: { src: string; onFrame: (url: string) => v
       video.remove()
     }
 
-    function paint() {
+    const paint = () => {
       if (dropped) return
       closeSlot()
-      const context = surface.getContext('2d')
+      const context = canvas.getContext('2d')
       if (!context || video.videoWidth < 2 || video.videoHeight < 2) {
         setFailed(true)
         releaseVideo()
         return
       }
       const scale = Math.min(1, 480 / Math.max(video.videoWidth, video.videoHeight))
-      surface.width = Math.max(1, Math.round(video.videoWidth * scale))
-      surface.height = Math.max(1, Math.round(video.videoHeight * scale))
-      context.drawImage(video, 0, 0, surface.width, surface.height)
+      canvas.width = Math.max(1, Math.round(video.videoWidth * scale))
+      canvas.height = Math.max(1, Math.round(video.videoHeight * scale))
+      context.drawImage(video, 0, 0, canvas.width, canvas.height)
       // Stop the file here. The card only needs the opening frame.
       releaseVideo()
-      surface.toBlob((blob) => {
+      canvas.toBlob((blob) => {
         if (!blob || dropped) return
         const url = URL.createObjectURL(blob)
         const previous = frameCache.get(src)
@@ -100,7 +99,7 @@ function VideoCover({ src, onFrame }: { src: string; onFrame: (url: string) => v
       releaseVideo()
       if (!dropped) setFailed(true)
     }
-    video.onloadeddata = () => paint()
+    video.onloadeddata = paint
 
     enqueueDecode(() => {
       slotOpen = true
