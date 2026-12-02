@@ -364,7 +364,7 @@ function AppleMark() {
   )
 }
 
-function IosShareHint({ russian, onClose }: { russian: boolean; onClose: () => void }) {
+function IosShareHint({ russian }: { russian: boolean }) {
   const [open, setOpen] = useState(true)
   const copy = russian
     ? { tap: 'Нажмите', then: 'затем', add: 'На экран «Домой»', close: 'Закрыть', label: 'Нажмите «Поделиться», затем «На экран Домой»' }
@@ -377,10 +377,7 @@ function IosShareHint({ russian, onClose }: { russian: boolean; onClose: () => v
           type="button"
           className="ios-share-hint-close"
           aria-label={copy.close}
-          onClick={() => {
-            onClose()
-            setOpen(false)
-          }}
+          onClick={() => setOpen(false)}
         >
           <svg viewBox="0 0 12 12" aria-hidden="true">
             <path d="M1.2 1.2l9.6 9.6M10.8 1.2L1.2 10.8" />
@@ -420,11 +417,9 @@ function IosShareHint({ russian, onClose }: { russian: boolean; onClose: () => v
 function PhoneInstall({
   russian,
   onGuide,
-  onHintClose,
 }: {
   russian: boolean
   onGuide: (platform: GuideId) => void
-  onHintClose: () => void
 }) {
   const platform = useState(readPhonePlatform)[0]
   const [done, setDone] = useState(isAppInstalled)
@@ -432,9 +427,7 @@ function PhoneInstall({
   useEffect(() => subscribeInstallPrompt(() => setDone(isAppInstalled())), [])
 
   if (platform === 'ios' && !done) {
-    return (
-      <IosShareHint russian={russian} onClose={onHintClose} />
-    )
+    return <IosShareHint russian={russian} />
   }
 
   async function onClick() {
@@ -1191,55 +1184,6 @@ export function LandingPage({ mode }: { mode: 'mobile' | 'desktop' }) {
   const [videoReady, setVideoReady] = useState(false)
   const [active, setActive] = useState<SectionId>('home')
   const [guidePlatform, setGuidePlatform] = useState<GuideId>(readPhonePlatform)
-  const [hintClosed, setHintClosed] = useState(false)
-  const hintShiftRef = useRef<number[] | null>(null)
-
-  function closeShareHint() {
-    const stage = stageRef.current
-    if (!stage || hintClosed) return
-    hintShiftRef.current = [...stage.querySelectorAll<HTMLElement>('.install-page.has-shot')].map(
-      (page) => page.querySelector('.apple-step-shot')?.getBoundingClientRect().top ?? 0,
-    )
-    setHintClosed(true)
-  }
-
-  useLayoutEffect(() => {
-    if (!hintClosed) return
-    const before = hintShiftRef.current
-    if (!before?.length) return
-    hintShiftRef.current = null
-    const stage = stageRef.current
-    if (!stage || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
-    const pending: HTMLElement[] = []
-    stage.querySelectorAll<HTMLElement>('.install-page.has-shot').forEach((page, index) => {
-      const nodes = [...page.querySelectorAll<HTMLElement>('.apple-step-shot, .install-page-copy')]
-      const after = nodes[0]?.getBoundingClientRect().top ?? before[index] ?? 0
-      const dy = (before[index] ?? after) - after
-      if (Math.abs(dy) < 0.5) return
-      for (const node of nodes) {
-        node.style.transition = 'none'
-        node.style.transform = `translateY(${dy}px)`
-        pending.push(node)
-      }
-    })
-    if (!pending.length) return
-    const release = (event: TransitionEvent) => {
-      const node = event.currentTarget
-      if (!(node instanceof HTMLElement) || event.propertyName !== 'transform') return
-      node.style.transition = ''
-      node.style.transform = ''
-      node.removeEventListener('transitionend', release)
-    }
-    requestAnimationFrame(() => {
-      requestAnimationFrame(() => {
-        for (const node of pending) {
-          node.style.transition = 'transform 0.55s cubic-bezier(0.23, 1, 0.32, 1)'
-          node.style.transform = 'translateY(0)'
-          node.addEventListener('transitionend', release)
-        }
-      })
-    })
-  }, [hintClosed])
 
   useEffect(() => {
     const stage = stageRef.current
@@ -1907,7 +1851,6 @@ export function LandingPage({ mode }: { mode: 'mobile' | 'desktop' }) {
     mode === 'desktop' ? 'is-desktop' : '',
     intro ? 'is-intro' : '',
     shown ? 'is-shown' : '',
-    hintClosed ? 'is-hint-closed' : '',
   ]
     .filter(Boolean)
     .join(' ')
@@ -1937,7 +1880,7 @@ export function LandingPage({ mode }: { mode: 'mobile' | 'desktop' }) {
             <HeroTitle russian={russian} night={night} plain={phone} />
             <div className="landing-hero-actions">
               {mode === 'mobile' ? (
-                <PhoneInstall russian={russian} onGuide={showGuide} onHintClose={closeShareHint} />
+                <PhoneInstall russian={russian} onGuide={showGuide} />
               ) : (
                 <>
                   <Magnet

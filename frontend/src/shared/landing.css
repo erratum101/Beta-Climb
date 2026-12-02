@@ -1695,12 +1695,6 @@ html:not(.is-night) .screen.landing.is-desktop.is-raised .landing-nav .landing-t
   padding-top: clamp(32px, 10svh, 88px);
 }
 
-.screen.landing.is-hint-closed:not(.is-desktop) .install-page.has-shot.is-shot-left,
-.screen.landing.is-hint-closed:not(.is-desktop) .install-page.has-shot.is-shot-right {
-  align-content: center;
-  padding-top: 0;
-}
-
 .screen.landing:not(.is-desktop) .install-page .apple-step-shot,
 .screen.landing:not(.is-desktop) .install-page .landing-qr {
   order: -1;
