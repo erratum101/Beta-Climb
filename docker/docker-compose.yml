@@ -28,13 +28,52 @@ services:
     environment:
       DB_SCHEMA: betaclimb
       STORAGE_DIR: /data/media
-      FRAME_REVIEW_ENABLED: ${FRAME_REVIEW_ENABLED:-true}
+      FRAME_REVIEW_ENABLED: ${FRAME_REVIEW_ENABLED:-false}
       DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY:-}
     volumes:
       - ${HOST_MEDIA_DIR:-api_media}:/data/media
       - type: bind
         source: ${HOME}/.cloud-certs/root.crt
         target: /certs/root.crt
+        read_only: true
+        bind:
+          create_host_path: false
+    healthcheck:
+      test: ["CMD", "bash", "-c", "true > /dev/tcp/127.0.0.1/8080"]
+      interval: 10s
+      timeout: 3s
+      retries: 6
+      start_period: 30s
+
+  worker:
+    build: ../backend/worker
+    depends_on:
+      api:
+        condition: service_healthy
+    env_file:
+      - path: .env.managed
+        format: raw
+    environment:
+      DB_SCHEMA: betaclimb
+      STORAGE_DIR: /data/media
+      MODELS_DIR: /models
+      CONCURRENCY: ${CONCURRENCY:-1}
+      DEEPSEEK_API_KEY:
+      MEMORY_ELIZA_OAUTH_TOKEN:
+      LLM__URL:
+      LLM__MODEL:
+      LLM__REASONING_EFFORT:
+    volumes:
+      - type: bind
+        source: ${HOME}/.cloud-certs/root.crt
+        target: /certs/root.crt
+        read_only: true
+        bind:
+          create_host_path: false
+      - ${HOST_MEDIA_DIR:-api_media}:/data/media
+      - type: bind
+        source: ${HOST_MODELS_DIR:-../frontend/ratpoc/assets/models}
+        target: /models
         read_only: true
         bind:
           create_host_path: false

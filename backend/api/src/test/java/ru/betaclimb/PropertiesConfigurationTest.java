@@ -6,6 +6,7 @@ import org.springframework.boot.test.context.runner.ApplicationContextRunner;
 import ru.betaclimb.config.PropertiesConfiguration;
 import ru.betaclimb.properties.DeepseekProperties;
 import ru.betaclimb.properties.StorageProperties;
+import ru.betaclimb.services.FileVideoStorage;
 import ru.betaclimb.services.VideoStorage;
 
 import java.nio.file.Path;
@@ -58,7 +59,7 @@ class PropertiesConfigurationTest {
         Path directory = temporaryDirectory.resolve("media");
 
         contextRunner.withPropertyValues("storage.dir=" + directory)
-                .withBean(VideoStorage.class)
+                .withBean(FileVideoStorage.class)
                 .run(context -> {
                     assertThat(context).hasNotFailed();
                     assertThat(context).hasSingleBean(VideoStorage.class);

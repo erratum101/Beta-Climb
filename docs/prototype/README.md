@@ -19,14 +19,14 @@
 
 Обе схемы доступны в PNG. [Контекст Beta Climb](architecture/context.png) · [Контейнеры Beta Climb](architecture/containers.png)
 
-### Развертывание рабочего стенда
+### Схема развёртывания и запуск из репозитория
 
-Фронтенд — это веб-клиент на React в браузере. На локальной машине в Docker работают Nginx, API и воркер. Nginx раздает файлы веб-клиента и передает запросы `/api/` в API. База размещена в Timeweb Cloud, видео — в Yandex Object Storage. [Схема в PNG](architecture/deployment.png) · [Исходник Mermaid](architecture/deployment.mmd)
+На схеме показан вариант с PostgreSQL в Timeweb Cloud, видео в Yandex Object Storage и контейнером Python-воркера. Nginx раздаёт React-клиент и передаёт запросы `/api/` в Java API. Сплошная рамка обозначает локальную машину, пунктирная — внешние сервисы. Цилиндры обозначают хранилища. Стрелка идёт от инициатора запроса к получателю. [Схема в PNG](architecture/deployment.png) · [Исходник Mermaid](architecture/deployment.mmd)
 
-Сплошная рамка обозначает локальную машину, пунктирная — внешние сервисы. Цилиндры обозначают хранилища. Стрелка идет от инициатора запроса к получателю. Nginx и API запускаются через Compose, воркер — отдельным локальным контейнером. [Конфигурация Compose](https://github.com/erratum101/Beta-Climb/blob/8f44d67dbaa882e23bea62784c84d546ad6e3cc1/docker/docker-compose.yml)
+Compose поднимает Nginx, Java API и Python-воркер. API и воркер получают настройки PostgreSQL и бакета Yandex Object Storage из `docker/.env.managed`. При старте API Flyway обновляет схему этой базы. [Команды запуска](../../README.md#api-и-интерфейс) · [Конфигурация Compose](../../docker/docker-compose.yml)
 
 ### Критический путь
 
-В [критическом пути S-01](architecture/path.yaml) каждый шаг помечен идентификатором контейнера из модели. На слайдах RAT-PoC обновление статуса было показано как событие. В сборке для показа веб-клиент периодически опрашивает API. За разбором он обращается к API, а видео читает напрямую из S3 после проверки владельца и перенаправления HTTP 307. [Презентация RAT-PoC, слайды 5–6](../reports/RAT_POC_Непорожнев_Пустовой_Родманич.pdf#page=5) · [Опрос статуса](https://github.com/erratum101/Beta-Climb/blob/8f44d67dbaa882e23bea62784c84d546ad6e3cc1/frontend/src/app/session.tsx) · [Выдача ссылки на медиа](https://github.com/erratum101/Beta-Climb/blob/8f44d67dbaa882e23bea62784c84d546ad6e3cc1/backend/api/src/main/java/ru/betaclimb/controllers/AttemptController.java)
+В [критическом пути S-01](architecture/path.yaml) каждый шаг помечен идентификатором контейнера из модели. На слайдах RAT-PoC обновление статуса было показано как событие. В сборке для показа веб-клиент периодически опрашивает API. За разбором он обращается к API, а видео читает через API, который проверяет владельца и передаёт запрошенный диапазон байтов из S3. [Презентация RAT-PoC, слайды 5–6](../reports/RAT_POC_Непорожнев_Пустовой_Родманич.pdf#page=5) · [Опрос статуса](https://github.com/erratum101/Beta-Climb/blob/8f44d67dbaa882e23bea62784c84d546ad6e3cc1/frontend/src/app/session.tsx) · [Выдача медиа](../../backend/api/src/main/java/ru/betaclimb/controllers/AttemptController.java)
 
 **ADR-0002 «Очередь в PostgreSQL».** Если воркер остановится во время видеоанализа, попытка может зависнуть. Задача хранится в PostgreSQL. Когда истечет срок ее аренды, воркер сможет взять задачу снова без повторной загрузки видео. [Решение на слайде 9](../reports/RAT_POC_Непорожнев_Пустовой_Родманич.pdf#page=9) · [Шаг S-01](architecture/path.yaml#L42-L43) · [Код воркера в сборке для показа](https://github.com/erratum101/Beta-Climb/blob/8f44d67dbaa882e23bea62784c84d546ad6e3cc1/backend/worker/src/database/manager.py#L27-L35)

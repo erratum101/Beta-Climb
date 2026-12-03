@@ -95,7 +95,8 @@ class QueueTests(unittest.IsolatedAsyncioTestCase):
 
         def compare_schema(connection):
             inspector = inspect(connection)
-            self.assertEqual(set(models), set(inspector.get_table_names(schema=self.application_name)))
+            # The API owns the accounts table introduced by V6.
+            self.assertEqual(set(models) | {"accounts"}, set(inspector.get_table_names(schema=self.application_name)))
             for name, table in models.items():
                 with self.subTest(table=name):
                     columns = inspector.get_columns(name, schema=self.application_name)

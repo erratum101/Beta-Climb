@@ -12,7 +12,10 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import org.springframework.core.io.InputStreamResource;
 import org.springframework.core.io.Resource;
+import org.springframework.http.HttpRange;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.CacheControl;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
@@ -27,11 +30,13 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 import ru.betaclimb.services.AttemptData;
 import ru.betaclimb.services.AttemptService;
+import ru.betaclimb.services.VideoStorage.RangeReadable;
 import ru.betaclimb.services.VideoStorage.StoredObject;
 
 import java.io.IOException;
 import java.time.Duration;
 import java.util.List;
+import java.util.NoSuchElementException;
 import java.util.UUID;
 
 @RestController
@@ -179,7 +184,7 @@ public class AttemptController {
                 BrowserOwner.resolve(request, response),
                 profileId,
                 id
-        ));
+        ), request.getHeader(HttpHeaders.RANGE));
     }
 
     @GetMapping("/{id}/thumbnail")
@@ -205,18 +210,41 @@ public class AttemptController {
                 BrowserOwner.resolve(request, response),
                 profileId,
                 id
-        ));
+        ), request.getHeader(HttpHeaders.RANGE));
     }
 
-    private static ResponseEntity<Resource> inline(StoredObject object) throws IOException {
+    private static ResponseEntity<Resource> inline(StoredObject object, String rangeHeader) throws IOException {
         Resource body = object.body();
+        long length = body.contentLength();
+        var headers = new HttpHeaders();
+        headers.setContentType(MediaType.parseMediaType(object.contentType()));
+        headers.set(HttpHeaders.ACCEPT_RANGES, "bytes");
+        headers.set(HttpHeaders.CONTENT_DISPOSITION, "inline");
+        headers.setCacheControl(CacheControl.maxAge(Duration.ofHours(1)).cachePrivate());
 
-        return ResponseEntity.ok()
-                .contentType(MediaType.parseMediaType(object.contentType()))
-                .contentLength(body.contentLength())
-                .header(HttpHeaders.ACCEPT_RANGES, "bytes")
-                .header(HttpHeaders.CONTENT_DISPOSITION, "inline")
-                .cacheControl(CacheControl.maxAge(Duration.ofHours(1)).cachePrivate())
-                .body(body);
+        // For a seek, fetch exactly the requested bytes from the remote store.
+        // Spring MVC serves file resources and multipart ranges via its resource converters.
+        if (body instanceof RangeReadable remote && rangeHeader != null && !rangeHeader.contains(",")) {
+            try {
+                var region = HttpRange.parseRanges(rangeHeader).getFirst().toResourceRegion(body);
+                long start = region.getPosition();
+                long end = start + region.getCount() - 1;
+                var slice = new InputStreamResource(() -> remote.openRange(start, end));
+
+                headers.set(HttpHeaders.CONTENT_RANGE, "bytes " + start + "-" + end + "/" + length);
+                return ResponseEntity.status(HttpStatus.PARTIAL_CONTENT)
+                        .headers(headers)
+                        .contentLength(region.getCount())
+                        .body(slice);
+            } catch (IllegalArgumentException | NoSuchElementException invalidRange) {
+                headers.set(HttpHeaders.CONTENT_RANGE, "bytes */" + length);
+                return ResponseEntity.status(HttpStatus.REQUESTED_RANGE_NOT_SATISFIABLE).headers(headers).build();
+            }
+        }
+
+        if (rangeHeader == null) {
+            headers.setContentLength(length);
+        }
+        return ResponseEntity.ok().headers(headers).body(body);
     }
 }

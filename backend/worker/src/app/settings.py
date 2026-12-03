@@ -2,6 +2,7 @@
 
 import os
 from pathlib import Path
+from typing import Literal
 
 from dotenv import load_dotenv
 from pydantic import AliasChoices, Field
@@ -9,7 +10,6 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 from database.settings import DBSettings, QueueSettings
 from infrastructure.chat import ChatSettings
-from infrastructure.s3 import S3Settings
 from tasks.settings import (
     BuildFeedbackTaskSettings,
     DetectHoldsTaskSettings,
@@ -30,8 +30,8 @@ class Settings(BaseSettings):
 
     db: DBSettings = Field(default_factory=DBSettings)
     queue: QueueSettings = Field(default_factory=QueueSettings)
+    storage_backend: Literal["s3", "file"] | None = None
     storage_dir: Path | None = Field(default=None, validation_alias=AliasChoices("STORAGE_DIR", "RAILWAY_VOLUME_MOUNT_PATH"))
-    s3: S3Settings | None = None
     llm: ChatSettings = Field(default_factory=ChatSettings)
 
     prepare_video_task: PrepareVideoTaskSettings = Field(default_factory=PrepareVideoTaskSettings)
