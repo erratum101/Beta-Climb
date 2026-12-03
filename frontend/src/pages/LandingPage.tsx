@@ -531,22 +531,21 @@ function LandingFloat({
 
 function InstallStep({
   page,
-  index,
   anchor,
   showQr,
   swap,
   scrollContainerRef,
+  shotLeft,
 }: {
   page: InstallPage
-  index: number
   anchor: boolean
   showQr: boolean
   swap: GuideId | null
   scrollContainerRef: { readonly current: HTMLElement | null } | null
+  shotLeft: boolean
 }) {
   const pageRef = useRef<HTMLElement>(null)
   const shot = pageShot(page)
-  const shotLeft = index % 2 === 0
   const pageClass = [
     'install-page',
     shot ? `has-shot ${shotLeft ? 'is-shot-left' : 'is-shot-right'}` : showQr ? 'has-qr' : '',
@@ -614,22 +613,27 @@ function InstallSteps({
     const id = window.setTimeout(() => setSwap(null), 520)
     return () => window.clearTimeout(id)
   }, [swap])
+  let shotOrdinal = 0
   return (
     <div className="install-steps">
       <div className="install-step-top">
         <PlatformSwitch platform={platform} onPlatform={onPlatform} />
       </div>
-      {pages.slice(start).map((page, index) => (
-        <InstallStep
-          key={index}
-          page={page}
-          index={start + index}
-          anchor={index === 0}
-          showQr={start === 0 && index === 0}
-          swap={swap}
-          scrollContainerRef={scrollContainerRef}
-        />
-      ))}
+      {pages.slice(start).map((page, index) => {
+        const shotLeft = shotOrdinal % 2 === 0
+        if (pageShot(page)) shotOrdinal += 1
+        return (
+          <InstallStep
+            key={index}
+            page={page}
+            anchor={index === 0}
+            showQr={start === 0 && index === 0}
+            swap={swap}
+            scrollContainerRef={scrollContainerRef}
+            shotLeft={shotLeft}
+          />
+        )
+      })}
     </div>
   )
 }
@@ -928,11 +932,20 @@ function visibleShot(figure: HTMLElement) {
   return [...figure.querySelectorAll('img')].find((img) => getComputedStyle(img).display !== 'none') ?? null
 }
 
+function elementBox(node: HTMLElement): ShotBox | null {
+  const box = node.getBoundingClientRect()
+  if (box.width < 2 || box.height < 2) return null
+  return { left: box.left, top: box.top, width: box.width, height: box.height }
+}
+
 /**
  * While a page turn moves between two install screenshots, one copy leaves the
  * settled slot of the old picture, arcs to the settled slot of the new one,
- * and crossfades into it. It tips a few degrees downhill, then stands back up.
- * The scroll position is already eased by the page turn.
+ * and crossfades into it. The last picture arcs into the how-it-works phone
+ * slot and becomes that phone on the way. The real phone stays hidden until
+ * the flight lands, so it is not already sitting there. The picture tips a few
+ * degrees downhill, then stands back up. The scroll position is already eased
+ * by the page turn.
  */
 function InstallShotMorph({
   scrollRef,
@@ -952,9 +965,15 @@ function InstallShotMorph({
     if (!fromImg || !toImg) return
 
     const ghosts = new Set<HTMLElement>()
+    let phoneCopy: HTMLElement | null = null
     let raf = 0
     let lastTop = Number.NaN
     let alive = true
+
+    const clearPhone = () => {
+      phoneCopy?.remove()
+      phoneCopy = null
+    }
 
     const clearGhosts = () => {
       ghosts.forEach((node) => node.classList.remove('is-shot-ghost'))
@@ -964,6 +983,9 @@ function InstallShotMorph({
     const hide = () => {
       host.style.visibility = 'hidden'
       host.style.filter = 'none'
+      host.style.borderRadius = ''
+      host.style.overflow = ''
+      clearPhone()
       clearGhosts()
     }
 
@@ -1000,11 +1022,15 @@ function InstallShotMorph({
 
       const fromFigure = current.page.querySelector<HTMLElement>('.apple-step-shot')
       const toFigure = next.page.querySelector<HTMLElement>('.apple-step-shot')
+      const phone =
+        !toFigure && next.page.classList.contains('how-stop')
+          ? next.page.closest('.how-works')?.querySelector<HTMLElement>('.how-phone') ?? null
+          : null
       const fromShot = fromFigure ? visibleShot(fromFigure) : null
       const toShot = toFigure ? visibleShot(toFigure) : null
       const fromLive = fromShot ? containedShot(fromShot) : null
-      const toLive = toShot ? containedShot(toShot) : null
-      if (!toFigure || !toShot || !toLive) {
+      const toLive = toShot ? containedShot(toShot) : phone ? elementBox(phone) : null
+      if ((!toFigure && !phone) || !toLive) {
         hide()
         return
       }
@@ -1015,6 +1041,7 @@ function InstallShotMorph({
         const shift = shiftOf(page)
         return { left: live.left, top: live.top + shift, width: live.width, height: live.height }
       }
+      const intoPhone = Boolean(phone)
       const to = park(toLive, next.page)
       if (to.width < 2) {
         hide()
@@ -1022,6 +1049,10 @@ function InstallShotMorph({
       }
 
       if (!fromFigure || !fromShot || !fromLive) {
+        if (!toFigure || !toShot) {
+          hide()
+          return
+        }
         // The first picture stays hidden through the first part of the page
         // turn, then drops straight down into its slot and fades in.
         toFigure.classList.add('is-shot-ghost')
@@ -1076,21 +1107,44 @@ function InstallShotMorph({
       const fade = smoothRange(0.32, 0.68, progress)
 
       const fromSrc = fromShot.currentSrc || fromShot.src
-      const toSrc = toShot.currentSrc || toShot.src
       if (fromImg.src !== fromSrc) fromImg.src = fromSrc
-      if (toImg.src !== toSrc) toImg.src = toSrc
       fromImg.style.opacity = String(1 - fade)
-      toImg.style.opacity = String(fade)
+      if (toShot) {
+        const toSrc = toShot.currentSrc || toShot.src
+        if (toImg.src !== toSrc) toImg.src = toSrc
+        toImg.style.opacity = String(fade)
+      } else {
+        toImg.style.opacity = '0'
+      }
 
       host.style.visibility = 'visible'
       host.style.width = `${w}px`
       host.style.height = `${h}px`
       host.style.filter = 'none'
+      host.style.overflow = ''
+      host.style.borderRadius = ''
       host.style.transform = `translate(${x}px, ${y}px) rotate(${tilt}deg) scale(${pulse}) translate(${-w / 2}px, ${-h / 2}px)`
       fromFigure.classList.add('is-shot-ghost')
-      toFigure.classList.add('is-shot-ghost')
       ghosts.add(fromFigure)
-      ghosts.add(toFigure)
+      if (toFigure) {
+        toFigure.classList.add('is-shot-ghost')
+        ghosts.add(toFigure)
+      }
+      if (intoPhone && phone) {
+        if (!phoneCopy) {
+          const copy = phone.cloneNode(true)
+          if (copy instanceof HTMLElement) {
+            copy.classList.add('is-morph-phone')
+            host.appendChild(copy)
+            phoneCopy = copy
+          }
+        }
+        if (phoneCopy) phoneCopy.style.opacity = String(fade)
+        phone.classList.add('is-shot-ghost')
+        ghosts.add(phone)
+      } else {
+        clearPhone()
+      }
     }
 
     const kick = () => {
@@ -1124,6 +1178,7 @@ function InstallShotMorph({
       window.removeEventListener('resize', onScroll)
       scroll.removeEventListener('load', onScroll, true)
       observer.disconnect()
+      clearPhone()
       clearGhosts()
     }
   }, [pageScroll, scrollRef])
