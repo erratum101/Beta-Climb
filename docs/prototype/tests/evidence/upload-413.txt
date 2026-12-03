@@ -1,0 +1,17 @@
+POST https://beta-climb-production.up.railway.app/api/attempts
+Content-Length declared a multipart body of 251 MB plus the part headers.
+The client stopped after the response and did not send the rest of the body.
+
+sent 262144
+HTTP/1.1 413 Payload Too Large
+Content-Type: application/json
+Date: Thu, 03 Dec 2026 18:43:37 GMT
+Server: railway-hikari
+x-railway-request-id: 2U_l6R04RpGye25_nPRhug
+Transfer-Encoding: chunked
+x-hikari-trace: ams1.aydy
+x-railway-edge: ams1
+Connection: close
+
+53
+{"status":"UPLOAD_TOO_LARGE","message":"Видео слишком большое."}

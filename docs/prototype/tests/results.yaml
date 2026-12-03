@@ -1,0 +1,120 @@
+cases:
+  - id: T-01
+    title: Скалолаз получает разбор попытки и открывает подсказку
+    scenario_id: S-01
+    feature_ids: [US-01, US-02, US-03, US-04]
+    kind: normal
+    method: ui
+    preconditions:
+      - Запущены API, воркер, PostgreSQL и S3. Воркеру доступны веса моделей и шлюз GLM.
+      - Скалолаз создал профиль. В браузере сохранилась cookie владельца.
+    inputs:
+      Видео: p9/green, The Way Up, 59,27 с после подготовки
+      Модель: glm-5.3-flash
+    steps:
+      - action: Отправить ролик через multipart API.
+        expected: API возвращает HTTP 202, попытка сохраняется и ставится в очередь.
+      - action: Дождаться завершения задач воркера и открыть результат владельцем.
+        expected: Статус попытки ready. В разборе есть контакты и карта зацепок предполагаемой трассы.
+      - action: Выбрать карточку совета с интервалом.
+        expected: Плеер открывает этот интервал.
+      - action: Запросить то же видео из другого браузера.
+        expected: Чужой браузер получает HTTP 404. Владелец по-прежнему открывает попытку из истории.
+
+  - id: T-02
+    title: Ненадёжная запись получает причину, а не выдуманный совет
+    scenario_id: S-01
+    feature_ids: [US-12]
+    kind: edge
+    method: ui
+    risk_ref: Видео непригодно для анализа или наблюдений недостаточно. Карточка риска R5 на слайде 10 RAT-PoC.
+    preconditions:
+      - Тот же стенд, что в T-01.
+      - Подготовлены три разных ролика и отдельно повреждённый файл.
+    inputs:
+      Ролики: Rock Spot V3, Анна Штёр в Анси, The Way Up p3/orange
+      Повреждённый файл: отдельная загрузка без читаемой видеодорожки
+    steps:
+      - action: Провести три ролика через API и воркер и открыть результаты.
+        expected: У каждой попытки статус limited и названы конкретные ограничения съёмки.
+      - action: Отправить повреждённый файл.
+        expected: Попытка переходит в rejected. Разбор с выдуманным советом не публикуется.
+
+  - id: T-03
+    title: Файл больше лимита загрузки не принимается
+    scenario_id: S-01
+    feature_ids: [US-01]
+    kind: edge
+    method: api
+    risk_ref: Запрос больше настроенного лимита, по умолчанию 251 МБ на запрос.
+    preconditions:
+      - Опубликованный API слушает https://beta-climb-production.up.railway.app.
+      - Лимит запроса в application.properties — 251 МБ, лимит файла — 250 МБ.
+    inputs:
+      Профиль: 00000000-0000-0000-0000-000000000001
+      Объявленный размер тела: 251 МБ видео плюс служебные поля multipart
+    steps:
+      - action: Отправить POST /api/attempts с Idempotency-Key и телом, у которого Content-Length больше лимита запроса.
+        expected: Ответ HTTP 413 и код UPLOAD_TOO_LARGE. Попытка и разбор не создаются.
+
+  - id: T-04
+    title: Посетитель открывает лендинг и доходит до анкеты
+    scenario_id: S-02
+    feature_ids: [US-05]
+    kind: normal
+    method: ui
+    preconditions:
+      - https://www.betaclimb.ru/ отдаёт опубликованный фронтенд.
+      - В браузере нет сохранённого профиля Beta Climb.
+    inputs:
+      Лендинг: https://www.betaclimb.ru/
+      Вход: https://www.betaclimb.ru/app?source=home
+    steps:
+      - action: Открыть лендинг.
+        expected: Видны знак Beta Climb, фраза о том, что с Beta Climb будешь лазать лучше, и кнопки установки на Android и iOS.
+      - action: Открыть /app?source=home и нажать «Продолжить».
+        expected: Открывается анкета «Расскажи о себе».
+
+runs:
+  - id: R-01
+    case_id: T-01
+    date: "2026-11-28"
+    build: "локальный сквозной прогон, описан в backend/worker/VERIFICATION.md"
+    environment: API, воркер, локальные PostgreSQL и S3, модель glm-5.3-flash, мобильный Chrome
+    status: pass
+    actual: Для p9/green API вернул HTTP 202, восемь задач в PostgreSQL завершились, статус попытки ready. Нажатие карточки запустило фрагмент с 11,8 с. Кнопка карты показала 13 зацепок предполагаемой зелёной трассы. В том же разделе чужой браузер получил HTTP 404 на видео владельца, а владелец открыл попытку снова.
+    evidence:
+      - label: Сквозной прогон, абзац про p9/green и проверку владельца
+        ref: ../../../backend/worker/VERIFICATION.md
+  - id: R-02
+    case_id: T-02
+    date: "2026-11-28"
+    build: "локальный сквозной прогон, описан в backend/worker/VERIFICATION.md"
+    environment: Тот же стенд, что у R-01
+    status: pass
+    actual: Rock Spot V3, ролик Анны Штёр и p3/orange завершились со статусом limited и конкретными ограничениями. Повреждённый файл перешёл в rejected.
+    evidence:
+      - label: Сквозной прогон, три ролика со статусом limited и повреждённый файл
+        ref: ../../../backend/worker/VERIFICATION.md
+  - id: R-03
+    case_id: T-03
+    date: "2026-12-03"
+    build: "https://beta-climb-production.up.railway.app request 2U_l6R04RpGye25_nPRhug"
+    environment: Опубликованный API Railway, запрос с Content-Length на тело около 251 МБ
+    status: pass
+    actual: После начала передачи сервер ответил HTTP 413 и JSON {"status":"UPLOAD_TOO_LARGE","message":"Видео слишком большое."}. Остаток тела не отправлялся, попытка не создавалась.
+    evidence:
+      - label: Ответ API
+        ref: evidence/upload-413.txt
+  - id: R-04
+    case_id: T-04
+    date: "2026-12-03"
+    build: "https://www.betaclimb.ru/ Last-Modified Wed, 02 Dec 2026 22:09:37 GMT"
+    environment: Браузер Cursor, настольная ширина, без сохранённого профиля
+    status: pass
+    actual: На лендинге видны знак Beta Climb, заголовок With Beta Climb you'll climb better! и кнопки Install on Android и Install on iOS. Язык совпал с языком браузера. После /app?source=home и «Продолжить» открылась анкета «Расскажи о себе».
+    evidence:
+      - label: Лендинг
+        ref: evidence/landing.png
+      - label: Анкета после входа с лендинга
+        ref: evidence/onboarding.png

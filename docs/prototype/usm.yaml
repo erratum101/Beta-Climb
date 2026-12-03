@@ -26,18 +26,20 @@ scenarios:
   - id: S-02
     role: Посетитель
     goal: Понять, что делает Beta Climb, и открыть приложение с публичного адреса.
-    action: Открыть лендинг на домене и перейти в приложение.
-    expected: На https://www.betaclimb.ru/ виден лендинг с объяснением сервиса и входом в приложение.
+    action: Открыть лендинг на домене и перейти к анкете профиля.
+    expected: На https://www.betaclimb.ru/ виден лендинг. Адрес /app?source=home открывает вход в прототип и анкету «Расскажи о себе».
     verification:
       preconditions:
         - Домен betaclimb.ru отвечает опубликованной сборкой фронтенда.
+        - В браузере ещё нет сохранённого профиля.
       inputs:
-        Адрес: https://www.betaclimb.ru/
+        Лендинг: https://www.betaclimb.ru/
+        Вход: https://www.betaclimb.ru/app?source=home
       steps:
         - action: Открыть https://www.betaclimb.ru/ в браузере.
-          expected: Открывается лендинг Beta Climb, а не пустая страница и не ошибка домена.
-        - action: Перейти с лендинга в приложение.
-          expected: Открывается вход в прототип, где можно создать профиль.
+          expected: Видны знак Beta Climb, фраза о том, что с Beta Climb будешь лазать лучше, и кнопки установки на Android и iOS. Язык фразы совпадает с языком браузера.
+        - action: Открыть https://www.betaclimb.ru/app?source=home и нажать «Продолжить».
+          expected: Открывается анкета «Расскажи о себе» с полями ника, роста, веса и опыта.
 
   - id: S-03
     role: Скалолаз
@@ -88,7 +90,8 @@ activities:
     title: Разобрать попытку
     role: Скалолаз
     tasks:
-      - {id: U-03, title: Получить анализ трассы}
+      - {id: U-03, title: Увидеть контакты с зацепками}
+      - {id: U-12, title: Понять причину отказа}
       - {id: U-04, title: Открыть подсказку}
   - id: A-04
     title: Вернуться к своим пролазам
@@ -114,52 +117,58 @@ features:
   - id: US-01
     task_id: U-02
     scenario_id: S-01
-    title: Профиль скалолаза
-    expected: После создания профиля его параметры доступны в том же браузере, а новая попытка принимается только из этого профиля.
+    title: Снять попытку в своём профиле
+    expected: Профиль сохраняется в браузере, ролик короче 60 секунд и не тяжелее лимита загрузки принимается, а в истории появляется попытка.
     stage: prototype
     priority: must
     status: working
     depends_on: []
     story:
       role: Скалолаз
-      goal: Сохранить свой профиль
-      benefit: Разбор попытки учитывает опыт и параметры этого скалолаза
+      goal: Войти в профиль и отправить видео одной попытки
+      benefit: Разбор начинается с записи этого скалолаза, а не с анонимного файла
       acceptance:
         - given: В браузере ещё нет профиля Beta Climb.
           when: Скалолаз заполняет анкету и сохраняет её.
           then: Профиль открывается снова после обновления страницы, а загрузка попытки доступна.
+        - given: У скалолаза есть профиль и ролик длительностью до 60 секунд в пределах лимита размера.
+          when: Он отправляет файл через экран новой попытки.
+          then: Сервис принимает ролик и показывает попытку в истории.
+        - given: Файл больше лимита загрузки.
+          when: Скалолаз отправляет его как попытку.
+          then: Сервис отвечает отказом из-за размера и не создаёт разбор.
     reference:
-      label: Экран профиля
-      url: https://github.com/erratum101/Beta-Climb/blob/main/frontend/src/pages/ProfilePage.tsx
+      label: RAT-PoC, слайд 3, Must «Снять попытку». Съёмка зависит от входа в профиль.
+      url: https://github.com/erratum101/Beta-Climb/blob/e310c90/docs/reports/RAT_POC_%D0%9D%D0%B5%D0%BF%D0%BE%D1%80%D0%BE%D0%B6%D0%BD%D0%B5%D0%B2_%D0%9F%D1%83%D1%81%D1%82%D0%BE%D0%B2%D0%BE%D0%B9_%D0%A0%D0%BE%D0%B4%D0%BC%D0%B0%D0%BD%D0%B8%D1%87.pdf#page=3
   - id: US-02
     task_id: U-03
     scenario_id: S-01
-    title: Анализ трассы
-    expected: По загруженному ролику попытка получает разбор зацепок, контактов и трассы либо явное ограничение, если наблюдений недостаточно.
+    title: Контакты с зацепками
+    expected: В готовом разборе видны распознанные контакты конечностей с зацепками и цвет трассы, если наблюдений достаточно.
     stage: prototype
     priority: must
     status: working
     depends_on: [US-01]
     story:
       role: Скалолаз
-      goal: Получить анализ трассы по видео одной попытки
-      benefit: Увидеть, какие зацепки и контакты распознаны, до чтения советов
+      goal: Увидеть, какие зацепки он использовал
+      benefit: Понять разбор движения по контактам, а не по общему впечатлению от ролика
       acceptance:
-        - given: У скалолаза есть профиль и ролик длительностью до 60 секунд и размером до 250 МБ.
-          when: Скалолаз отправляет файл через экран новой попытки и дожидается конца обработки.
-          then: В попытке виден анализ трассы. При нехватке наблюдений указана причина, а не выдуманный разбор.
+        - given: Ролик одной попытки принят и обработка завершилась.
+          when: Скалолаз открывает результат.
+          then: В разборе видны контакты с зацепками. Если цвет трассы определён, он назван.
     reference:
-      label: Порядок показа и демонстрационный ролик
-      url: https://github.com/erratum101/Beta-Climb/blob/main/docs/prototype/README.md
+      label: RAT-PoC, слайд 3, Must «Увидеть контакты с зацепками»
+      url: https://github.com/erratum101/Beta-Climb/blob/e310c90/docs/reports/RAT_POC_%D0%9D%D0%B5%D0%BF%D0%BE%D1%80%D0%BE%D0%B6%D0%BD%D0%B5%D0%B2_%D0%9F%D1%83%D1%81%D1%82%D0%BE%D0%B2%D0%BE%D0%B9_%D0%A0%D0%BE%D0%B4%D0%BC%D0%B0%D0%BD%D0%B8%D1%87.pdf#page=3
   - id: US-03
     task_id: U-05
     scenario_id: S-01
     title: История пролазов
     expected: Загруженная попытка остаётся в истории профиля и снова открывает статус или готовый разбор.
     stage: prototype
-    priority: must
+    priority: should
     status: working
-    depends_on: [US-02]
+    depends_on: [US-01]
     story:
       role: Скалолаз
       goal: Найти свой пролаз в истории
@@ -177,7 +186,7 @@ features:
     title: Подсказки по попытке
     expected: Выбор подсказки с таймкодом переводит плеер к соответствующему интервалу ролика.
     stage: prototype
-    priority: must
+    priority: should
     status: working
     depends_on: [US-02]
     story:
@@ -192,13 +201,13 @@ features:
           when: Скалолаз открывает попытку.
           then: В разборе доступно пояснение ограничений съёмки, без подсказки, не привязанной к наблюдению.
     reference:
-      label: Критический путь S-01
-      url: https://github.com/erratum101/Beta-Climb/blob/main/docs/prototype/architecture/path.yaml
+      label: RAT-PoC, слайд 3, Should «Получить одну рекомендацию». В прототипе подсказка уже открывает интервал видео.
+      url: https://github.com/erratum101/Beta-Climb/blob/e310c90/docs/reports/RAT_POC_%D0%9D%D0%B5%D0%BF%D0%BE%D1%80%D0%BE%D0%B6%D0%BD%D0%B5%D0%B2_%D0%9F%D1%83%D1%81%D1%82%D0%BE%D0%B2%D0%BE%D0%B9_%D0%A0%D0%BE%D0%B4%D0%BC%D0%B0%D0%BD%D0%B8%D1%87.pdf#page=3
   - id: US-05
     task_id: U-01
     scenario_id: S-02
     title: Лендинг на домене
-    expected: По адресу https://www.betaclimb.ru/ открывается лендинг Beta Climb и переход в приложение.
+    expected: По адресу https://www.betaclimb.ru/ открывается лендинг. Адрес /app?source=home после «Продолжить» открывает анкету «Расскажи о себе».
     stage: prototype
     priority: should
     status: working
@@ -208,12 +217,32 @@ features:
       goal: Открыть Beta Climb по публичному адресу
       benefit: Понять сервис и перейти в приложение без локальной сборки
       acceptance:
-        - given: Домен betaclimb.ru указывает на опубликованный фронтенд.
-          when: Посетитель открывает https://www.betaclimb.ru/.
-          then: Виден лендинг сервиса, с него можно перейти в приложение.
+        - given: Домен betaclimb.ru указывает на опубликованный фронтенд, профиля в браузере ещё нет.
+          when: Посетитель открывает https://www.betaclimb.ru/, затем https://www.betaclimb.ru/app?source=home и нажимает «Продолжить».
+          then: Сначала виден лендинг с кнопками установки. Затем открывается анкета «Расскажи о себе».
     reference:
       label: Лендинг
-      url: https://github.com/erratum101/Beta-Climb/blob/main/frontend/src/pages/LandingPage.tsx
+      url: https://www.betaclimb.ru/
+  - id: US-12
+    task_id: U-12
+    scenario_id: S-01
+    title: Причина отказа
+    expected: Если запись нельзя разобрать или наблюдения ненадёжны, попытка называет конкретную причину и не подменяет её выдуманным советом.
+    stage: prototype
+    priority: must
+    status: working
+    depends_on: [US-02]
+    story:
+      role: Скалолаз
+      goal: Понять, почему разбор не получился
+      benefit: Переснять попытку по ясной причине, а не гадать, что сломалось
+      acceptance:
+        - given: Ролик длиннее 60 секунд, повреждён или в нём недостаточно наблюдений.
+          when: Скалолаз открывает результат обработки.
+          then: Статус попытки ограничен или отклонён, и в нём указана причина.
+    reference:
+      label: RAT-PoC, слайд 3, Must «Понять причину отказа»
+      url: https://github.com/erratum101/Beta-Climb/blob/e310c90/docs/reports/RAT_POC_%D0%9D%D0%B5%D0%BF%D0%BE%D1%80%D0%BE%D0%B6%D0%BD%D0%B5%D0%B2_%D0%9F%D1%83%D1%81%D1%82%D0%BE%D0%B2%D0%BE%D0%B9_%D0%A0%D0%BE%D0%B4%D0%BC%D0%B0%D0%BD%D0%B8%D1%87.pdf#page=3
   - id: US-06
     task_id: U-06
     scenario_id: S-03
@@ -329,6 +358,10 @@ scope_changes:
     date: 2026-12-03
     change: Лендинг на домене betaclimb.ru оставлен в прототипе как дополнительная работающая функция сверх обязательного разбора попытки.
     features: [US-05]
+  - id: SC-04
+    date: 2026-12-03
+    change: Слайд 3 RAT-PoC задаёт три Must. «Снять попытку» закрывает US-01, зависимость карточки — вход в профиль. «Увидеть контакты с зацепками» закрывает US-02. «Понять причину отказа» закрывает US-12. История US-03 на том слайде не была отдельным Must и остаётся работающей функцией прототипа с приоритетом should. Подсказки US-04 соответствуют карточке Should «Получить одну рекомендацию» и уже работают в прототипе.
+    features: [US-01, US-02, US-03, US-04, US-12]
 mvp:
   architecture_changes:
     - Хранить журнал пролазов отдельно от автоматической истории видеоразбора. Для записи нужны дата, трасса, категория и исход, API профиля и повторное чтение после обновления страницы.
