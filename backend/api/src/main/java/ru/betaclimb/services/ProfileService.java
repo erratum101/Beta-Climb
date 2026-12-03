@@ -41,12 +41,13 @@ public class ProfileService {
     }
 
     private void apply(ProfileEntity entity, ProfileData data) {
-        entity.setNickname(data.nickname().trim());
+        String nickname = data.nickname() == null ? "" : data.nickname().trim();
+        entity.setNickname(nickname);
         entity.setHeightCm(data.heightCm());
         entity.setWeightKg(data.weightKg());
         entity.setAgeYears(data.ageYears());
         entity.setExperience(data.experience());
-        entity.setDisciplines(data.disciplines().toArray(String[]::new));
+        entity.setDisciplines(data.disciplines() == null ? new String[0] : data.disciplines().toArray(String[]::new));
         entity.setMaxGrade(data.maxGrade());
         entity.setGender(data.gender());
         entity.setConsentAccepted(data.consentAccepted());
@@ -61,7 +62,7 @@ public class ProfileService {
                         .weightKg(entity.getWeightKg())
                         .ageYears(entity.getAgeYears())
                         .experience(entity.getExperience())
-                        .disciplines(List.of(entity.getDisciplines()))
+                        .disciplines(entity.getDisciplines() == null ? List.of() : List.of(entity.getDisciplines()))
                         .maxGrade(entity.getMaxGrade())
                         .gender(entity.getGender())
                         .consentAccepted(entity.getConsentAccepted())

@@ -401,8 +401,20 @@ html.is-night .app-shell:has(.flow-route) {
 }
 
 .splash-screen {
+  padding: 0;
   background: var(--bg);
   color: var(--heading);
+}
+
+.splash-screen .site-intro {
+  background: var(--bg);
+  color: var(--heading);
+}
+
+.login-screen.is-splash-enter,
+.welcome.is-splash-enter,
+.register-screen.is-splash-enter {
+  animation: splash-content-in var(--dur-enter) var(--ease-out) both;
 }
 
 .splash-hit {
@@ -863,6 +875,57 @@ html.is-night .app-shell:has(.flow-route) {
   text-align: center;
   font-size: 5.4cqw;
   z-index: 4;
+}
+
+.profile-bubble input,
+.profile-bubble select {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: max(16px, 1em);
+  font-weight: 800;
+  line-height: 1;
+  text-align: center;
+  text-align-last: center;
+  caret-color: var(--accent);
+  cursor: var(--cursor);
+  appearance: none;
+}
+
+.profile-bubble input:focus,
+.profile-bubble select:focus {
+  outline: none;
+}
+
+.profile-bubble input::placeholder {
+  color: var(--faint);
+  font-weight: 700;
+}
+
+.profile-measure {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.12em;
+  width: 100%;
+  min-width: 0;
+  padding: 0 8%;
+}
+
+.profile-measure input {
+  width: 3.4ch;
+  height: auto;
+  flex: 0 1 auto;
+  padding: 0;
+}
+
+.profile-measure span {
+  flex: none;
 }
 
 .profile-title {
@@ -2996,6 +3059,7 @@ html[data-route-transition]::view-transition-new(shared-attempt) {
   --login-open: 0;
   --login-sheet: 96px;
   --login-keyboard: 0px;
+  --login-fields-lift: 0px;
   position: relative;
   display: flex;
   flex-direction: column;
@@ -3045,6 +3109,7 @@ html[data-route-transition]::view-transition-new(shared-attempt) {
   padding: calc(env(safe-area-inset-top, 0px) + 60px) 16px 16px;
   overflow: auto;
   pointer-events: none;
+  transform: translateY(calc(var(--login-fields-lift) * -1));
 }
 
 .login-auth-title {
@@ -3128,6 +3193,7 @@ html[data-route-transition]::view-transition-new(shared-attempt) {
   background: transparent;
   color: #fff;
   cursor: pointer;
+  transform: translateY(var(--login-fields-lift));
 }
 
 .login-close svg {
@@ -3212,6 +3278,88 @@ html[data-route-transition]::view-transition-new(shared-attempt) {
   cursor: pointer;
 }
 
+.login-accounts {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.login-accounts-label {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.82);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  text-align: center;
+}
+
+.login-account {
+  width: 100%;
+  min-height: 52px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: #e7e7ea;
+  color: #1c1c1e;
+  text-align: left;
+  cursor: pointer;
+}
+
+.login-account:disabled {
+  opacity: 0.55;
+}
+
+.login-account:active:not(:disabled) {
+  scale: 0.98;
+}
+
+.login-account-face {
+  position: relative;
+  width: 28px;
+  height: 28px;
+  flex: none;
+  display: grid;
+  place-items: center;
+}
+
+.login-account-face img {
+  position: absolute;
+  inset: 0;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.login-account-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 1px;
+}
+
+.login-account-text b,
+.login-account-text small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.login-account-text b {
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.login-account-text small {
+  color: #636366;
+  font-size: 12px;
+  font-weight: 600;
+}
+
 /* Пока попап открыт, экран не прокручивается к сфокусированному полю. */
 .login-screen.screen:has(.login-pop-layer) {
   overflow: clip;
@@ -3238,6 +3386,8 @@ html[data-route-transition]::view-transition-new(shared-attempt) {
   object-fit: cover;
   pointer-events: none;
   background: transparent;
+  filter: blur(6px);
+  transform: scale(1.04);
 }
 
 .login-media::after {
@@ -3245,8 +3395,6 @@ html[data-route-transition]::view-transition-new(shared-attempt) {
   position: absolute;
   inset: -4%;
   background: rgba(0, 0, 0, 0.48);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
 }
 
 .login-media video::-webkit-media-controls,

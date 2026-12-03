@@ -85,7 +85,22 @@ public class YandexAuthService {
             name = text(info, "login");
         }
 
-        return new YandexAccount(id, text(info, "default_email"), name);
+        String picture = "";
+        if (!info.path("is_avatar_empty").asBoolean(true)) {
+            String avatarId = text(info, "default_avatar_id");
+            if (!avatarId.isBlank()) {
+                picture = "https://avatars.yandex.net/get-yapic/" + avatarId + "/islands-200";
+            }
+        }
+
+        return new YandexAccount(
+                id,
+                text(info, "default_email"),
+                name,
+                text(info, "sex"),
+                text(info, "birthday"),
+                picture
+        );
     }
 
     private void requireClient() {
@@ -150,6 +165,13 @@ public class YandexAuthService {
         return URLEncoder.encode(value, StandardCharsets.UTF_8);
     }
 
-    public record YandexAccount(String id, String email, String name) {
+    public record YandexAccount(
+            String id,
+            String email,
+            String name,
+            String sex,
+            String birthday,
+            String picture
+    ) {
     }
 }

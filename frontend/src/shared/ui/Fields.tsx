@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react'
-import type { ReactNode, RefObject } from 'react'
+import type { PointerEvent as ReactPointerEvent, ReactNode, RefObject } from 'react'
 import { IconChevron } from './icons'
 import { SvgIcon } from './SvgIcon'
 import type { GenderId } from '../api'
@@ -32,6 +32,13 @@ function useRaisedMenu(open: boolean, rootRef: RefObject<HTMLDivElement | null>)
   }, [open, rootRef])
 
   return raised
+}
+
+function keepKeyboard(event: ReactPointerEvent<HTMLInputElement>) {
+  const input = event.currentTarget
+  if (document.activeElement === input) return
+  event.preventDefault()
+  input.focus()
 }
 
 function fieldClass(open: boolean, raised: boolean) {
@@ -203,8 +210,10 @@ export function NumberField({
         id={id}
         className={invalid ? 'field-control is-invalid' : 'field-control'}
         inputMode="numeric"
+        enterKeyHint="done"
         placeholder={placeholder}
         value={value ?? ''}
+        onPointerDown={keepKeyboard}
         onChange={(event) => {
           const digits = event.target.value.replace(/[^\d]/g, '').slice(0, 3)
           onChange(digits ? Number(digits) : null)

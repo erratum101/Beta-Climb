@@ -1,14 +1,18 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type FormEvent, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { syncDocumentChrome, syncStatusChrome, useSession } from '../app/session'
+import { ageFromIso, profileFromAccount } from '../shared/accountProfile'
+import { storeAvatar } from '../shared/avatar'
 import { loadGoogleScript, startGoogleSignIn } from '../shared/googleSignIn'
 import { LoginWelcome } from '../features/onboarding/LoginWelcome'
-import { mountCanvasLoop } from '../shared/hiddenLoop'
+import { SPLASH_ENTER_KEY, useSplashEnter } from './SplashPage'
 import { loginWithEmail } from '../shared/emailAuth'
 import ScrollFloat from '../shared/ui/ScrollFloat'
+import { listDeviceAccounts, type DeviceAccount } from '../shared/deviceAccounts'
 import { finishYandexSignIn, startYandexSignIn } from '../shared/yandexSignIn'
 
 const LOGIN_TITLE = 'Войдите по имейлу или через сервис'
+const ACCOUNT_TITLE = 'Выберите аккаунт'
 const SIGNUP_TITLE = 'Зарегистрируйтесь через почту и пароль'
 
 function LoginTitle({ text }: { text: string }) {
@@ -69,10 +73,25 @@ function focusField(event: ReactPointerEvent<HTMLInputElement>) {
   input.focus({ preventScroll: true })
 }
 
+function focusNextField(event: ReactKeyboardEvent<HTMLInputElement>) {
+  if (event.key !== 'Enter' || event.nativeEvent.isComposing) return
+  const form = event.currentTarget.form
+  if (!form) return
+  const fields = Array.from(form.querySelectorAll<HTMLInputElement>('input')).filter((input) => {
+    if (input.disabled || input.tabIndex < 0) return false
+    return !input.closest('[inert]')
+  })
+  const next = fields[fields.indexOf(event.currentTarget) + 1]
+  if (!next) return
+  event.preventDefault()
+  next.focus({ preventScroll: true })
+}
+
 export function LoginPage() {
   const navigate = useNavigate()
-  const { profile, ready, openAccount } = useSession()
-  const mediaRef = useRef<HTMLCanvasElement>(null)
+  const { profile, ready, openAccount, saveProfile } = useSession()
+  const splashEnter = useSplashEnter()
+  const mediaRef = useRef<HTMLVideoElement>(null)
   const [googleBusy, setGoogleBusy] = useState(false)
   const [yandexBusy, setYandexBusy] = useState(false)
   const [emailBusy, setEmailBusy] = useState(false)
@@ -88,7 +107,10 @@ export function LoginPage() {
   const [sliding, setSliding] = useState(false)
   const [settling, setSettling] = useState(false)
   const [committed, setCommitted] = useState(false)
+  const [deviceAccounts] = useState<DeviceAccount[]>(listDeviceAccounts)
   const yandexHandled = useRef(false)
+  const attemptRef = useRef(0)
+  const closeAuthRef = useRef<() => void>(() => {})
   const emailLock = useRef(false)
   const trackRef = useRef<HTMLDivElement>(null)
   const gripRef = useRef<HTMLSpanElement>(null)
@@ -137,6 +159,20 @@ export function LoginPage() {
     yandexHandled.current = true
     const redirectUri = `${window.location.origin}/login`
     window.history.replaceState(null, '', '/login')
+    if (!code || error) {
+      attemptRef.current += 1
+      setYandexBusy(false)
+      setGoogleBusy(false)
+      setEmailBusy(false)
+      emailLock.current = false
+      setAuthError('')
+      setCommitted(false)
+      setAuthOpen(false)
+      slideRef.current = 0
+      setSlide(0)
+      return
+    }
+    const attempt = ++attemptRef.current
     const track = trackRef.current
     if (track) {
       const max = Math.max(0, track.clientWidth - gripWidthRef.current)
@@ -145,23 +181,77 @@ export function LoginPage() {
     }
     setCommitted(true)
     setAuthOpen(true)
-    if (!code || error) {
-      setAuthError('Вход через Яндекс отменён.')
-      return
-    }
     setYandexBusy(true)
     void finishYandexSignIn(code, redirectUri, state)
-      .then(() => enterApp())
+      .then((account) => {
+        if (attempt !== attemptRef.current) return
+        return enterWithAccount({
+          name: account.name,
+          email: account.email,
+          ageYears: ageFromIso(account.birthday),
+          gender: account.sex,
+          picture: account.picture,
+        })
+      })
       .catch((reason: unknown) => {
+        if (attempt !== attemptRef.current) return
         setAuthError(reason instanceof Error ? reason.message : 'Не удалось войти через Яндекс.')
       })
-      .finally(() => setYandexBusy(false))
+      .finally(() => {
+        if (attempt === attemptRef.current) setYandexBusy(false)
+      })
   }, [ready])
 
+  useEffect(() => {
+    const onShow = (event: PageTransitionEvent) => {
+      const params = new URLSearchParams(window.location.search)
+      if (params.get('code') || params.get('error') || !event.persisted) return
+      attemptRef.current += 1
+      setGoogleBusy(false)
+      setYandexBusy(false)
+      setEmailBusy(false)
+      emailLock.current = false
+      setAuthError('')
+      setCommitted(false)
+      setAuthOpen(false)
+      setSigningUp(false)
+      slideRef.current = 0
+      setSlide(0)
+    }
+    window.addEventListener('pageshow', onShow)
+    return () => window.removeEventListener('pageshow', onShow)
+  }, [])
+
   useLayoutEffect(() => {
-    const canvas = mediaRef.current
-    if (!canvas) return
-    return mountCanvasLoop(canvas, '/bg.mp4')
+    const video = mediaRef.current
+    if (!video) return
+    let alive = true
+    const start = () => {
+      if (!alive || document.visibilityState === 'hidden') return
+      video.muted = true
+      video.defaultMuted = true
+      video.loop = true
+      video.controls = false
+      if (video.ended && Number.isFinite(video.duration)) video.currentTime = 0
+      if (!video.paused && !video.ended) return
+      void video.play().catch(() => undefined)
+    }
+    video.addEventListener('loadeddata', start)
+    video.addEventListener('canplay', start)
+    video.addEventListener('pause', start)
+    video.addEventListener('ended', start)
+    document.addEventListener('visibilitychange', start)
+    const timer = window.setInterval(start, 400)
+    start()
+    return () => {
+      alive = false
+      window.clearInterval(timer)
+      video.removeEventListener('loadeddata', start)
+      video.removeEventListener('canplay', start)
+      video.removeEventListener('pause', start)
+      video.removeEventListener('ended', start)
+      document.removeEventListener('visibilitychange', start)
+    }
   }, [])
 
   useEffect(() => {
@@ -246,14 +336,14 @@ export function LoginPage() {
   }, [authOpen, authMounted])
 
   useEffect(() => {
-    if (!authMounted) return
+    if (!committed) return
     const onKey = (event: KeyboardEvent) => {
       if (event.key !== 'Escape') return
-      setAuthOpen(false)
+      closeAuthRef.current()
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [authMounted])
+  }, [committed])
 
   useEffect(() => {
     if (!emailMode) return
@@ -516,10 +606,12 @@ export function LoginPage() {
       return
     }
     setAuthError('')
+    const attempt = ++attemptRef.current
     emailLock.current = true
     setEmailBusy(true)
     void loginWithEmail(next, password)
       .then(async (profileId) => {
+        if (attempt !== attemptRef.current) return
         try {
           localStorage.setItem('beta-climb.email', next)
           sessionStorage.setItem('beta-climb.desktop-app', '1')
@@ -529,9 +621,11 @@ export function LoginPage() {
         await openAccount(profileId)
       })
       .catch((error: unknown) => {
+        if (attempt !== attemptRef.current) return
         setAuthError(error instanceof Error ? error.message : 'Неверный имейл или пароль.')
       })
       .finally(() => {
+        if (attempt !== attemptRef.current) return
         emailLock.current = false
         setEmailBusy(false)
       })
@@ -542,28 +636,103 @@ export function LoginPage() {
     setSigningUp(true)
   }
 
-  function enterApp() {
+  async function enterWithAccount(input: {
+    name?: string
+    email?: string
+    ageYears?: number | null
+    gender?: string | null
+    picture?: string
+  }) {
     if (!ready || profile) return
     try {
       sessionStorage.setItem('beta-climb.desktop-app', '1')
+      sessionStorage.setItem(SPLASH_ENTER_KEY, '1')
     } catch {
       /* private mode */
     }
-    navigate('/onboarding', { replace: true })
+    try {
+      await saveProfile(profileFromAccount(input))
+      if (input.picture) storeAvatar(input.picture)
+      navigate('/climbs', { replace: true })
+    } catch (error) {
+      try {
+        sessionStorage.removeItem(SPLASH_ENTER_KEY)
+      } catch {
+        /* private mode */
+      }
+      throw error
+    }
+  }
+
+  function releaseSignIn() {
+    attemptRef.current += 1
+    setGoogleBusy(false)
+    setYandexBusy(false)
+    setEmailBusy(false)
+    emailLock.current = false
+    setAuthError('')
   }
 
   function signInGoogle() {
     if (!ready || profile || googleBusy) return
+    const attempt = ++attemptRef.current
     setAuthError('')
     setGoogleBusy(true)
     void startGoogleSignIn()
       .then((account) => {
-        if (account) enterApp()
+        if (attempt !== attemptRef.current) return
+        if (!account) {
+          closeAuthRef.current()
+          return
+        }
+        return enterWithAccount({
+          name: account.givenName || account.name,
+          email: account.email,
+          ageYears: account.ageYears,
+          gender: account.gender,
+          picture: account.picture,
+        })
       })
       .catch((error: unknown) => {
+        if (attempt !== attemptRef.current) return
         setAuthError(error instanceof Error ? error.message : 'Не удалось войти через Google.')
       })
-      .finally(() => setGoogleBusy(false))
+      .finally(() => {
+        if (attempt === attemptRef.current) setGoogleBusy(false)
+      })
+  }
+
+  function signInYandex() {
+    if (waiting) return
+    const attempt = ++attemptRef.current
+    setAuthError('')
+    setYandexBusy(true)
+    void startYandexSignIn().catch((error: unknown) => {
+      if (attempt !== attemptRef.current) return
+      setYandexBusy(false)
+      setAuthError(error instanceof Error ? error.message : 'Не удалось войти через Яндекс.')
+    })
+  }
+
+  function continueAccount(account: DeviceAccount) {
+    if (waiting) return
+    const attempt = ++attemptRef.current
+    setAuthError('')
+    setEmailBusy(true)
+    void enterWithAccount({
+      name: account.name,
+      email: account.email,
+      ageYears: account.ageYears,
+      gender: account.gender,
+      picture: account.picture,
+    })
+      .catch((error: unknown) => {
+        if (attempt !== attemptRef.current) return
+        setAuthError(error instanceof Error ? error.message : 'Не удалось открыть аккаунт.')
+      })
+      .finally(() => {
+        if (attempt === attemptRef.current) setEmailBusy(false)
+      })
   }
 
   const waiting = !ready || Boolean(profile) || googleBusy || yandexBusy || emailBusy
@@ -607,6 +776,7 @@ export function LoginPage() {
   }
 
   function closeAuth() {
+    releaseSignIn()
     const pop = popRef.current
     const layer = authLayer(pop)
     const active = document.activeElement
@@ -645,6 +815,8 @@ export function LoginPage() {
     pop.addEventListener('transitionend', onEnd)
     const timer = window.setTimeout(finish, reduce ? 20 : 640)
   }
+
+  closeAuthRef.current = closeAuth
 
   function onSlideDown(event: ReactPointerEvent<HTMLDivElement>) {
     if (waiting || committed || event.button !== 0) return
@@ -718,32 +890,55 @@ export function LoginPage() {
     const previousOverlay = keyboard?.overlaysContent
     if (keyboard) keyboard.overlaysContent = true
 
+    const fieldsLift = (inset: number) => {
+      if (!signingUp || inset === 0) return 0
+      const fields = screen.querySelector<HTMLElement>('.login-pop-fields')
+      const button = screen.querySelector<HTMLElement>('.login-slide')
+      const close = screen.querySelector<HTMLElement>('.login-close')
+      if (!fields || !button) return 0
+      const current = Number.parseFloat(screen.style.getPropertyValue('--login-fields-lift')) || 0
+      const box = fields.getBoundingClientRect()
+      const top = box.top + current
+      const bottom = box.bottom + current
+      const needed = Math.max(0, Math.round(bottom - (button.getBoundingClientRect().top - 16)))
+      const minTop = close ? close.getBoundingClientRect().bottom + 8 : 16
+      const maxLift = Math.max(0, Math.round(top - minTop))
+      return Math.min(needed, maxLift)
+    }
+
     const apply = () => {
       const fromViewport = Math.max(0, Math.round(window.innerHeight - viewport.height - viewport.offsetTop))
       const fromKeyboard = Math.round(keyboard?.boundingRect.height ?? 0)
       const raw = Math.max(fromViewport, fromKeyboard)
-      screen.style.setProperty('--login-keyboard', raw >= 80 ? `${raw}px` : '0px')
+      const inset = raw >= 80 ? raw : 0
+      screen.style.setProperty('--login-keyboard', `${inset}px`)
+      screen.style.setProperty('--login-fields-lift', `${fieldsLift(inset)}px`)
       const root = document.scrollingElement
       if (root && root.scrollTop !== 0) root.scrollTop = 0
       if (screen.scrollTop !== 0) screen.scrollTop = 0
     }
+    const fields = screen.querySelector('.login-pop-fields')
+    const observer = new ResizeObserver(apply)
+    if (signingUp && fields) observer.observe(fields)
     apply()
     viewport.addEventListener('resize', apply)
     viewport.addEventListener('scroll', apply)
     keyboard?.addEventListener('geometrychange', apply)
     return () => {
+      observer.disconnect()
       viewport.removeEventListener('resize', apply)
       viewport.removeEventListener('scroll', apply)
       keyboard?.removeEventListener('geometrychange', apply)
       if (keyboard) keyboard.overlaysContent = previousOverlay ?? false
       screen.style.setProperty('--login-keyboard', '0px')
+      screen.style.setProperty('--login-fields-lift', '0px')
     }
-  }, [committed])
+  }, [committed, signingUp])
 
   const slideMax = slideTravel()
   const slideNow = slideMax > 0 ? Math.round((slide / slideMax) * 100) : 0
   const reveal = committed ? 1 : slideMax > 0 ? slide / slideMax : 0
-  const screenClass = ['screen', 'login-screen', sliding ? 'is-dragging' : '', committed ? 'is-open' : ''].filter(Boolean).join(' ')
+  const screenClass = ['screen', 'login-screen', splashEnter ? 'is-splash-enter' : '', sliding ? 'is-dragging' : '', committed ? 'is-open' : ''].filter(Boolean).join(' ')
   const slideClass = [
     'login-slide',
     !sliding && !settling && !committed && !waiting ? 'is-idle' : '',
@@ -756,7 +951,17 @@ export function LoginPage() {
     <div className={screenClass} style={{ '--login-open': reveal } as CSSProperties}>
       <div className="login-field">
         <div className="login-media" aria-hidden="true">
-          <canvas ref={mediaRef} />
+          <video
+            ref={mediaRef}
+            src="/bg.mp4"
+            muted
+            autoPlay
+            loop
+            playsInline
+            preload="auto"
+            disablePictureInPicture
+            tabIndex={-1}
+          />
         </div>
         <LoginWelcome />
       </div>
@@ -766,7 +971,35 @@ export function LoginPage() {
             <path d="M6 6l12 12M18 6L6 18" strokeLinecap="round" />
           </svg>
         </button>
-        <LoginTitle text={signingUp ? SIGNUP_TITLE : LOGIN_TITLE} />
+        <LoginTitle text={signingUp ? SIGNUP_TITLE : deviceAccounts.length ? ACCOUNT_TITLE : LOGIN_TITLE} />
+        {!signingUp && deviceAccounts.length > 0 ? (
+          <div className="login-accounts">
+            <p className="login-accounts-label">На этом устройстве</p>
+            {deviceAccounts.map((account) => {
+              const label = account.name || account.email || (account.provider === 'google' ? 'Google' : 'Яндекс')
+              return (
+                <button
+                  key={`${account.provider}:${account.id}`}
+                  type="button"
+                  className="login-account"
+                  disabled={waiting}
+                  onClick={() => continueAccount(account)}
+                >
+                  <span className="login-account-face">
+                    {account.provider === 'google' ? <GoogleMark /> : <YandexMark />}
+                    {account.picture.startsWith('https://') ? (
+                      <img src={account.picture} alt="" onError={(event) => event.currentTarget.remove()} />
+                    ) : null}
+                  </span>
+                  <span className="login-account-text">
+                    <b>{label}</b>
+                    {account.email && account.name ? <small>{account.email}</small> : null}
+                  </span>
+                </button>
+              )
+            })}
+          </div>
+        ) : null}
         {authError ? <p className="login-pop-error" role="alert">{authError}</p> : null}
         <form className="login-pop-fields" onSubmit={submitEmail}>
           <input
@@ -775,9 +1008,11 @@ export function LoginPage() {
             type="email"
             inputMode="email"
             autoComplete="email"
+            enterKeyHint="next"
             maxLength={80}
             placeholder="Имейл"
             onPointerDown={focusField}
+            onKeyDown={focusNextField}
             value={email}
             onChange={(event) => {
               setEmail(event.target.value)
@@ -788,9 +1023,11 @@ export function LoginPage() {
             className="login-pop-input"
             type="password"
             autoComplete={signingUp ? 'new-password' : 'current-password'}
+            enterKeyHint={signingUp ? 'next' : 'go'}
             maxLength={80}
             placeholder="Пароль"
             onPointerDown={focusField}
+            onKeyDown={focusNextField}
             value={password}
             onChange={(event) => {
               setPassword(event.target.value)
@@ -803,10 +1040,12 @@ export function LoginPage() {
                 className="login-pop-input"
                 type="password"
                 autoComplete="new-password"
+                enterKeyHint="go"
                 maxLength={80}
                 placeholder="Подтвердите пароль"
                 tabIndex={signingUp ? 0 : -1}
                 onPointerDown={focusField}
+                onKeyDown={focusNextField}
                 value={confirm}
                 onChange={(event) => {
                   setConfirm(event.target.value)
@@ -823,7 +1062,7 @@ export function LoginPage() {
             <GoogleMark />
             <span>Войти через Google</span>
           </button>
-          <button type="button" className="login-pop-logo" disabled={waiting} onClick={startYandexSignIn}>
+          <button type="button" className="login-pop-logo" disabled={waiting} onClick={signInYandex}>
             <YandexMark />
             <span>Войти через Яндекс</span>
           </button>

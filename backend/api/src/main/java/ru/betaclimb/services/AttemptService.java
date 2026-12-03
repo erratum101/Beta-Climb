@@ -132,8 +132,9 @@ public class AttemptService {
                 .orElseThrow(ProfileNotFoundException::new)
                 .profile();
 
-        if (discipline == null) {
-            discipline = profile.disciplines().getFirst();
+        if (discipline == null || discipline.isBlank()) {
+            List<String> known = profile.disciplines();
+            discipline = known == null || known.isEmpty() ? "bouldering" : known.getFirst();
         }
         if (!DISCIPLINES.contains(discipline)) {
             throw new UnknownDisciplineException();

@@ -19,13 +19,13 @@ class AthleteProfileModel(Base):
 
     id: Mapped[UUID] = mapped_column(primary_key=True)
     nickname: Mapped[str] = mapped_column(String(24))
-    height_cm: Mapped[int]
-    weight_kg: Mapped[int]
-    age_years: Mapped[int]
-    experience: Mapped[str] = mapped_column(String(16))
+    height_cm: Mapped[int | None]
+    weight_kg: Mapped[int | None]
+    age_years: Mapped[int | None]
+    experience: Mapped[str | None] = mapped_column(String(16))
     disciplines: Mapped[list[str]] = mapped_column(ARRAY(Text))
-    max_grade: Mapped[str] = mapped_column(String(16))
-    gender: Mapped[str] = mapped_column(String(6))
+    max_grade: Mapped[str | None] = mapped_column(String(16))
+    gender: Mapped[str | None] = mapped_column(String(6))
     consent_accepted: Mapped[bool]
 
 

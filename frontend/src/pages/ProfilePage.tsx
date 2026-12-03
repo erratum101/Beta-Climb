@@ -1,62 +1,21 @@
-import { useRef, useState, type ChangeEvent } from 'react'
+import { useEffect, useRef, useState, type ChangeEvent, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent } from 'react'
 import { createPortal } from 'react-dom'
 import { useNavigate } from 'react-router-dom'
 import { useSession } from '../app/session'
-import { experienceLabel, experienceShort, gradeLabelFromBand } from '../entities/profile'
-import type { Attempt } from '../shared/api'
+import { EXPERIENCE_OPTIONS, GRADE_OPTIONS, experienceLabel, experienceShort, gradeLabelFromBand } from '../entities/profile'
+import type { Attempt, AthleteProfile, ExperienceId, GradeBandId } from '../shared/api'
+import { readAvatar, storeAvatar } from '../shared/avatar'
 import { clearCaptureGuide } from '../features/capture/CaptureGuide'
 import { ProfileForm } from '../features/onboarding/ProfileForm'
 import { ScreenHeader } from '../shared/ui/ScreenHeader'
 import { IconPlus } from '../shared/ui/icons'
 import { SvgIcon } from '../shared/ui/SvgIcon'
 
-export function OnboardingPage() {
-  const navigate = useNavigate()
-  const { saveProfile } = useSession()
-  return (
-    <div className="screen profile-screen">
-      <h1 className="profile-title">Расскажи о себе</h1>
-      <ProfileForm
-        initial={null}
-        submitLabel="Полезли!"
-        onSubmit={async (profile) => {
-          await saveProfile(profile)
-          navigate('/welcome', { replace: true })
-        }}
-      />
-    </div>
-  )
-}
-
 function sendRate(attempts: Attempt[]): number | null {
   const scored = attempts.filter((item) => item.result === 'sent' || item.result === 'failed')
   if (scored.length === 0) return null
   const sent = scored.filter((item) => item.result === 'sent').length
   return Math.round((sent / scored.length) * 100)
-}
-
-function withUnit(value: number | null, unit: string): string {
-  if (value == null) return `—${unit}`
-  return `${value}${unit}`
-}
-
-const AVATAR_KEY = 'beta-climb.avatar'
-
-function readAvatar(): string | null {
-  try {
-    return localStorage.getItem(AVATAR_KEY)
-  } catch {
-    return null
-  }
-}
-
-function storeAvatar(value: string | null) {
-  try {
-    if (value) localStorage.setItem(AVATAR_KEY, value)
-    else localStorage.removeItem(AVATAR_KEY)
-  } catch {
-    /* private mode or quota */
-  }
 }
 
 function cropAvatar(file: File): Promise<string> {
@@ -97,6 +56,48 @@ export function ProfilePage() {
   const [soundOn, setSoundOn] = useState(true)
   const [avatar, setAvatar] = useState(readAvatar)
   const fileRef = useRef<HTMLInputElement>(null)
+  const nameRef = useRef<HTMLInputElement>(null)
+  const heightRef = useRef<HTMLInputElement>(null)
+  const weightRef = useRef<HTMLInputElement>(null)
+  const [nameDraft, setNameDraft] = useState(profile?.nickname ?? '')
+  const [heightDraft, setHeightDraft] = useState(profile?.heightCm == null ? '' : String(profile.heightCm))
+  const [weightDraft, setWeightDraft] = useState(profile?.weightKg == null ? '' : String(profile.weightKg))
+
+  useEffect(() => {
+    if (document.activeElement === nameRef.current) return
+    setNameDraft(profile?.nickname ?? '')
+  }, [profile?.nickname])
+
+  useEffect(() => {
+    if (document.activeElement === heightRef.current) return
+    setHeightDraft(profile?.heightCm == null ? '' : String(profile.heightCm))
+  }, [profile?.heightCm])
+
+  useEffect(() => {
+    if (document.activeElement === weightRef.current) return
+    setWeightDraft(profile?.weightKg == null ? '' : String(profile.weightKg))
+  }, [profile?.weightKg])
+
+  function commit(patch: Partial<AthleteProfile>) {
+    if (!profile) return
+    const changed = (Object.keys(patch) as (keyof AthleteProfile)[]).some((key) => patch[key] !== profile[key])
+    if (!changed) return
+    void saveProfile({ ...profile, ...patch })
+  }
+
+  function commitMeasure(raw: string, key: 'heightCm' | 'weightKg', min: number, max: number, restore: (value: string) => void) {
+    if (!raw) {
+      commit({ [key]: null })
+      return
+    }
+    const value = Number(raw)
+    if (!Number.isInteger(value) || value < min || value > max) {
+      const current = profile?.[key]
+      restore(current == null ? '' : String(current))
+      return
+    }
+    commit({ [key]: value })
+  }
 
   function onAvatarPick(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0]
@@ -114,6 +115,8 @@ export function ProfilePage() {
         <ScreenHeader title="Профиль" onBack={profile ? () => setEditing(false) : undefined} />
         <ProfileForm
           initial={profile}
+          partial
+          autoFocus
           submitLabel="Сохранить"
           onSubmit={async (next) => {
             await saveProfile(next)
@@ -131,7 +134,7 @@ export function ProfilePage() {
             clearCaptureGuide()
             storeAvatar(null)
             setAvatar(null)
-            void resetLocal().then(() => navigate('/onboarding', { replace: true }))
+            void resetLocal().then(() => navigate('/login', { replace: true }))
           }}
         >
           {confirmReset ? 'Точно сбросить данные' : 'Сбросить локальные данные'}
@@ -154,12 +157,36 @@ export function ProfilePage() {
         <button type="button" className="profile-bubble profile-info" aria-label="Изменить профиль" onClick={() => setEditing(true)}>
           <InfoMark />
         </button>
-        <div className="profile-bubble profile-grade" aria-label={`Максимальная категория ${grade}`}>
-          {grade}
-        </div>
-        <div className="profile-bubble profile-height" aria-label={`Рост ${profile.heightCm ?? 'не указан'} сантиметров`}>
-          {withUnit(profile.heightCm, 'см.')}
-        </div>
+        <label className="profile-bubble profile-grade">
+          <span className="visually-hidden">Максимальная категория</span>
+          <select
+            aria-label={`Максимальная категория ${grade}`}
+            value={profile.maxGrade ?? ''}
+            onChange={(event) => commit({ maxGrade: (event.target.value || null) as GradeBandId | null })}
+          >
+            <option value="">—</option>
+            {GRADE_OPTIONS.map((item) => (
+              <option key={item.value} value={item.value}>{gradeLabelFromBand(item.value)}</option>
+            ))}
+          </select>
+        </label>
+        <label className="profile-bubble profile-height">
+          <span className="profile-measure">
+            <input
+              ref={heightRef}
+              inputMode="numeric"
+              enterKeyHint="done"
+              aria-label={`Рост ${profile.heightCm ?? 'не указан'} сантиметров`}
+              placeholder="—"
+              value={heightDraft}
+              onPointerDown={focusField}
+              onChange={(event) => setHeightDraft(event.target.value.replace(/\D/g, '').slice(0, 3))}
+              onBlur={() => commitMeasure(heightDraft, 'heightCm', 120, 250, setHeightDraft)}
+              onKeyDown={blurOnEnter}
+            />
+            <span aria-hidden="true">см.</span>
+          </span>
+        </label>
         <button
           type="button"
           className={avatar ? 'profile-avatar has-photo' : 'profile-avatar'}
@@ -212,18 +239,67 @@ export function ProfilePage() {
             </span>
           </span>
         </button>
-        <div className="profile-bubble profile-experience" aria-label={`Опыт ${experienceLabel(profile.experience)}`}>
-          {experienceShort(profile.experience)}
-        </div>
-        <div className="profile-bubble profile-weight" aria-label={`Вес ${profile.weightKg ?? 'не указан'} килограмм`}>
-          {withUnit(profile.weightKg, 'кг.')}
-        </div>
-        <button type="button" className="profile-bubble profile-name" onClick={() => setEditing(true)}>
-          {profile.nickname}
-        </button>
+        <label className="profile-bubble profile-experience">
+          <span className="visually-hidden">Опыт</span>
+          <select
+            aria-label={`Опыт ${experienceLabel(profile.experience)}`}
+            value={profile.experience ?? ''}
+            onChange={(event) => commit({ experience: (event.target.value || null) as ExperienceId | null })}
+          >
+            <option value="">—</option>
+            {EXPERIENCE_OPTIONS.map((item) => (
+              <option key={item.value} value={item.value}>{experienceShort(item.value)}</option>
+            ))}
+          </select>
+        </label>
+        <label className="profile-bubble profile-weight">
+          <span className="profile-measure">
+            <input
+              ref={weightRef}
+              inputMode="numeric"
+              enterKeyHint="done"
+              aria-label={`Вес ${profile.weightKg ?? 'не указан'} килограмм`}
+              placeholder="—"
+              value={weightDraft}
+              onPointerDown={focusField}
+              onChange={(event) => setWeightDraft(event.target.value.replace(/\D/g, '').slice(0, 3))}
+              onBlur={() => commitMeasure(weightDraft, 'weightKg', 35, 200, setWeightDraft)}
+              onKeyDown={blurOnEnter}
+            />
+            <span aria-hidden="true">кг.</span>
+          </span>
+        </label>
+        <label className="profile-bubble profile-name">
+          <span className="visually-hidden">Имя</span>
+          <input
+            ref={nameRef}
+            enterKeyHint="done"
+            maxLength={24}
+            aria-label="Имя"
+            placeholder="Имя"
+            value={nameDraft}
+            onPointerDown={focusField}
+            onChange={(event) => setNameDraft(event.target.value)}
+            onBlur={() => commit({ nickname: nameDraft.trim().slice(0, 24) })}
+            onKeyDown={blurOnEnter}
+          />
+        </label>
       </div>
     </div>
   )
+}
+
+function focusField(event: ReactPointerEvent<HTMLInputElement>) {
+  const input = event.currentTarget
+  if (document.activeElement === input) return
+  event.preventDefault()
+  input.focus({ preventScroll: true })
+}
+
+function blurOnEnter(event: ReactKeyboardEvent<HTMLInputElement>) {
+  if (event.key !== 'Enter') return
+  event.preventDefault()
+  event.currentTarget.blur()
 }
 
 function InfoMark() {

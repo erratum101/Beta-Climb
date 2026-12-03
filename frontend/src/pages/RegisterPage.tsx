@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useSession } from '../app/session'
+import { useSplashEnter } from './SplashPage'
 import { registerWithEmail } from '../shared/emailAuth'
 import { ProfileForm } from '../features/onboarding/ProfileForm'
 import { ScreenHeader } from '../shared/ui/ScreenHeader'
@@ -15,6 +16,7 @@ export function RegisterPage() {
   const navigate = useNavigate()
   const location = useLocation()
   const { openAccount } = useSession()
+  const splashEnter = useSplashEnter()
   const draft = location.state as { email?: string; password?: string } | null
   const email = draft?.email?.trim() ?? ''
   const password = draft?.password ?? ''
@@ -27,7 +29,7 @@ export function RegisterPage() {
   if (!ready) return null
 
   return (
-    <div className="screen profile-screen register-screen">
+    <div className={splashEnter ? 'screen profile-screen register-screen is-splash-enter' : 'screen profile-screen register-screen'}>
       <ScreenHeader title="Регистрация" onBack={() => navigate('/login', { replace: true })} />
       <ProfileForm
         initial={null}

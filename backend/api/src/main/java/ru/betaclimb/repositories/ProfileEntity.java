@@ -22,26 +22,26 @@ public class ProfileEntity {
     @Column(nullable = false, length = 24)
     private String nickname;
 
-    @Column(nullable = false)
+    @Column
     private Integer heightCm;
 
-    @Column(nullable = false)
+    @Column
     private Integer weightKg;
 
-    @Column(nullable = false)
+    @Column
     private Integer ageYears;
 
-    @Column(nullable = false, length = 16)
+    @Column(length = 16)
     private String experience;
 
     @JdbcTypeCode(SqlTypes.ARRAY)
     @Column(nullable = false, columnDefinition = "text[]")
     private String[] disciplines;
 
-    @Column(nullable = false, length = 16)
+    @Column(length = 16)
     private String maxGrade;
 
-    @Column(nullable = false, length = 6)
+    @Column(length = 6)
     private String gender;
 
     @Column(nullable = false)

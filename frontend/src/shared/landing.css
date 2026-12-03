@@ -2059,6 +2059,19 @@ html:not(.is-night) .screen.landing.is-desktop.is-raised .landing-nav .landing-t
   --hero-blur: 6px;
 }
 
+/* The frame is one viewport plus the strip above it. A cover centred on that
+   frame sits the picture above the headline. Drop the picture by half that
+   strip so its middle lands on the headline, in the middle of the screen. */
+.screen.landing:not(.is-desktop) .landing-hero-media video:not(.loop-source),
+.screen.landing:not(.is-desktop) .landing-hero-media canvas {
+  top: 0;
+  right: -4%;
+  bottom: auto;
+  left: -4%;
+  width: 108%;
+  height: calc(100% + var(--landing-overhang, 0px));
+}
+
 .screen.landing:not(.is-desktop) .landing-hero-copy {
   position: absolute;
   inset: var(--landing-overhang, 0px) 0 0;

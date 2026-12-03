@@ -20,6 +20,7 @@ interface AttemptStageProps {
   onResume: () => void
   onScrub: (seconds: number) => void
   fit?: 'cover' | 'contain'
+  showRoute?: boolean
   children: ReactNode
 }
 
@@ -30,7 +31,7 @@ function holdShape(hold: RouteHold, width: number, height: number) {
   return <polygon key={hold.id} className="review-route-hold" points={points} />
 }
 
-export function AttemptStage({ attempt, videoRef, episodeEnd, time, onTime, onMediaReady, onResume, onScrub, fit = 'contain', children }: AttemptStageProps) {
+export function AttemptStage({ attempt, videoRef, episodeEnd, time, onTime, onMediaReady, onResume, onScrub, fit = 'contain', showRoute = false, children }: AttemptStageProps) {
   const { workspaceRef, buttonRef, expanded, toggleFullscreen } = useReviewFullscreen()
   const [size, setSize] = useState({ width: 0, height: 0 })
   const [duration, setDuration] = useState(attempt.durationSec)
@@ -119,7 +120,7 @@ export function AttemptStage({ attempt, videoRef, episodeEnd, time, onTime, onMe
               onMediaReady(false)
             }}
             onError={() => { setPlaying(false); setError(true); onMediaReady(false) }} />
-          {ready && route.holds.length > 0 && (
+          {ready && showRoute && route.holds.length > 0 && (
             <svg className="review-masks review-route-map" viewBox={`0 0 ${size.width} ${size.height}`}
               preserveAspectRatio={fit === 'cover' ? 'xMidYMid slice' : 'xMidYMid meet'}
               style={routeColor ? { color: routeColor } : undefined} aria-hidden="true">

@@ -113,7 +113,12 @@ public class ClimbReview {
                 category только feet, body, sequence, balance или setup.
                 Не выдумывай секунды, номера зацепок и ссылки. Если на кадре нет лазания, верни {"moments":[]}.
                 Опыт: %s. Дисциплины: %s.
-                """.formatted(profile.experience(), String.join(", ", profile.disciplines()));
+                """.formatted(
+                profile.experience() == null ? "не указан" : profile.experience(),
+                profile.disciplines() == null || profile.disciplines().isEmpty()
+                        ? "не указаны"
+                        : String.join(", ", profile.disciplines())
+        ));
 
         ArrayNode promptParts = user.putArray("content");
         promptParts.addObject()

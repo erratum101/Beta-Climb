@@ -29,7 +29,7 @@ const GRADE_LABEL: Record<GradeBandId, string> = {
 }
 
 export function gradeLabelFromBand(band: GradeBandId | null): string {
-  if (!band) return '6a'
+  if (!band) return '—'
   return GRADE_LABEL[band]
 }
 

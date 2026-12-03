@@ -282,6 +282,35 @@ html.is-night .review-screen {
   color: #fff;
 }
 
+.flow-analysis .flow-route-toggle {
+  right: auto;
+  left: 12px;
+}
+
+.flow-analysis .flow-route-toggle:disabled { opacity: 0.45; }
+
+.flow-route-mark {
+  width: 30px;
+  height: 30px;
+  background: currentColor;
+  -webkit-mask: url("/logo.svg") center / contain no-repeat;
+  mask: url("/logo.svg") center / contain no-repeat;
+}
+
+.flow-analysis .flow-route-toggle[aria-pressed='false']::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 40px;
+  height: 3px;
+  border-radius: 3px;
+  background: currentColor;
+  box-shadow: 0 0 0 2.5px var(--accent);
+  transform: translate(-50%, -50%) rotate(-48deg);
+  pointer-events: none;
+}
+
 .flow-advice {
   margin: 0 22px;
   text-align: center;

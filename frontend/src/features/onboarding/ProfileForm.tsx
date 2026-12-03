@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import type { FormEvent, ReactNode } from 'react'
+import type { FormEvent, PointerEvent as ReactPointerEvent, ReactNode } from 'react'
 import type { AthleteProfile } from '../../shared/api'
 import { ConsentField, GenderField, MultiSelectField, NumberField, SelectField } from '../../shared/ui/Fields'
 import { DISCIPLINE_OPTIONS, EXPERIENCE_OPTIONS, GRADE_OPTIONS } from '../../entities/profile'
@@ -30,7 +30,17 @@ const FIELD_ERRORS = {
 
 type FieldKey = keyof typeof FIELD_ERRORS
 
-function collectErrors(profile: AthleteProfile): Partial<Record<FieldKey, string>> {
+function keepKeyboard(event: ReactPointerEvent<HTMLInputElement>) {
+  const input = event.currentTarget
+  if (document.activeElement === input) return
+  event.preventDefault()
+  input.focus()
+}
+
+function collectErrors(profile: AthleteProfile, partial: boolean): Partial<Record<FieldKey, string>> {
+  if (partial) {
+    return profile.consentAccepted ? {} : { consent: FIELD_ERRORS.consent }
+  }
   const errors: Partial<Record<FieldKey, string>> = {}
   if (!profile.nickname.trim()) errors.nickname = FIELD_ERRORS.nickname
   if (profile.heightCm == null) errors.heightCm = FIELD_ERRORS.heightCm
@@ -44,8 +54,8 @@ function collectErrors(profile: AthleteProfile): Partial<Record<FieldKey, string
   return errors
 }
 
-function isComplete(profile: AthleteProfile): boolean {
-  return Object.keys(collectErrors(profile)).length === 0
+function isComplete(profile: AthleteProfile, partial: boolean): boolean {
+  return Object.keys(collectErrors(profile, partial)).length === 0
 }
 
 function themeMeta(): HTMLMetaElement | null {
@@ -74,6 +84,8 @@ export function ProfileForm({
   nicknamePlaceholder = 'Введи свое имя/никнейм',
   leading,
   armed = true,
+  partial = false,
+  autoFocus = false,
   beforeSubmit,
   onSubmit,
 }: {
@@ -82,6 +94,8 @@ export function ProfileForm({
   nicknamePlaceholder?: string
   leading?: ReactNode
   armed?: boolean
+  partial?: boolean
+  autoFocus?: boolean
   beforeSubmit?: () => boolean
   onSubmit: (profile: AthleteProfile) => Promise<void>
 }) {
@@ -113,7 +127,7 @@ export function ProfileForm({
   async function handleSubmit(event: FormEvent) {
     event.preventDefault()
     if (saving) return
-    const nextErrors = collectErrors(profile)
+    const nextErrors = collectErrors(profile, partial)
     setErrors(nextErrors)
     const accountOk = !beforeSubmit || beforeSubmit()
     if (Object.keys(nextErrors).length > 0 || !accountOk) return
@@ -144,6 +158,9 @@ export function ProfileForm({
           placeholder={errors.nickname ?? nicknamePlaceholder}
           maxLength={24}
           autoComplete="username"
+          autoFocus={autoFocus}
+          enterKeyHint="next"
+          onPointerDown={keepKeyboard}
           value={errors.nickname ? profile.nickname.trim() : profile.nickname}
           onChange={(event) => patch({ nickname: event.target.value })}
         />
@@ -198,7 +215,7 @@ export function ProfileForm({
         onChange={(consentAccepted) => patch({ consentAccepted })}
       />
       {submitError && <p role="alert">{submitError}</p>}
-      <button className={isComplete(profile) && armed ? 'btn btn-light is-ready' : 'btn btn-light'} type="submit" disabled={saving}>
+      <button className={isComplete(profile, partial) && armed ? 'btn btn-light is-ready' : 'btn btn-light'} type="submit" disabled={saving}>
         {saving ? 'Сохраняем…' : submitLabel}
       </button>
     </form>

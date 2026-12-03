@@ -1,3 +1,6 @@
+import { ageFromIso } from './accountProfile'
+import { rememberDeviceAccount } from './deviceAccounts'
+
 const ACCOUNT_KEY = 'beta-climb.yandex-account'
 const VERIFIER_KEY = 'beta-climb.yandex-pkce'
 const CLIENT_ID = '5fcec81543c74eb1beccda755564e77d'
@@ -6,12 +9,18 @@ export interface YandexAccount {
   id: string
   email: string
   name: string
+  sex: string
+  birthday: string
+  picture: string
 }
 
 interface FinishBody {
   id?: string
   email?: string
   name?: string
+  sex?: string
+  birthday?: string
+  picture?: string
   message?: string
 }
 
@@ -80,12 +89,24 @@ async function requestAccount(code: string, redirectUri: string, state: string |
     id: body.id,
     email: body.email ?? '',
     name: body.name ?? '',
+    sex: body.sex ?? '',
+    birthday: body.birthday ?? '',
+    picture: body.picture ?? '',
   }
   try {
     localStorage.setItem(ACCOUNT_KEY, JSON.stringify(account))
   } catch {
     /* private mode */
   }
+  rememberDeviceAccount({
+    provider: 'yandex',
+    id: account.id,
+    email: account.email,
+    name: account.name,
+    picture: account.picture,
+    ageYears: ageFromIso(account.birthday),
+    gender: account.sex === 'male' || account.sex === 'female' ? account.sex : '',
+  })
   return account
 }
 

@@ -10,7 +10,7 @@ import { LoginPage } from '../pages/LoginPage'
 import { RegisterPage } from '../pages/RegisterPage'
 import { SplashPage, SPLASH_ENTER_KEY } from '../pages/SplashPage'
 import { WelcomePage } from '../pages/WelcomePage'
-import { OnboardingPage, ProfilePage } from '../pages/ProfilePage'
+import { ProfilePage } from '../pages/ProfilePage'
 import { HomePage } from '../pages/HomePage'
 import { ClimbsPage } from '../pages/ClimbsPage'
 import { HistoryPage } from '../pages/HistoryPage'
@@ -24,7 +24,7 @@ const TAB_PATHS = new Set(['/home', '/climbs', '/history', '/profile'])
 function RequireProfile() {
   const { profile, ready } = useSession()
   if (!ready) return null
-  if (!profile) return <Navigate to="/onboarding" replace />
+  if (!profile) return <Navigate to="/login" replace />
   return <Outlet />
 }
 
@@ -138,7 +138,7 @@ export function AppRouter() {
     return <LandingPage mode={kind === 'desktop' ? 'desktop' : 'mobile'} />
   }
 
-  const enteringFromSplash = key === 'tabs' && sessionStorage.getItem(SPLASH_ENTER_KEY) === '1'
+  const enteringFromSplash = sessionStorage.getItem(SPLASH_ENTER_KEY) === '1'
 
   return (
     <RouteTransition transitionKey={key} animate={!enteringFromSplash} name="screen">
@@ -146,7 +146,7 @@ export function AppRouter() {
         <Route path="/" element={<SplashPage />} />
         <Route path="/app" element={<SplashPage />} />
         <Route path="/welcome" element={<WelcomePage />} />
-        <Route path="/onboarding" element={<OnboardingPage />} />
+        <Route path="/onboarding" element={<Navigate to="/login" replace />} />
         <Route element={<RequireProfile />}>
           <Route element={<TabsLayout />}>
             <Route path="/home" element={<HomePage />} />

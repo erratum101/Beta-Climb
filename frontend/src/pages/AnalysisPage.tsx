@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Navigate, useNavigate, useParams } from 'react-router-dom'
 import { syncDocumentChrome } from '../app/session'
 import { AttemptStage } from '../features/analysis/AttemptStage'
+import { routeHolds } from '../features/analysis/routeOverlay'
 import { attemptMediaUrl, climbApi, type AnalysisMoment, type Attempt } from '../shared/api'
 import '../features/analysis/review.css'
 
@@ -149,9 +150,14 @@ function Analysis({ attempt }: { attempt: Attempt }) {
   const [time, setTime] = useState(initial?.timeSec ?? 0)
   const [frames, setFrames] = useState<string[]>([])
   const [showVideoFrames, setShowVideoFrames] = useState(false)
+  const [showRoute, setShowRoute] = useState(false)
+  const [mediaReady, setMediaReady] = useState(false)
+  const route = routeHolds(attempt)
+  const canShowRoute = route.holds.length > 0
   const videoRef = useRef<HTMLVideoElement>(null)
   const seekTarget = useRef(time)
   const episodeEnd = useRef<number | null>(null)
+  const routeTime = useRef(time)
   const duration = attempt.durationSec && attempt.durationSec > 0
     ? attempt.durationSec
     : Math.max(1, ...moments.map((moment) => moment.endSec))
@@ -169,6 +175,7 @@ function Analysis({ attempt }: { attempt: Attempt }) {
   }
 
   function openMoment(moment: AnalysisMoment) {
+    setShowRoute(false)
     setSelectedId(moment.id)
     episodeEnd.current = moment.endSec
     seek(moment.timeSec)
@@ -185,9 +192,25 @@ function Analysis({ attempt }: { attempt: Attempt }) {
 
   function scrub(seconds: number) {
     episodeEnd.current = null
+    setShowRoute(false)
     seek(seconds)
     const next = moments.find((m) => seconds >= m.startSec && seconds < m.endSec)
     if (next) setSelectedId(next.id)
+  }
+
+  function toggleRoute() {
+    const player = videoRef.current
+    if (!player || player.readyState < 1 || !canShowRoute) return
+    episodeEnd.current = null
+    player.pause()
+    if (showRoute) {
+      seek(routeTime.current)
+      setShowRoute(false)
+      return
+    }
+    routeTime.current = time
+    seek(0)
+    setShowRoute(true)
   }
 
   function stepMoment(direction: -1 | 1) {
@@ -240,14 +263,27 @@ function Analysis({ attempt }: { attempt: Attempt }) {
   return (
     <main className="flow-analysis flow-edit">
       <div className="flow-stage">
+        {canShowRoute && (
+          <button type="button" className="flow-close flow-route-toggle" disabled={!mediaReady}
+            aria-pressed={showRoute}
+            aria-label={showRoute ? 'Скрыть трассу' : 'Показать трассу'}
+            title={showRoute ? 'Скрыть трассу' : 'Показать трассу'}
+            onClick={toggleRoute}>
+            <span className="flow-route-mark" aria-hidden="true" />
+          </button>
+        )}
         <button type="button" className="flow-close" aria-label="Закрыть" onClick={() => navigate('/climbs')}>
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden="true">
             <path d="M6 6l12 12M18 6L6 18" />
           </svg>
         </button>
         <AttemptStage attempt={attempt} videoRef={videoRef} episodeEnd={episodeEnd} time={time}
-          fit="cover" onTime={playbackTime} onResume={() => {}} onScrub={scrub}
-          onMediaReady={(ready) => { if (ready) seek(seekTarget.current) }}>
+          fit="cover" showRoute={showRoute} onTime={playbackTime} onResume={() => setShowRoute(false)} onScrub={scrub}
+          onMediaReady={(ready) => {
+            setMediaReady(ready)
+            if (ready) seek(seekTarget.current)
+            else setShowRoute(false)
+          }}>
           {null}
         </AttemptStage>
       </div>
