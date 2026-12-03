@@ -1,116 +1,31 @@
 package ru.betaclimb.services;
 
-import jakarta.annotation.PostConstruct;
-import lombok.RequiredArgsConstructor;
-import org.springframework.core.io.FileSystemResource;
 import org.springframework.core.io.Resource;
-import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 import ru.betaclimb.exceptions.MediaNotFoundException;
-import ru.betaclimb.properties.StorageProperties;
 
-import java.io.IOException;
 import java.io.InputStream;
-import java.io.UncheckedIOException;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
 import java.util.regex.Pattern;
 
-@Service
-@RequiredArgsConstructor
-public class VideoStorage {
-    private static final Pattern KEY = Pattern.compile(
-            "betaclimb/[0-9a-fA-F-]{36}(?:/[A-Za-z0-9._-]+)+");
+public interface VideoStorage {
+    Pattern KEY = Pattern.compile("betaclimb/[0-9a-fA-F-]{36}(?:/[A-Za-z0-9._-]+)+");
 
-    private final StorageProperties properties;
+    void upload(String key, MultipartFile file, String contentType);
 
-    @PostConstruct
-    void initialize() {
-        try {
-            Files.createDirectories(properties.dir());
-        } catch (IOException error) {
-            throw new IllegalStateException("Video storage directory is not writable", error);
-        }
-    }
+    void delete(String key);
 
-    public void upload(
-            String key,
-            MultipartFile file,
-            String contentType
-    ) {
-        Path target = resolve(key);
+    StoredObject open(String key);
 
-        try {
-            Files.createDirectories(target.getParent());
-            try (InputStream input = file.getInputStream()) {
-                Files.copy(
-                        input,
-                        target,
-                        StandardCopyOption.REPLACE_EXISTING
-                );
-            }
-            Files.writeString(
-                    typePath(target),
-                    contentType,
-                    StandardCharsets.UTF_8
-            );
-        } catch (IOException error) {
-            throw new UncheckedIOException(error);
-        }
-    }
-
-    public void delete(String key) {
-        Path target = resolve(key);
-
-        try {
-            Files.deleteIfExists(target);
-            Files.deleteIfExists(typePath(target));
-        } catch (IOException error) {
-            throw new UncheckedIOException(error);
-        }
-    }
-
-    public StoredObject open(String key) {
-        Path target = resolve(key);
-
-        if (!Files.isRegularFile(target)) {
-            throw new MediaNotFoundException();
-        }
-
-        String contentType;
-
-        try {
-            contentType = Files.readString(typePath(target), StandardCharsets.UTF_8).trim();
-        } catch (IOException error) {
-            contentType = "";
-        }
-        if (contentType.isEmpty()) {
-            contentType = "application/octet-stream";
-        }
-
-        return new StoredObject(new FileSystemResource(target), contentType);
-    }
-
-    private Path resolve(String key) {
+    static void checkKey(String key) {
         if (key == null || key.contains("..") || !KEY.matcher(key).matches()) {
             throw new MediaNotFoundException();
         }
-
-        Path path = properties.dir().resolve(key).normalize();
-
-        if (!path.startsWith(properties.dir())) {
-            throw new MediaNotFoundException();
-        }
-
-        return path;
     }
 
-    private static Path typePath(Path target) {
-        return target.resolveSibling(target.getFileName() + ".type");
+    record StoredObject(Resource body, String contentType) {
     }
 
-    public record StoredObject(Resource body, String contentType) {
+    interface RangeReadable extends Resource {
+        InputStream openRange(long firstByte, long lastByte);
     }
 }

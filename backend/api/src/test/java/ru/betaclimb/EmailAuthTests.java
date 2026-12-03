@@ -14,7 +14,6 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import ru.betaclimb.repositories.AccountRepository;
-import ru.betaclimb.repositories.ProfileRepository;
 import ru.betaclimb.services.VideoStorage;
 import tools.jackson.databind.ObjectMapper;
 
@@ -50,16 +49,12 @@ class EmailAuthTests {
     @Autowired
     AccountRepository accounts;
 
-    @Autowired
-    ProfileRepository profiles;
-
     @MockitoBean
     VideoStorage storage;
 
     @BeforeEach
     void clear() {
-        accounts.deleteAll();
-        profiles.deleteAll();
+        db.execute("TRUNCATE TABLE athlete_profiles CASCADE");
     }
 
     @Test

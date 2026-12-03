@@ -2,18 +2,20 @@ from pathlib import Path
 
 import boto3
 from botocore.config import Config
-from pydantic import SecretStr
+from pydantic import Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class S3Settings(BaseSettings):
-    model_config = SettingsConfigDict(env_prefix="S3__", extra="ignore", hide_input_in_errors=True)
+    model_config = SettingsConfigDict(
+        env_prefix="S3__", extra="ignore", hide_input_in_errors=True, str_min_length=1,
+    )
 
     bucket_name: str
     endpoint_url: str
     region_name: str
-    access_key: SecretStr
-    secret_key: SecretStr
+    access_key: SecretStr = Field(min_length=1)
+    secret_key: SecretStr = Field(min_length=1)
 
 
 class S3ArtifactStore:

@@ -22,7 +22,11 @@
 `betaclimb-owner`, которую API устанавливает автоматически: используйте
 тот же браузер для последующих запросов.
 
-По умолчанию видео обрабатывает Python-воркер. API и воркер должны видеть один
-каталог `STORAGE_DIR`. При `review=true`, приложенном JPEG и заданном
+По умолчанию видео обрабатывает Python-воркер. В режиме `STORAGE_BACKEND=s3`
+API и воркер используют один приватный бакет. Переменные `S3__ENDPOINT_URL`,
+`S3__REGION_NAME`, `S3__BUCKET_NAME`, `S3__ACCESS_KEY` и `S3__SECRET_KEY`
+задают в `docker/.env.managed`. Видео и превью доступны владельцу через API,
+включая перемотку по HTTP Range. В режиме `STORAGE_BACKEND=file` API и воркер
+должны видеть один каталог `STORAGE_DIR`. При `review=true`, приложенном JPEG и заданном
 `DEEPSEEK_API_KEY` API выполняет быстрый разбор кадра. Задайте
 `FRAME_REVIEW_ENABLED=false`, чтобы всегда отправлять видео в очередь воркера.

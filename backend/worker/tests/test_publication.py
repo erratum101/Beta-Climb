@@ -25,8 +25,6 @@ from tasks.video_stage_task import RejectedVideo
 def make_context() -> AppContext:
     db = AsyncMock(spec=DBManager)
     settings = Settings(
-        s3=S3Settings(bucket_name="test", endpoint_url="http://localhost", region_name="test",
-                      access_key=SecretStr("test-access"), secret_key=SecretStr("test-secret")),
         llm=ChatSettings(oauth_token=SecretStr("test-token")),
     )
     return AppContext(settings=settings, db_manager=db, storage=Mock(spec=ArtifactStore), llm=Mock(),

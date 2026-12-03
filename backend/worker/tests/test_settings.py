@@ -4,7 +4,12 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
+from pydantic import ValidationError
+
+from app.main import create_storage
 from app.settings import load_settings
+from infrastructure.files import FileArtifactStore
+from infrastructure.s3 import S3ArtifactStore, S3Settings
 
 
 class SettingsTests(unittest.TestCase):
@@ -21,13 +26,24 @@ class SettingsTests(unittest.TestCase):
             with patch.dict(os.environ, {"ENV_FILES": str(config_file), "S3__BUCKET_NAME": "exported-bucket",
                                          "LLM__URL": "https://api.eliza.yandex.net/test"}, clear=True):
                 settings = load_settings()
+                s3 = S3Settings()
+                self.assertIsInstance(create_storage(settings), S3ArtifactStore)
 
-        self.assertEqual(settings.s3.bucket_name, "exported-bucket")
-        self.assertEqual(settings.s3.endpoint_url, "http://s3.local")
-        self.assertEqual(settings.s3.region_name, "local")
-        self.assertEqual(settings.s3.access_key.get_secret_value(), "example-access")
-        self.assertEqual(settings.s3.secret_key.get_secret_value(), "example-secret")
+        self.assertEqual(s3.bucket_name, "exported-bucket")
+        self.assertEqual(s3.endpoint_url, "http://s3.local")
+        self.assertEqual(s3.region_name, "local")
+        self.assertEqual(s3.access_key.get_secret_value(), "example-access")
+        self.assertEqual(s3.secret_key.get_secret_value(), "example-secret")
         self.assertEqual(settings.llm.oauth_token.get_secret_value(), "example-token")
         self.assertEqual(settings.llm.url, "https://api.eliza.yandex.net/test")
         self.assertEqual(settings.llm.model, "example-model")
         self.assertEqual(settings.llm.reasoning_effort, "high")
+
+    def test_managed_s3_wins_over_the_volume_and_requires_complete_settings(self):
+        with TemporaryDirectory() as directory:
+            with patch.dict(os.environ, {"STORAGE_DIR": directory, "S3__SECRET_KEY": "private-test-value"}, clear=True):
+                self.assertIsInstance(create_storage(load_settings()), FileArtifactStore)
+                os.environ["STORAGE_BACKEND"] = "s3"
+                with self.assertRaises(ValidationError) as error:
+                    create_storage(load_settings())
+                self.assertNotIn("private-test-value", str(error.exception))
