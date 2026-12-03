@@ -9,7 +9,8 @@ cases:
       - Запущены API, воркер, PostgreSQL и S3. Воркеру доступны веса моделей и шлюз GLM.
       - Скалолаз создал профиль. В браузере сохранилась cookie владельца.
     inputs:
-      Видео: p9/green, The Way Up, 59,27 с после подготовки
+      Видео: "p9/green, The Way Up, 59,27 с после подготовки: https://zenodo.org/records/15196867"
+      Файл в архиве: p9/green.mp4
       Модель: glm-5.3-flash
     steps:
       - action: Отправить ролик через multipart API.
@@ -32,7 +33,11 @@ cases:
       - Тот же стенд, что в T-01.
       - Подготовлены три разных ролика и отдельно повреждённый файл.
     inputs:
-      Ролики: Rock Spot V3, Анна Штёр в Анси, The Way Up p3/orange
+      Ролики:
+        - "Rock Spot V3: https://commons.wikimedia.org/wiki/File:Indoor_Bouldering_V3_Rock_Spot.webm"
+        - "Анна Штёр в Анси: https://commons.wikimedia.org/wiki/File:Anna_Stohr_JMM_2013_Annecy_Bloc.webm"
+        - "The Way Up p3/orange: https://zenodo.org/records/15196867"
+      Файл p3/orange: frontend/ratpoc/assets/clips/p3_orange.mp4
       Повреждённый файл: отдельная загрузка без читаемой видеодорожки
     steps:
       - action: Провести три ролика через API и воркер и открыть результаты.
