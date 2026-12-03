@@ -35,6 +35,14 @@ function stepOpen(progress: number, index: number) {
   return 1 - Math.min(1, Math.abs(progress - index))
 }
 
+function slideMotion(progress: number, index: number): CSSProperties {
+  const delta = index - progress
+  return {
+    opacity: Math.max(0, 1 - Math.abs(delta)),
+    transform: `translateY(${delta * 100}%)`,
+  }
+}
+
 function HowPill({
   n,
   title,
@@ -81,6 +89,64 @@ function HowPill({
         </span>
       </button>
     </li>
+  )
+}
+
+function HowSlide({
+  steps,
+  progress,
+  onJump,
+}: {
+  steps: readonly { title: string; text: string }[]
+  progress: number
+  onJump: (index: number) => void
+}) {
+  const shown = Math.min(steps.length - 1, Math.max(0, Math.round(progress)))
+  const next = Math.min(steps.length - 1, shown + 1)
+
+  return (
+    <div className="how-slide">
+      <button
+        type="button"
+        className="how-pill how-slide-pill"
+        aria-current="step"
+        onClick={() => onJump(next === shown ? shown : next)}
+      >
+        <span className="how-pill-row">
+          <span className="how-slide-nums">
+            {steps.map((step, index) => (
+              <span
+                key={step.title}
+                className="how-pill-num"
+                style={slideMotion(progress, index)}
+                aria-hidden={index !== shown}
+              >
+                {index + 1}
+              </span>
+            ))}
+          </span>
+          <span className="how-slide-titles">
+            {steps.map((step, index) => (
+              <span
+                key={step.title}
+                className="how-pill-title"
+                style={slideMotion(progress, index)}
+                aria-hidden={index !== shown}
+              >
+                {step.title}
+              </span>
+            ))}
+          </span>
+        </span>
+      </button>
+      <div className="how-slide-texts" aria-live="polite">
+        {steps.map((step, index) => (
+          <p key={step.title} style={slideMotion(progress, index)} aria-hidden={index !== shown}>
+            {step.text}
+          </p>
+        ))}
+      </div>
+    </div>
   )
 }
 
@@ -226,6 +292,11 @@ export function HowWorks({
               />
             ))}
           </ol>
+          <HowSlide
+            steps={steps}
+            progress={progress}
+            onJump={(index) => onJump(index === 0 ? 'how' : `how-${index}`)}
+          />
         </div>
         <div className="how-phone" aria-hidden="true">
           <div className="how-phone-bezel">
