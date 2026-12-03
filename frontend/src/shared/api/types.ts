@@ -29,6 +29,13 @@ export interface RouteHold {
   x: number
   y: number
   polygon?: [number, number][]
+  color?: string
+}
+
+export interface AttemptRoute {
+  status: 'unknown' | 'hypothesis'
+  color?: string | null
+  holdIds?: string[]
 }
 
 export type MomentCategory = 'feet' | 'body' | 'sequence' | 'balance' | 'setup'
@@ -65,7 +72,7 @@ export interface Attempt {
   thumbnailUrl?: string
   limitations?: string[]
   holds: RouteHold[]
-  route?: { status: 'unknown' | 'hypothesis'; color?: string | null; holdIds?: string[] }
+  route?: AttemptRoute
   moments: AnalysisMoment[]
   primaryAction: string
   previousAttemptId?: string

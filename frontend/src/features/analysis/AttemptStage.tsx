@@ -1,7 +1,8 @@
 import { useEffect, useEffectEvent, useState, type CSSProperties, type ReactNode, type RefObject } from 'react'
-import { type Attempt, attemptMediaUrl } from '../../shared/api'
+import { type Attempt, type RouteHold, attemptMediaUrl } from '../../shared/api'
 import { IconPlay, IconPause } from '../../shared/ui/icons'
 import { SHARED_ATTEMPT } from '../../shared/ui/motion'
+import { routeHolds, routeInk } from './routeOverlay'
 import { useReviewFullscreen } from './useReviewFullscreen'
 
 export function videoTime(seconds: number) {
@@ -14,28 +15,36 @@ interface AttemptStageProps {
   videoRef: RefObject<HTMLVideoElement | null>
   episodeEnd: RefObject<number | null>
   time: number
-  holdIds: string[]
   onTime: (seconds: number) => void
   onMediaReady: (ready: boolean) => void
   onResume: () => void
   onScrub: (seconds: number) => void
+  fit?: 'cover' | 'contain'
   children: ReactNode
 }
 
-export function AttemptStage({ attempt, videoRef, episodeEnd, time, holdIds, onTime, onMediaReady, onResume, onScrub, children }: AttemptStageProps) {
+function holdShape(hold: RouteHold, width: number, height: number) {
+  const polygon = hold.polygon
+  if (!polygon || polygon.length < 3) return null
+  const points = polygon.map(([x, y]) => `${x * width},${y * height}`).join(' ')
+  return <polygon key={hold.id} className="review-route-hold" points={points} />
+}
+
+export function AttemptStage({ attempt, videoRef, episodeEnd, time, onTime, onMediaReady, onResume, onScrub, fit = 'contain', children }: AttemptStageProps) {
   const { workspaceRef, buttonRef, expanded, toggleFullscreen } = useReviewFullscreen()
   const [size, setSize] = useState({ width: 0, height: 0 })
   const [duration, setDuration] = useState(attempt.durationSec)
   const [error, setError] = useState(false)
   const [playing, setPlaying] = useState(false)
   const ready = size.width > 0 && !error
-  const visibleHolds = attempt.holds.filter((hold) => holdIds.includes(hold.id))
+  const origin = attempt.trimStartSec ?? 0
+  const route = routeHolds(attempt)
+  const routeColor = routeInk(route.color)
   const liveId = attempt.moments.find((moment) => time >= moment.startSec && time < moment.endSec)?.id
   const value = Math.min(Math.max(0, time), duration)
   const playLabel = playing ? 'Приостановить видео' : 'Воспроизвести видео'
   const expandLabel = expanded ? 'Выйти из полноэкранного режима' : 'На весь экран'
 
-  const origin = attempt.trimStartSec ?? 0
   const trimEnd = attempt.trimEndSec
 
   function finishEpisode(video: HTMLVideoElement, end: number) {
@@ -110,14 +119,11 @@ export function AttemptStage({ attempt, videoRef, episodeEnd, time, holdIds, onT
               onMediaReady(false)
             }}
             onError={() => { setPlaying(false); setError(true); onMediaReady(false) }} />
-          {ready && visibleHolds.length > 0 && (
-            <svg key={holdIds.join('|')} className="review-masks" viewBox={`0 0 ${size.width} ${size.height}`}
-              preserveAspectRatio="xMidYMid meet" aria-hidden="true">
-              {visibleHolds.map((hold) => hold.polygon && hold.polygon.length >= 3 ? (
-                <polygon key={hold.id} points={hold.polygon.map(([x, y]) => `${x * size.width},${y * size.height}`).join(' ')} />
-              ) : (
-                <circle key={hold.id} cx={hold.x * size.width} cy={hold.y * size.height} r={0.012 * Math.min(size.width, size.height)} />
-              ))}
+          {ready && route.holds.length > 0 && (
+            <svg className="review-masks review-route-map" viewBox={`0 0 ${size.width} ${size.height}`}
+              preserveAspectRatio={fit === 'cover' ? 'xMidYMid slice' : 'xMidYMid meet'}
+              style={routeColor ? { color: routeColor } : undefined} aria-hidden="true">
+              {route.holds.map((hold) => holdShape(hold, size.width, size.height))}
             </svg>
           )}
           {error && <div className="review-media-error" role="alert">

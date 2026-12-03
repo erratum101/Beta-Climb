@@ -152,9 +152,6 @@ function Analysis({ attempt }: { attempt: Attempt }) {
   const videoRef = useRef<HTMLVideoElement>(null)
   const seekTarget = useRef(time)
   const episodeEnd = useRef<number | null>(null)
-  const current = moments.find((m) => m.id === selectedId && time >= m.startSec && time < m.endSec)
-    ?? moments.find((m) => time >= m.startSec && time < m.endSec)
-  const holdIds = current?.holdIds ?? []
   const duration = attempt.durationSec && attempt.durationSec > 0
     ? attempt.durationSec
     : Math.max(1, ...moments.map((moment) => moment.endSec))
@@ -248,8 +245,8 @@ function Analysis({ attempt }: { attempt: Attempt }) {
             <path d="M6 6l12 12M18 6L6 18" />
           </svg>
         </button>
-        <AttemptStage attempt={attempt} videoRef={videoRef} episodeEnd={episodeEnd} time={time} holdIds={holdIds}
-          onTime={playbackTime} onResume={() => {}} onScrub={scrub}
+        <AttemptStage attempt={attempt} videoRef={videoRef} episodeEnd={episodeEnd} time={time}
+          fit="cover" onTime={playbackTime} onResume={() => {}} onScrub={scrub}
           onMediaReady={(ready) => { if (ready) seek(seekTarget.current) }}>
           {null}
         </AttemptStage>

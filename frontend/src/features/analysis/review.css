@@ -34,19 +34,20 @@ html.is-night .review-screen {
 .review-picture { position: relative; height: clamp(240px, 42dvh, 480px); background: var(--ink); }
 .review-picture video, .review-masks { width: 100%; height: 100%; display: block; }
 .review-picture video { object-fit: contain; }
-.review-masks { position: absolute; inset: 0; pointer-events: none; color: color-mix(in srgb, var(--accent) 55%, white); fill: color-mix(in srgb, currentColor 23%, transparent); stroke: currentColor; stroke-width: 2px; }
-.review-masks > * {
+.review-masks { position: absolute; inset: 0; z-index: 2; pointer-events: none; color: var(--accent); fill: color-mix(in srgb, currentColor 28%, transparent); stroke: currentColor; stroke-width: 2.5px; filter: drop-shadow(0 0 1px #111) drop-shadow(0 0 2px rgba(0, 0, 0, .7)); }
+.review-route-hold {
   vector-effect: non-scaling-stroke;
   transform-box: fill-box;
   transform-origin: center;
+  stroke-linejoin: round;
   animation: review-hold-in 460ms var(--ease-out) both;
 }
-.review-masks > *:nth-child(2) { animation-delay: 40ms; }
-.review-masks > *:nth-child(3) { animation-delay: 80ms; }
-.review-masks > *:nth-child(4) { animation-delay: 120ms; }
-.review-masks > *:nth-child(5) { animation-delay: 160ms; }
-.review-masks > *:nth-child(6) { animation-delay: 200ms; }
-.review-masks > *:nth-child(n + 7) { animation-delay: 240ms; }
+.review-route-hold:nth-child(2) { animation-delay: 40ms; }
+.review-route-hold:nth-child(3) { animation-delay: 80ms; }
+.review-route-hold:nth-child(4) { animation-delay: 120ms; }
+.review-route-hold:nth-child(5) { animation-delay: 160ms; }
+.review-route-hold:nth-child(6) { animation-delay: 200ms; }
+.review-route-hold:nth-child(n + 7) { animation-delay: 240ms; }
 .review-workspace:has(.review-route-button[aria-pressed='true']) .review-masks {
   color: var(--review-route-color); filter: drop-shadow(0 0 1px var(--ink));
 }

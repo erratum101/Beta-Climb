@@ -16,4 +16,5 @@ export type {
   MomentCategory,
   MovementChange,
   RouteHold,
+  AttemptRoute,
 } from './types'
