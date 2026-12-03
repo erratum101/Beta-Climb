@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
+import { useLocation } from 'react-router-dom'
 import { climbApi } from '../shared/api'
 import { readClientKind } from '../shared/clientKind'
 import type { AthleteProfile, Attempt, CreateAttemptInput } from '../shared/api'
@@ -12,6 +13,7 @@ interface SessionValue {
   night: boolean
   setNight: (next: boolean | ((current: boolean) => boolean)) => void
   saveProfile: (profile: AthleteProfile) => Promise<void>
+  openAccount: (profileId: string) => Promise<void>
   startAttempt: (input: CreateAttemptInput) => Promise<Attempt>
   statusError: boolean
   resetLocal: () => Promise<void>
@@ -81,29 +83,44 @@ function readNightPreference(): boolean {
   return system
 }
 
+function channel(value: number) {
+  const c = value / 255
+  return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
+}
+
+function chromeLuminance(color: string) {
+  const match = color.match(/rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)/)
+  if (!match) return 1
+  const r = channel(Number(match[1]))
+  const g = channel(Number(match[2]))
+  const b = channel(Number(match[3]))
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b
+}
+
+/** iOS красит блюр под часами по цвету документа. Светлый или тёмный материал берётся из яркости этого цвета, не из темы. */
+export function syncStatusChrome() {
+  const root = document.documentElement
+  root.style.removeProperty('--chrome')
+  document.querySelectorAll('meta[name="color-scheme"]').forEach((node) => node.remove())
+  if (readClientKind() === 'desktop') {
+    root.style.colorScheme = 'normal'
+    return
+  }
+  const color = getComputedStyle(root).backgroundColor
+  root.style.colorScheme = chromeLuminance(color) < 0.22 ? 'dark' : 'light'
+  const theme = document.querySelector('meta[name="theme-color"]')
+  if (theme && color) theme.setAttribute('content', color)
+}
+
 function applyNightTheme(on: boolean) {
   const root = document.documentElement
-  const scheme = on ? 'dark' : 'light'
   root.classList.toggle('is-night', on)
   root.classList.toggle('is-light', !on)
   root.classList.remove('is-boot-dark')
-  const menuOpen = root.classList.contains('is-landing-menu')
-  const landing =
-    root.classList.contains('is-landing') ||
-    (readClientKind() === 'mobile' && window.location.pathname === '/')
-  document.querySelectorAll('meta[name="theme-color"]').forEach((node) => node.remove())
-  if (landing && !menuOpen) {
-    root.style.colorScheme = 'normal'
-    document.querySelectorAll('meta[name="color-scheme"]').forEach((node) => node.remove())
-    return
+  if (!root.classList.contains('is-landing-menu')) {
+    document.querySelectorAll('meta[name="theme-color"]').forEach((node) => node.remove())
   }
-  if (root.dataset.clearStatusBar === '1') {
-    root.style.colorScheme = 'dark'
-    document.querySelectorAll('meta[name="color-scheme"]').forEach((node) => node.remove())
-    return
-  }
-  root.style.colorScheme = scheme
-  replaceMeta('color-scheme', scheme)
+  syncStatusChrome()
 }
 
 export function syncDocumentChrome() {
@@ -129,17 +146,8 @@ function mergeCover(previous: Attempt, next: Attempt): Attempt {
   return { ...next, thumbnailUrl: local }
 }
 
-function replaceMeta(name: string, content: string) {
-  const nodes = [...document.querySelectorAll(`meta[name="${name}"]`)]
-  if (nodes.length === 1 && nodes[0].getAttribute('content') === content) return
-  nodes.forEach((node) => node.remove())
-  const meta = document.createElement('meta')
-  meta.setAttribute('name', name)
-  meta.setAttribute('content', content)
-  document.head.appendChild(meta)
-}
-
 export function SessionProvider({ children }: { children: ReactNode }) {
+  const location = useLocation()
   const [ready, setReady] = useState(false)
   const [loadError, setLoadError] = useState<string | null>(null)
   const [profile, setProfile] = useState<AthleteProfile | null>(null)
@@ -155,7 +163,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 
   useLayoutEffect(() => {
     applyNightTheme(night)
-  }, [night])
+  }, [night, location.pathname])
 
   useEffect(() => {
     const query = window.matchMedia('(prefers-color-scheme: dark)')
@@ -237,6 +245,14 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       await climbApi.saveProfile(saved)
       if (!profile) setAttempts((await climbApi.listAttempts()).map(clipOf))
       setProfile(saved)
+    },
+    openAccount: async (profileId) => {
+      climbApi.rememberProfile(profileId)
+      const nextProfile = await climbApi.getProfile()
+      if (!nextProfile) throw new Error('Не удалось открыть профиль.')
+      setProfile(nextProfile)
+      setAttempts((await climbApi.listAttempts()).map(clipOf))
+      setReady(true)
     },
     startAttempt: async (input) => {
       const attempt = await climbApi.createAttempt(input)

@@ -31,7 +31,7 @@ export function SplashPage() {
         sessionStorage.setItem(SPLASH_ENTER_KEY, '1')
         navigate('/climbs', { replace: true })
       } else {
-        navigate('/onboarding', { replace: true })
+        navigate('/login', { replace: true })
       }
     }, EXIT_MS)
     return () => window.clearTimeout(timer)

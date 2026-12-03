@@ -26,6 +26,9 @@ export function attemptMediaUrl(id: string) {
 }
 
 export const climbApi: ClimbApi = {
+  rememberProfile(id) {
+    localStorage.setItem(PROFILE_ID_KEY, id)
+  },
   async getProfile() {
     const id = localStorage.getItem(PROFILE_ID_KEY)
     if (!id) return null
