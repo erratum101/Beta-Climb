@@ -1,0 +1,76 @@
+---
+config:
+  theme: base
+  themeVariables:
+    background: '#121212'
+    primaryTextColor: '#d3d9df'
+    lineColor: '#aeb8c1'
+    titleColor: '#e1e6eb'
+  themeCSS: |
+    g ~ text:not([style]):not([dominant-baseline]) { font: bold 24px Arial, sans-serif; transform: translate(284px, 72px); }
+    .c4-type, .person-man text[font-style="italic"] { display: none; }
+    .c4-type, .c4-type text { font-size: 0 !important; }
+    .person-man text[dominant-baseline] { fill: #181b1e; stroke: none; }
+    .c4-shape .label .c4-descr { font-size: 0.90em; }
+    text[dominant-baseline] { paint-order: stroke; stroke-linejoin: round; }
+    rect[fill="none"] { stroke: #89949c; }
+    marker path { fill: #a7b3bd; stroke: #a7b3bd; }
+    @media (prefers-color-scheme: dark) {
+      text[dominant-baseline] { fill: #d2d9df; stroke: #121212; stroke-width: 5px; }
+    }
+    @media (prefers-color-scheme: light) {
+      g ~ text:not([style]):not([dominant-baseline]) { fill: #283037; }
+      text[dominant-baseline] { fill: #283037; stroke: white; stroke-width: 5px; }
+    }
+  c4:
+    diagramMarginX: 142
+    diagramMarginY: 3
+    c4ShapeMargin: 50
+    c4ShapePadding: 18
+    width: 255
+    boxMargin: 12
+    messageFontSize: 14
+---
+C4Deployment
+    title Рабочий стенд Beta Climb
+    accTitle: Рабочий стенд Beta Climb
+    accDescr: Веб-клиент работает в браузере. На локальной машине в Docker запущены Nginx, API и воркер. PostgreSQL размещена в Timeweb Cloud, а видео хранятся в Yandex Object Storage. Воркер обращается к внешнему шлюзу моделей ИИ.
+
+    Container(browser, "Веб-клиент", "React · браузер", "[Контейнер: React · браузер]<br/>Загружает видео и показывает разбор.")
+    Deployment_Node(host, "Локальная машина", "Docker") {
+        Container(nginx, "Nginx", "", "[Контейнер]<br/>Отдает браузеру файлы фронтенда.")
+        Container(api, "API попыток и профилей", "Java · Spring Boot", "[Контейнер: Java · Spring Boot]<br/>Принимает видео и выдает разбор.")
+        Container(worker, "Воркер видеоанализа", "Python · asyncio", "[Контейнер: Python · asyncio]<br/>Обрабатывает видео и готовит разбор.")
+    }
+    Boundary(remote, "Внешние сервисы", "") {
+        ContainerDb(media, "Хранилище видео", "Yandex Object Storage", "[Контейнер: Yandex Object Storage]<br/>Приватный S3-бакет для видео и результатов.")
+        ContainerDb(db, "База данных и очередь", "PostgreSQL · Timeweb Cloud", "[Контейнер: PostgreSQL · Timeweb Cloud]<br/>Хранит профили, попытки, задачи и разборы.")
+        System_Ext(modelGateway, "Шлюз моделей ИИ", "[Программная система]<br/>Возвращает советы по технике.")
+    }
+
+    Rel(browser, nginx, "Открывает сайт", "HTTP · localhost:5174")
+    Rel(nginx, api, "Проксирует /api/", "HTTP :8080")
+    Rel(browser, media, "Читает видео по подписанной ссылке", "HTTPS :443")
+    Rel(api, media, "Сохраняет видео", "S3 API · HTTPS :443")
+    Rel(api, db, "Ставит задачу и читает разбор", "PostgreSQL · TLS :5432")
+    Rel(worker, media, "Читает видео и пишет результат", "S3 API · HTTPS :443")
+    Rel(worker, db, "Берет задачи, пишет разбор", "PostgreSQL · TLS :5432")
+    Rel(worker, modelGateway, "Запрашивает совет", "HTTPS :443")
+
+    UpdateRelStyle(browser, nginx, $lineColor="#aeb8c1", $offsetX="-91", $offsetY="-53")
+    UpdateRelStyle(nginx, api, $lineColor="#aeb8c1", $offsetX="-56", $offsetY="-7")
+    UpdateRelStyle(browser, media, $lineColor="#aeb8c1", $offsetX="-77", $offsetY="50")
+    UpdateRelStyle(api, media, $lineColor="#aeb8c1", $offsetX="-94", $offsetY="-15")
+    UpdateRelStyle(api, db, $lineColor="#aeb8c1", $offsetX="-108", $offsetY="-10")
+    UpdateRelStyle(worker, media, $lineColor="#aeb8c1", $offsetX="-70", $offsetY="-68")
+    UpdateRelStyle(worker, db, $lineColor="#aeb8c1", $offsetX="-98", $offsetY="-8")
+    UpdateRelStyle(worker, modelGateway, $lineColor="#aeb8c1", $offsetX="-81", $offsetY="-6")
+
+    UpdateElementStyle(browser, $bgColor="#8fc2f3", $fontColor="#181b1e", $borderColor="#8fc2f3")
+    UpdateElementStyle(nginx, $bgColor="#70a6cf", $fontColor="#181b1e", $borderColor="#70a6cf")
+    UpdateElementStyle(api, $bgColor="#70a6cf", $fontColor="#181b1e", $borderColor="#70a6cf")
+    UpdateElementStyle(worker, $bgColor="#70a6cf", $fontColor="#181b1e", $borderColor="#70a6cf")
+    UpdateElementStyle(db, $bgColor="#70a6cf", $fontColor="#181b1e", $borderColor="#70a6cf")
+    UpdateElementStyle(media, $bgColor="#70a6cf", $fontColor="#181b1e", $borderColor="#70a6cf")
+    UpdateElementStyle(modelGateway, $bgColor="#a1a1a1", $fontColor="#181b1e", $borderColor="#a1a1a1")
+    UpdateLayoutConfig($c4ShapeInRow="1", $c4BoundaryInRow="2")
