@@ -36,12 +36,17 @@ public class YandexAuthController {
     @PostMapping
     @Operation(summary = "Завершить вход через Яндекс", description = "Обменивает код возврата на данные аккаунта Яндекса.")
     public YandexAccount finish(@Valid @RequestBody YandexCodeRequest request) {
-        return yandex.exchange(request.code(), request.redirectUri());
+        return yandex.exchange(
+                request.code(),
+                request.redirectUri(),
+                request.codeVerifier()
+        );
     }
 
     public record YandexCodeRequest(
             @NotBlank String code,
-            @NotBlank String redirectUri
+            @NotBlank String redirectUri,
+            String codeVerifier
     ) {
     }
 }

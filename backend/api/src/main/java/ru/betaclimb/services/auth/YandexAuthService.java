@@ -30,7 +30,7 @@ public class YandexAuthService {
     private final HttpClient http = HttpClient.newHttpClient();
 
     public URI authorizeRedirect(String redirectUri) {
-        requireConfigured();
+        requireClient();
         requireRedirect(redirectUri);
 
         String query = "response_type=code"
@@ -41,17 +41,25 @@ public class YandexAuthService {
         return URI.create("https://oauth.yandex.ru/authorize?" + query);
     }
 
-    public YandexAccount exchange(String code, String redirectUri) {
-        requireConfigured();
+    public YandexAccount exchange(String code, String redirectUri, String codeVerifier) {
+        requireClient();
         requireRedirect(redirectUri);
         if (code == null || code.isBlank()) {
             throw new AuthFailedException("Не удалось войти через Яндекс.");
         }
+        if (yandex.clientSecret().isBlank() && (codeVerifier == null || codeVerifier.isBlank())) {
+            throw new AuthFailedException("Вход через Яндекс не настроен.");
+        }
 
         String form = "grant_type=authorization_code"
                 + "&code=" + encode(code)
-                + "&client_id=" + encode(yandex.clientId())
-                + "&client_secret=" + encode(yandex.clientSecret());
+                + "&client_id=" + encode(yandex.clientId());
+        if (!yandex.clientSecret().isBlank()) {
+            form += "&client_secret=" + encode(yandex.clientSecret());
+        }
+        if (codeVerifier != null && !codeVerifier.isBlank()) {
+            form += "&code_verifier=" + encode(codeVerifier);
+        }
         JsonNode token = post(
                 "https://oauth.yandex.ru/token",
                 form,
@@ -80,8 +88,8 @@ public class YandexAuthService {
         return new YandexAccount(id, text(info, "default_email"), name);
     }
 
-    private void requireConfigured() {
-        if (yandex.clientId().isBlank() || yandex.clientSecret().isBlank()) {
+    private void requireClient() {
+        if (yandex.clientId().isBlank()) {
             throw new AuthFailedException("Вход через Яндекс не настроен.");
         }
     }

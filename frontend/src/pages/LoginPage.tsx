@@ -132,6 +132,7 @@ export function LoginPage() {
     const params = new URLSearchParams(window.location.search)
     const code = params.get('code')
     const error = params.get('error')
+    const state = params.get('state')
     if (!code && !error) return
     yandexHandled.current = true
     const redirectUri = `${window.location.origin}/login`
@@ -149,7 +150,7 @@ export function LoginPage() {
       return
     }
     setYandexBusy(true)
-    void finishYandexSignIn(code, redirectUri)
+    void finishYandexSignIn(code, redirectUri, state)
       .then(() => enterApp())
       .catch((reason: unknown) => {
         setAuthError(reason instanceof Error ? reason.message : 'Не удалось войти через Яндекс.')

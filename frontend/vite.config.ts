@@ -57,21 +57,30 @@ function yandexAuthDev(): Plugin {
               req.on('end', () => resolve(Buffer.concat(chunks).toString('utf8')))
               req.on('error', reject)
             })
-            const body = JSON.parse(raw) as { code?: string; redirectUri?: string }
+            const body = JSON.parse(raw) as { code?: string; redirectUri?: string; codeVerifier?: string }
             const code = body.code ?? ''
             const redirectUri = body.redirectUri ?? ''
+            const codeVerifier = body.codeVerifier ?? ''
             if (!code || !YANDEX_REDIRECTS.has(redirectUri)) {
               res.statusCode = 400
               res.setHeader('Content-Type', 'application/json')
               res.end(JSON.stringify({ message: 'Некорректный адрес возврата.' }))
               return
             }
+            const clientSecret = rootEnv('YANDEX_CLIENT_SECRET')
+            if (!clientSecret && !codeVerifier) {
+              res.statusCode = 500
+              res.setHeader('Content-Type', 'application/json')
+              res.end(JSON.stringify({ message: 'Вход через Яндекс не настроен.' }))
+              return
+            }
             const form = new URLSearchParams({
               grant_type: 'authorization_code',
               code,
-              client_id: rootEnv('YANDEX_CLIENT_ID'),
-              client_secret: rootEnv('YANDEX_CLIENT_SECRET'),
+              client_id: rootEnv('YANDEX_CLIENT_ID') || '5fcec81543c74eb1beccda755564e77d',
             })
+            if (clientSecret) form.set('client_secret', clientSecret)
+            if (codeVerifier) form.set('code_verifier', codeVerifier)
             const tokenResponse = await fetch('https://oauth.yandex.ru/token', {
               method: 'POST',
               headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
