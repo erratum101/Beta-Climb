@@ -87,6 +87,11 @@ public class AttemptController {
             @Parameter(description = "Длительность видео в секундах для быстрого разбора при review=true. "
                     + "Если не указана, в разбор передаётся 0.", example = "42.5")
             @RequestParam(required = false) Double durationSec,
+            @Parameter(description = "Начало выбранного фрагмента попытки в секундах. Вместе с trimEndSec "
+                    + "задаёт окно не длиннее 60 секунд внутри более длинной записи.")
+            @RequestParam(required = false) Double trimStartSec,
+            @Parameter(description = "Конец выбранного фрагмента попытки в секундах.")
+            @RequestParam(required = false) Double trimEndSec,
             @Parameter(description = "Запросить быстрый разбор приложенного кадра. Если он недоступен, "
                     + "видео обрабатывает очередь. По умолчанию false.")
             @RequestParam(required = false, defaultValue = "false") boolean review,
@@ -104,6 +109,8 @@ public class AttemptController {
                 discipline,
                 frame,
                 durationSec,
+                trimStartSec,
+                trimEndSec,
                 review
         );
 

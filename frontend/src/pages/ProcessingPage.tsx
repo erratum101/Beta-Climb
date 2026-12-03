@@ -1,6 +1,7 @@
-import { useEffect } from 'react'
+import { useEffect, useRef, useState, type ChangeEvent } from 'react'
 import { Navigate, useNavigate, useParams } from 'react-router-dom'
 import { useSession } from '../app/session'
+import { stageVideoForEdit, VIDEO_FILE_ACCEPT } from '../features/capture/CaptureGuide'
 import type { AnalysisStage } from '../shared/api'
 import { ScreenHeader } from '../shared/ui/ScreenHeader'
 import { SvgIcon } from '../shared/ui/SvgIcon'
@@ -23,6 +24,20 @@ export function ProcessingPage() {
   const navigate = useNavigate()
   const { attempts, ready, statusError } = useSession()
   const attempt = attempts.find((item) => item.id === id)
+  const videoRef = useRef<HTMLInputElement>(null)
+  const [pickError, setPickError] = useState('')
+
+  function pickVideo(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0]
+    event.target.value = ''
+    if (!file) return
+    if (!stageVideoForEdit(file)) {
+      setPickError('Выбери видео попытки.')
+      return
+    }
+    setPickError('')
+    navigate('/attempt/new')
+  }
 
   useEffect(() => {
     if (attempt?.status !== 'ready' && attempt?.status !== 'limited') return
@@ -64,12 +79,14 @@ export function ProcessingPage() {
           <div className="fail-art">
             <SvgIcon src="/male-falling.svg" size={72} />
           </div>
-          <p className="card-kicker">{rejected ? 'Данных для разбора недостаточно' : 'Ошибка обработки'}</p>
-          <p>{attempt.rejectReason || (rejected ? 'Попробуй снять трассу целиком с неподвижной камеры.' : 'Не удалось завершить обработку видео.')}</p>
+          <p className="card-kicker">{attempt.rejectReason || (rejected ? 'Данных для разбора недостаточно' : 'Ошибка обработки')}</p>
+          {attempt.rejectReason ? null : <p>{rejected ? 'Попробуй снять трассу целиком с неподвижной камеры.' : 'Не удалось завершить обработку видео.'}</p>}
           {attempt.limitations?.length ? <ul>{attempt.limitations.map((reason) => <li key={reason}>{reason}</li>)}</ul> : null}
-          <button type="button" className="btn btn-orange" onClick={() => navigate('/attempt/new')}>
+          <button type="button" className="btn btn-orange" onClick={() => videoRef.current?.click()}>
             Добавить новое видео
           </button>
+          {pickError ? <p role="alert">{pickError}</p> : null}
+          <input ref={videoRef} type="file" accept={VIDEO_FILE_ACCEPT} onChange={pickVideo} hidden />
         </article>
       ) : <p className="template-note" role="status">{statusError ? 'Связь прервалась. Проверим статус снова.' : 'Можно закрыть приложение. Разбор сохранится в истории.'}</p>}
     </div>

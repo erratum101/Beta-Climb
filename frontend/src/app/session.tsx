@@ -4,7 +4,7 @@ import { useLocation } from 'react-router-dom'
 import { climbApi } from '../shared/api'
 import { readClientKind } from '../shared/clientKind'
 import type { AthleteProfile, Attempt, CreateAttemptInput } from '../shared/api'
-import { clipOf, rememberTrim } from '../entities/attempt'
+import { clipOf } from '../entities/attempt'
 
 interface SessionValue {
   ready: boolean
@@ -256,7 +256,6 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     },
     startAttempt: async (input) => {
       const attempt = await climbApi.createAttempt(input)
-      if (input.trim && input.trim.end > input.trim.start) rememberTrim(attempt.id, input.trim.start, input.trim.end)
       const clipped = withOpeningCover(clipOf(attempt), input.frame)
       setAttempts((items) => [clipped, ...items.filter((item) => item.id !== clipped.id)])
       return clipped

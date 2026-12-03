@@ -74,13 +74,17 @@ export const climbApi: ClimbApi = {
     if (!response.ok) throw new Error('Не удалось обновить разбор.')
     return response.json()
   },
-  async createAttempt({ file, idempotencyKey, durationSec }) {
+  async createAttempt({ file, idempotencyKey, durationSec, trim }) {
     const profileId = localStorage.getItem(PROFILE_ID_KEY)
     if (!profileId) throw new Error('Для загрузки видео нужен профиль.')
     const body = new FormData()
     body.append('profileId', profileId)
     body.append('file', file)
     if (durationSec && Number.isFinite(durationSec)) body.append('durationSec', String(durationSec))
+    if (trim && trim.end > trim.start) {
+      body.append('trimStartSec', String(trim.start))
+      body.append('trimEndSec', String(trim.end))
+    }
     const response = await request(endpoints.attempts, {
       method: 'POST', headers: { 'Idempotency-Key': idempotencyKey }, body,
     })

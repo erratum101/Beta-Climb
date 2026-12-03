@@ -54,6 +54,7 @@ class DBManager:
                 TaskModel.video_id,
                 VideoModel.url,
                 VideoModel.profile_snapshot,
+                VideoModel.result_data,
             )
             .join(VideoModel, VideoModel.id == TaskModel.video_id)
             .where(*ready)
@@ -105,6 +106,7 @@ class DBManager:
                 tries=tries,
                 url=row.url,
                 profile_snapshot=row.profile_snapshot,
+                result_data=row.result_data if isinstance(row.result_data, dict) else None,
             )
 
     @staticmethod

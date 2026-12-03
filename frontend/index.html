@@ -2,15 +2,32 @@
 <html lang="ru">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
     <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
+    <link rel="icon" type="image/png" sizes="512x512" href="/icon-512.png" />
+    <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="apple-touch-icon" sizes="512x512" href="/icon-512.png" />
+    <link rel="apple-touch-icon-precomposed" sizes="180x180" href="/apple-touch-icon-precomposed.png" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Beta Climb" />
+    <meta property="og:title" content="Beta Climb" />
+    <meta property="og:url" content="https://www.betaclimb.ru/" />
+    <meta property="og:image" content="https://www.betaclimb.ru/icon-512.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="512" />
+    <meta property="og:image:height" content="512" />
+    <meta property="og:image:alt" content="Beta Climb" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="Beta Climb" />
+    <meta name="twitter:image" content="https://www.betaclimb.ru/icon-512.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="Beta Climb" />
     <link rel="manifest" href="/manifest.webmanifest" />
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <title>Beta Climb</title>
     <style>
       /* Первый кадр. Те же значения, что --bg в src/shared/theme.css */
@@ -140,7 +157,7 @@
     <script>
       (function () {
         var path = location.pathname
-        if (path !== '/' && path !== '/app') return
+        if (path !== '/' && path !== '/app' && path !== '/login') return
         var link = document.createElement('link')
         link.rel = 'preload'
         link.as = 'video'

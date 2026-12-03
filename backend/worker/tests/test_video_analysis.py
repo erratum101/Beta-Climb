@@ -12,7 +12,7 @@ from service.analysis.episodes import find_episodes
 from service.analysis.models import ContactEvent, ContactObservations, ContactTrack
 from service.analysis.route import infer_route
 from service.video.camera import CameraReference
-from service.video.media import VideoRejected
+from service.video.media import TOO_LONG, VideoRejected, attempt_span
 from service.video.models import (
     CameraAssessment,
     CameraState,
@@ -231,6 +231,17 @@ class VideoAnalysisTests(unittest.TestCase):
             hold.color = "yellow"
         self.assertIsNone(infer_route(wall, contacts).color)
 
+    def test_one_inflated_duration_does_not_reject_a_short_file(self):
+        self.assertEqual(attempt_span([12.0, 4000.0], 0, None), (0.0, None))
+
+    def test_file_is_rejected_only_when_every_duration_exceeds_a_minute(self):
+        with self.assertRaises(VideoRejected) as caught:
+            attempt_span([61.0, 90.0], 0, None)
+        self.assertEqual(str(caught.exception), TOO_LONG)
+
+    def test_selected_window_is_kept_when_the_file_is_longer(self):
+        self.assertEqual(attempt_span([90.0], 10, 25), (10.0, 25.0))
+
     def test_long_video_is_rejected_before_replacing_a_previous_artifact(self):
         with tempfile.TemporaryDirectory() as root:
             tmp = Path(root)
@@ -244,6 +255,23 @@ class VideoAnalysisTests(unittest.TestCase):
                 PrepareVideoTask.run(source, {}, output, tmp)
             self.assertEqual(output.read_bytes(), b"previous artifact")
             self.assertEqual(output.with_suffix(".jpg").read_bytes(), b"previous cover")
+
+    def test_selected_window_of_a_long_video_is_prepared(self):
+        with tempfile.TemporaryDirectory() as root:
+            tmp = Path(root)
+            source, output = tmp / "source.mp4", tmp / "prepared.mp4"
+            subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-f", "lavfi", "-i",
+                            "color=c=gray:size=16x16:rate=1:duration=61", "-c:v", "libx264",
+                            str(source)], check=True)
+            (tmp / "trim.json").write_text(json.dumps({"start": 0, "end": 1}), encoding="utf-8")
+            PrepareVideoTask.run(source, {}, output, tmp)
+            probed = subprocess.run(
+                ["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "json", str(output)],
+                capture_output=True, check=True,
+            )
+            duration = float(json.loads(probed.stdout)["format"]["duration"])
+            self.assertLess(duration, 2)
+            self.assertTrue(output.with_suffix(".jpg").is_file())
 
     def test_thumbnail_is_the_first_playback_frame_and_preserves_aspect_ratio(self):
         import cv2

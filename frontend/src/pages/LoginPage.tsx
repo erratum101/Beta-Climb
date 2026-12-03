@@ -6,7 +6,6 @@ import { storeAvatar } from '../shared/avatar'
 import { loadGoogleScript, startGoogleSignIn } from '../shared/googleSignIn'
 import { LoginWelcome } from '../features/onboarding/LoginWelcome'
 import { SPLASH_ENTER_KEY, useSplashEnter } from './SplashPage'
-import { mountCanvasLoop } from '../shared/hiddenLoop'
 import { loginWithEmail } from '../shared/emailAuth'
 import ScrollFloat from '../shared/ui/ScrollFloat'
 import { listDeviceAccounts, type DeviceAccount } from '../shared/deviceAccounts'
@@ -92,7 +91,7 @@ export function LoginPage() {
   const navigate = useNavigate()
   const { profile, ready, openAccount, saveProfile } = useSession()
   const splashEnter = useSplashEnter()
-  const mediaRef = useRef<HTMLCanvasElement>(null)
+  const mediaRef = useRef<HTMLVideoElement>(null)
   const [googleBusy, setGoogleBusy] = useState(false)
   const [yandexBusy, setYandexBusy] = useState(false)
   const [emailBusy, setEmailBusy] = useState(false)
@@ -224,9 +223,98 @@ export function LoginPage() {
   }, [])
 
   useLayoutEffect(() => {
-    const canvas = mediaRef.current
-    if (!canvas) return
-    return mountCanvasLoop(canvas, '/bg.mp4')
+    const video = mediaRef.current
+    if (!video) return
+    let alive = true
+    let pending = false
+    let blocked = false
+
+    video.muted = true
+    video.defaultMuted = true
+    video.volume = 0
+    video.playsInline = true
+    video.autoplay = true
+    video.loop = true
+    video.controls = false
+    video.preload = 'auto'
+    video.removeAttribute('controls')
+    video.setAttribute('muted', '')
+    video.setAttribute('autoplay', '')
+    video.setAttribute('playsinline', '')
+    video.setAttribute('webkit-playsinline', 'true')
+
+    const start = (force = false) => {
+      if (!alive) return
+      video.muted = true
+      video.defaultMuted = true
+      if (!video.paused && !video.ended) return
+      if (pending || (blocked && !force)) return
+      pending = true
+      const task = video.play()
+      if (!task) {
+        pending = false
+        return
+      }
+      task.then(() => {
+        pending = false
+        blocked = false
+      }).catch((error: unknown) => {
+        pending = false
+        const denied = error instanceof DOMException && error.name === 'NotAllowedError'
+        if (denied && video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) blocked = true
+      })
+    }
+
+    const unlock = () => {
+      blocked = false
+      start(true)
+    }
+
+    const onPause = () => {
+      if (!alive || video.ended || document.visibilityState === 'hidden') return
+      start()
+    }
+
+    const onEnded = () => {
+      if (!alive) return
+      if (Number.isFinite(video.duration)) video.currentTime = 0
+      blocked = false
+      start(true)
+    }
+
+    const onVisible = () => {
+      if (document.visibilityState === 'hidden') return
+      blocked = false
+      start(true)
+    }
+
+    const kick = () => start(true)
+    video.addEventListener('loadeddata', kick)
+    video.addEventListener('canplay', kick)
+    video.addEventListener('pause', onPause)
+    video.addEventListener('ended', onEnded)
+    document.addEventListener('visibilitychange', onVisible)
+    window.addEventListener('pageshow', onVisible)
+    window.addEventListener('pointerdown', unlock, { capture: true, passive: true })
+    window.addEventListener('touchstart', unlock, { capture: true, passive: true })
+    const timer = window.setInterval(() => {
+      if (!alive || document.visibilityState === 'hidden') return
+      if (video.paused) start(false)
+    }, 300)
+    start(true)
+
+    return () => {
+      alive = false
+      window.clearInterval(timer)
+      video.removeEventListener('loadeddata', kick)
+      video.removeEventListener('canplay', kick)
+      video.removeEventListener('pause', onPause)
+      video.removeEventListener('ended', onEnded)
+      document.removeEventListener('visibilitychange', onVisible)
+      window.removeEventListener('pageshow', onVisible)
+      window.removeEventListener('pointerdown', unlock, true)
+      window.removeEventListener('touchstart', unlock, true)
+    }
   }, [])
 
   useEffect(() => {
@@ -926,7 +1014,16 @@ export function LoginPage() {
     <div className={screenClass} style={{ '--login-open': reveal } as CSSProperties}>
       <div className="login-field">
         <div className="login-media" aria-hidden="true">
-          <canvas ref={mediaRef} />
+          <video
+            ref={mediaRef}
+            autoPlay
+            muted
+            loop
+            playsInline
+            preload="auto"
+            disablePictureInPicture
+            src="/bg.mp4"
+          />
         </div>
         <LoginWelcome />
       </div>

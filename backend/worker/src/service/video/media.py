@@ -21,15 +21,71 @@ class VideoRejected(ValueError):
     """Загруженное видео нельзя обработать как одну короткую попытку"""
 
 
-def prepare_video(source: Path, output: Path, thumbnail: Path) -> None:
-    if not source.is_file():
-        raise FileNotFoundError(source)
-    
-    # Принимаем только автономные контейнеры, поскольку FFmpeg поддерживает и плейлисты с внешними источниками
-    formats = ["-protocol_whitelist", "file,pipe", "-format_whitelist", "mov,matroska,webm,avi"]
+MAX_ATTEMPT_SEC = 60.0
+TOO_LONG = "Загрузите одну попытку длительностью до 60 секунд."
+NO_FRAMES = "В записи нет доступных кадров."
+UNREADABLE = "Не удалось прочитать видео. Загрузите файл MP4, MOV или WebM."
+# Принимаем только автономные контейнеры: FFmpeg открывает и плейлисты с внешними источниками.
+CONTAINERS = [
+    "-protocol_whitelist", "file,pipe",
+    "-format_whitelist", "mov,mp4,m4a,3gp,3g2,mj2,matroska,webm,avi",
+]
+
+
+def clip_window(payload: object) -> tuple[float, float] | None:
+    """Выбранный на клиенте фрагмент попытки, если он короче минуты."""
+    if not isinstance(payload, dict):
+        return None
+    start = payload.get("trimStartSec", payload.get("start"))
+    end = payload.get("trimEndSec", payload.get("end"))
+    try:
+        start_sec, end_sec = float(start), float(end)
+    except (TypeError, ValueError):
+        return None
+    if not math.isfinite(start_sec) or not math.isfinite(end_sec):
+        return None
+    if start_sec < 0 or end_sec - start_sec <= 0.05 or end_sec - start_sec > MAX_ATTEMPT_SEC:
+        return None
+    return start_sec, end_sec
+
+
+def _durations(info: dict) -> list[float]:
+    streams = info.get("streams") or []
+    raw = [streams[0].get("duration") if streams else None, (info.get("format") or {}).get("duration")]
+    found = []
+    for value in raw:
+        if value in (None, "", "N/A"):
+            continue
+        try:
+            number = float(value)
+        except (TypeError, ValueError):
+            continue
+        if math.isfinite(number) and number > 0:
+            found.append(number)
+    return found
+
+
+def attempt_span(durations: list[float], start: float, end: float | None) -> tuple[float, float | None]:
+    """Окно нормализации. Конец None — весь файл. Отказ, только если все известные длительности длиннее минуты."""
+    known = [item for item in durations if math.isfinite(item) and item > 0]
+    start = max(0.0, start)
+    if end is not None:
+        end = float(end)
+        if end - start > MAX_ATTEMPT_SEC:
+            raise VideoRejected(TOO_LONG)
+        if end - start <= 0.05:
+            raise VideoRejected(NO_FRAMES)
+        return start, end
+    # Одно завышенное поле не отвергает файл: длиннее минуты он только если так говорят все поля.
+    if known and min(known) > MAX_ATTEMPT_SEC:
+        raise VideoRejected(TOO_LONG)
+    return start, None
+
+
+def _probe(source: Path) -> dict:
     probe = subprocess.run(
         [
-            "ffprobe", "-v", "error", *formats,
+            "ffprobe", "-v", "error", *CONTAINERS,
             "-select_streams", "v:0",
             "-show_entries", "stream=width,height,duration:format=duration",
             "-of", "json", str(source),
@@ -37,57 +93,66 @@ def prepare_video(source: Path, output: Path, thumbnail: Path) -> None:
         capture_output=True,
         timeout=30,
     )
-    
     if probe.returncode:
-        raise VideoRejected("Не удалось прочитать видео. Загрузите файл MP4, MOV или WebM.")
-    
-    info = json.loads(probe.stdout)
-    streams = info.get("streams", [])
-    
-    if not streams or min(streams[0]["width"], streams[0]["height"]) < 2:
+        raise VideoRejected(UNREADABLE)
+    return json.loads(probe.stdout)
+
+
+def prepare_video(
+    source: Path,
+    output: Path,
+    thumbnail: Path,
+    *,
+    start_sec: float = 0.0,
+    end_sec: float | None = None,
+) -> None:
+    if not source.is_file():
+        raise FileNotFoundError(source)
+
+    info = _probe(source)
+    streams = info.get("streams") or []
+    width, height = (streams[0].get("width"), streams[0].get("height")) if streams else (None, None)
+    if not isinstance(width, int) or not isinstance(height, int) or min(width, height) < 2:
         raise VideoRejected("В файле отсутствует видеодорожка.")
-    
-    for duration in (streams[0].get("duration"), info.get("format", {}).get("duration")):
-        if duration and duration != "N/A" and float(duration) > 60.0:
-            raise VideoRejected("Загрузите одну попытку длительностью до 60 секунд.")
-    
-    # Читаем кадр сверх лимита на случай, если длительность в метаданных отсутствует или указана неверно
+
+    start, end = attempt_span(_durations(info), start_sec, end_sec)
     filters = (
         "setpts=PTS-STARTPTS,fps=30,"
         "scale=w='min(1280,iw)':h='min(1280,ih)'"
         ":force_original_aspect_ratio=decrease:force_divisible_by=2,setsar=1"
     )
-    
+    # Кадр сверх лимита нужен, когда длительность в метаданных отсутствует или занижена.
     command = [
-        "ffmpeg", "-nostdin", "-hide_banner", "-v", "error", "-xerror", "-y",
-        *formats, "-i", str(source), "-map", "0:v:0", "-an", "-sn", "-dn",
+        "ffmpeg", "-nostdin", "-hide_banner", "-v", "error", "-y",
+        *(["-ss", f"{start:.3f}"] if start > 0.02 else []),
+        *CONTAINERS, "-i", str(source),
+        *(["-t", f"{end - start:.3f}"] if end is not None else []),
+        "-map", "0:v:0", "-an", "-sn", "-dn",
         "-vf", filters,
         "-frames:v", "1801", "-c:v", "libx264", "-preset", "veryfast", "-crf", "18",
         "-pix_fmt", "yuv420p", "-movflags", "+faststart", "-f", "mp4", str(output),
     ]
     encoded = subprocess.run(command, capture_output=True, timeout=240)
-    
     if encoded.returncode:
         error = encoded.stderr.decode(errors="replace")
         if any(message in error for message in ("No space left", "Permission denied", "Unknown encoder")):
             raise RuntimeError("Worker could not encode the local video")
-        raise VideoRejected("Не удалось декодировать видеодорожку до конца.")
-    
+
+    try:
+        encoded_info = _probe(output)
+    except VideoRejected:
+        raise VideoRejected("Не удалось декодировать видеодорожку до конца.") from None
+    encoded_duration = min(_durations(encoded_info), default=0)
+    # 1801-й кадр при 30 к/с — признак, что исходник длиннее минуты.
+    if encoded_duration > MAX_ATTEMPT_SEC + 0.02:
+        raise VideoRejected(TOO_LONG)
+
     import cv2
 
     with capture(output, reject=True) as cap:
-        frames = int(cap.get(cv2.CAP_PROP_FRAME_COUNT))
-        if frames > 1800:
-            raise VideoRejected("Загрузите одну попытку длительностью до 60 секунд.")
-        
-        if frames < 1:
-            raise VideoRejected("В записи нет доступных кадров.")
-        
         ok, first_frame = cap.read()
-        
         if not ok:
-            raise VideoRejected("Не удалось прочитать первый кадр.")
-        
+            raise VideoRejected(NO_FRAMES if encoded_duration <= 0 else "Не удалось прочитать первый кадр.")
         write_thumbnail(first_frame, thumbnail)
 
 

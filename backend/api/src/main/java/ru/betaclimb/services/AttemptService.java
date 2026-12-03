@@ -117,6 +117,8 @@ public class AttemptService {
             String discipline,
             MultipartFile frame,
             Double durationSec,
+            Double trimStartSec,
+            Double trimEndSec,
             boolean reviewRequested
     ) {
         var existing = attempts.findRequest(owner, requestId);
@@ -162,6 +164,7 @@ public class AttemptService {
                 fileName,
                 discipline,
                 snapshot,
+                clipJson(trimStartSec, trimEndSec),
                 jpeg == null,
                 () -> discardUnused(key, id)
         );
@@ -178,6 +181,22 @@ public class AttemptService {
         }
 
         return resultForProfile(stored, profileId);
+    }
+
+    private static String clipJson(Double start, Double end) {
+        if (start == null || end == null || start.isNaN() || end.isNaN() || start.isInfinite() || end.isInfinite()) {
+            return "{}";
+        }
+        if (start < 0 || end - start <= 0.05 || end - start > 60) {
+            return "{}";
+        }
+
+        return String.format(
+                Locale.US,
+                "{\"trimStartSec\":%.3f,\"trimEndSec\":%.3f}",
+                start,
+                end
+        );
     }
 
     private static byte[] readFrame(MultipartFile frame) {

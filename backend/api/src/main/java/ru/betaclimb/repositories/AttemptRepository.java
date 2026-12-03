@@ -71,6 +71,7 @@ public class AttemptRepository {
             String fileName,
             String discipline,
             String snapshot,
+            String resultJson,
             boolean enqueueVideo,
             Runnable onRollback
     ) {
@@ -84,8 +85,9 @@ public class AttemptRepository {
 
         int inserted = jdbc.sql("""
                 INSERT INTO videos (id, profile_id, url, status, created_at, request_id, owner_key,
-                                    file_name, stage, duration_sec, discipline, profile_snapshot)
-                VALUES (?, ?, ?, 'processing', timezone('UTC', now()), ?, ?, ?, 'holds', 0, ?, CAST(? AS jsonb))
+                                    file_name, stage, duration_sec, discipline, profile_snapshot, result_data)
+                VALUES (?, ?, ?, 'processing', timezone('UTC', now()), ?, ?, ?, 'holds', 0, ?,
+                        CAST(? AS jsonb), CAST(? AS jsonb))
                 ON CONFLICT (owner_key, request_id) DO NOTHING
                 """)
                 .params(
@@ -96,7 +98,8 @@ public class AttemptRepository {
                         owner,
                         fileName,
                         discipline,
-                        snapshot
+                        snapshot,
+                        resultJson
                 )
                 .update();
 

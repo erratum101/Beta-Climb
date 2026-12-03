@@ -15,3 +15,4 @@ class Task:
     tries: int
     url: str
     profile_snapshot: dict
+    result_data: dict | None = None
