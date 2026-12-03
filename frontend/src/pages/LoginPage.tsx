@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type FormEvent, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type FormEvent, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { syncDocumentChrome, syncStatusChrome, useSession } from '../app/session'
 import { loadGoogleScript, startGoogleSignIn } from '../shared/googleSignIn'
@@ -79,7 +79,6 @@ export function LoginPage() {
   const [authError, setAuthError] = useState('')
   const [authOpen, setAuthOpen] = useState(false)
   const [authMounted, setAuthMounted] = useState(false)
-  const [authMotion, setAuthMotion] = useState<'shut' | 'open' | 'shutting'>('shut')
   const [emailMode, setEmailMode] = useState(false)
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -217,26 +216,7 @@ export function LoginPage() {
   }, [authMounted, authOpen, emailMode, authError])
 
   useEffect(() => {
-    if (!authMounted || !authOpen) return
-    const pop = popRef.current
-    if (pop) void pop.offsetHeight
-    let opened = false
-    const open = () => {
-      if (opened) return
-      opened = true
-      setAuthMotion('open')
-    }
-    const frame = requestAnimationFrame(open)
-    const backup = window.setTimeout(open, 48)
-    return () => {
-      cancelAnimationFrame(frame)
-      window.clearTimeout(backup)
-    }
-  }, [authMounted, authOpen])
-
-  useEffect(() => {
     if (authOpen || !authMounted) return
-    setAuthMotion('shutting')
     const pop = popRef.current
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     const duration = reduce ? 20 : 520
@@ -245,7 +225,6 @@ export function LoginPage() {
       if (finished) return
       finished = true
       setAuthMounted(false)
-      setAuthMotion('shut')
       setEmailMode(false)
       setEmail('')
       setPassword('')
@@ -499,28 +478,6 @@ export function LoginPage() {
     }
     pop.addEventListener('transitionend', onEnd)
     const timer = window.setTimeout(finish, reduce ? 20 : 640)
-  }
-
-  function openEmail() {
-    keyboardShownRef.current = false
-    setAuthError('')
-    setEmailMode(true)
-  }
-
-  function onScrimDown(event: ReactMouseEvent<HTMLDivElement>) {
-    if (Date.now() < ignoreScrimRef.current) {
-      event.preventDefault()
-      return
-    }
-    const pop = popRef.current
-    const active = document.activeElement
-    const typing = active instanceof HTMLInputElement && !!pop?.contains(active)
-    if (typing || keyboardShownRef.current) {
-      event.preventDefault()
-      collapseEmail()
-      return
-    }
-    closeAuth()
   }
 
   function submitEmail(event?: FormEvent<HTMLFormElement>) {
