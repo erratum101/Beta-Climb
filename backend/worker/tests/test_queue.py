@@ -14,6 +14,7 @@ from psycopg import sql
 from sqlalchemy import inspect, make_url, select
 
 from app.main import STAGE_TASKS
+from database.connection import connection_url
 from database.enums import Stage
 from database.manager import DBManager
 from database.settings import DBSettings, QueueSettings
@@ -41,6 +42,12 @@ class QueueConfigurationTests(unittest.TestCase):
                 self.assertEqual(dict(url.query), {"sslmode": "require"})
                 options = create_engine.call_args.kwargs["connect_args"]["options"].split()
                 self.assertIn(f"-csearch_path={expected}", options)
+
+    def test_public_database_requires_ssl_and_railway_internal_does_not(self):
+        public = connection_url(DBSettings(url="postgresql://postgres:secret@monorail.proxy.rlwy.net:1234/railway"))
+        self.assertEqual(public.query["sslmode"], "require")
+        internal = connection_url(DBSettings(url="postgresql://postgres:secret@postgres.railway.internal:5432/railway"))
+        self.assertNotIn("sslmode", internal.query)
 
 
 @unittest.skipUnless(os.getenv("BETA_TEST_DATABASE_URL"), "set BETA_TEST_DATABASE_URL to run PostgreSQL tests")

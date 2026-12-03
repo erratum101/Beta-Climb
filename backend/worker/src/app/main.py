@@ -3,6 +3,7 @@
 import asyncio
 import logging
 import os
+from collections.abc import Sequence
 from pathlib import Path
 
 import httpx
@@ -11,9 +12,10 @@ from app.context import AppContext
 from app.service import WorkerService
 from app.settings import Settings, load_settings
 from database.manager import DBManager
-from infrastructure.chat import ChatCompletionsClient
+from infrastructure.chat import ChatCompletionsClient, ChatSettings
 from infrastructure.files import FileArtifactStore
 from infrastructure.s3 import S3ArtifactStore, S3Settings
+from service.llm import ChatClient, ChatMessage, LLMError
 from service.storage import ArtifactStore
 from tasks.build_feedback import BuildFeedbackTask
 from tasks.detect_holds import DetectHoldsTask
@@ -34,6 +36,24 @@ STAGE_TASKS = (
     FindEpisodesTask,
     BuildFeedbackTask,
 )
+
+
+class _UnavailableChat:
+    """Video stages keep running when the text model is not configured."""
+
+    def __init__(self, reason: str) -> None:
+        self._reason = reason
+
+    async def complete(self, messages: Sequence[ChatMessage]) -> str:
+        raise LLMError(self._reason)
+
+
+def open_chat(http: httpx.AsyncClient, chat: ChatSettings) -> ChatClient:
+    try:
+        return ChatCompletionsClient(http, chat)
+    except LLMError as error:
+        logging.getLogger(__name__).warning("text model is unavailable: %s", error)
+        return _UnavailableChat(str(error))
 
 
 def create_storage(settings: Settings) -> ArtifactStore:
@@ -59,7 +79,7 @@ async def run_service() -> None:
                 settings=settings,
                 db_manager=db,
                 storage=create_storage(settings),
-                llm=ChatCompletionsClient(http, settings.llm),
+                llm=open_chat(http, settings.llm),
                 stage_slots=asyncio.Semaphore(settings.concurrency),
             )
             stages = [stage(context) for stage in STAGE_TASKS]

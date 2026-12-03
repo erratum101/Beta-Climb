@@ -6,6 +6,7 @@ import { storeAvatar } from '../shared/avatar'
 import { loadGoogleScript, startGoogleSignIn } from '../shared/googleSignIn'
 import { LoginWelcome } from '../features/onboarding/LoginWelcome'
 import { SPLASH_ENTER_KEY, useSplashEnter } from './SplashPage'
+import { mountCanvasLoop } from '../shared/hiddenLoop'
 import { loginWithEmail } from '../shared/emailAuth'
 import ScrollFloat from '../shared/ui/ScrollFloat'
 import { listDeviceAccounts, type DeviceAccount } from '../shared/deviceAccounts'
@@ -91,7 +92,7 @@ export function LoginPage() {
   const navigate = useNavigate()
   const { profile, ready, openAccount, saveProfile } = useSession()
   const splashEnter = useSplashEnter()
-  const mediaRef = useRef<HTMLVideoElement>(null)
+  const mediaRef = useRef<HTMLCanvasElement>(null)
   const [googleBusy, setGoogleBusy] = useState(false)
   const [yandexBusy, setYandexBusy] = useState(false)
   const [emailBusy, setEmailBusy] = useState(false)
@@ -223,35 +224,9 @@ export function LoginPage() {
   }, [])
 
   useLayoutEffect(() => {
-    const video = mediaRef.current
-    if (!video) return
-    let alive = true
-    const start = () => {
-      if (!alive || document.visibilityState === 'hidden') return
-      video.muted = true
-      video.defaultMuted = true
-      video.loop = true
-      video.controls = false
-      if (video.ended && Number.isFinite(video.duration)) video.currentTime = 0
-      if (!video.paused && !video.ended) return
-      void video.play().catch(() => undefined)
-    }
-    video.addEventListener('loadeddata', start)
-    video.addEventListener('canplay', start)
-    video.addEventListener('pause', start)
-    video.addEventListener('ended', start)
-    document.addEventListener('visibilitychange', start)
-    const timer = window.setInterval(start, 400)
-    start()
-    return () => {
-      alive = false
-      window.clearInterval(timer)
-      video.removeEventListener('loadeddata', start)
-      video.removeEventListener('canplay', start)
-      video.removeEventListener('pause', start)
-      video.removeEventListener('ended', start)
-      document.removeEventListener('visibilitychange', start)
-    }
+    const canvas = mediaRef.current
+    if (!canvas) return
+    return mountCanvasLoop(canvas, '/bg.mp4')
   }, [])
 
   useEffect(() => {
@@ -951,17 +926,7 @@ export function LoginPage() {
     <div className={screenClass} style={{ '--login-open': reveal } as CSSProperties}>
       <div className="login-field">
         <div className="login-media" aria-hidden="true">
-          <video
-            ref={mediaRef}
-            src="/bg.mp4"
-            muted
-            autoPlay
-            loop
-            playsInline
-            preload="auto"
-            disablePictureInPicture
-            tabIndex={-1}
-          />
+          <canvas ref={mediaRef} />
         </div>
         <LoginWelcome />
       </div>

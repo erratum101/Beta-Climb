@@ -13,6 +13,11 @@ def connection_url(settings: DBSettings) -> URL:
     else:
         url = URL.create("postgresql+psycopg", username=settings.pg_user, password=settings.pg_password,
                          host=settings.pg_host, port=settings.pg_port, database=settings.pg_database)
+    # Railway's private hostname does not use TLS. A public proxy does, same as the API.
+    host = (url.host or "").rstrip(".").lower()
+    local = host in {"localhost", "127.0.0.1", "::1"} or host.endswith(".railway.internal")
+    if "sslmode" not in url.query and not local:
+        url = url.update_query_dict({"sslmode": "require"})
     if settings.ssl_root_cert:
         url = url.update_query_dict({"sslrootcert": settings.ssl_root_cert})
     return url

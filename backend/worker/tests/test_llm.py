@@ -104,3 +104,13 @@ class ElizaChatClientTests(unittest.IsolatedAsyncioTestCase):
                 client = self.client(handler, url=f"{route}/{provider}/v1/chat/completions",
                                      model=model, reasoning_effort=effort)
                 self.assertEqual(await client.complete([]), "ok")
+
+
+class MissingCredentialTests(unittest.IsolatedAsyncioTestCase):
+    async def test_video_stages_can_start_and_advice_reports_the_missing_key(self):
+        from app.main import open_chat
+
+        async with httpx.AsyncClient() as http:
+            client = open_chat(http, ChatSettings(url=None, model=None, api_key=None, oauth_token=None))
+            with self.assertRaisesRegex(LLMError, "DEEPSEEK_API_KEY"):
+                await client.complete([])

@@ -118,7 +118,7 @@ public class ClimbReview {
                 profile.disciplines() == null || profile.disciplines().isEmpty()
                         ? "не указаны"
                         : String.join(", ", profile.disciplines())
-        ));
+        );
 
         ArrayNode promptParts = user.putArray("content");
         promptParts.addObject()

@@ -96,7 +96,10 @@ export function mountCanvasLoop(canvas: HTMLCanvasElement, src: string, onFrame?
       watch()
     }).catch((error: unknown) => {
       pending = false
-      if (error instanceof DOMException && error.name === 'NotAllowedError') blocked = true
+      // Ранний play() до первых кадров иногда отклоняется. Это не запрет автозапуска:
+      // как только видео загрузится, kick повторит попытку без нажатия.
+      const denied = error instanceof DOMException && error.name === 'NotAllowedError'
+      if (denied && video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) blocked = true
     })
   }
 
@@ -124,8 +127,9 @@ export function mountCanvasLoop(canvas: HTMLCanvasElement, src: string, onFrame?
   }
 
   const kick = () => {
+    blocked = false
     paint()
-    start(false)
+    start(true)
   }
 
   video.addEventListener('loadeddata', kick)
