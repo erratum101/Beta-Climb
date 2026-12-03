@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useSession } from '../app/session'
+import { mountCanvasLoop, releaseBackgroundLoop } from '../shared/hiddenLoop'
 import { isResumeEntry, readRememberedRoute } from '../shared/routeMemory'
 import { SiteIntro } from './SiteIntro'
 
@@ -44,12 +45,22 @@ function markSplashArrival(href: string) {
 export function SplashPage() {
   const navigate = useNavigate()
   const { profile, ready } = useSession()
+  const canvasRef = useRef<HTMLCanvasElement>(null)
+  const [videoReady, setVideoReady] = useState(false)
+  const showVideo = ready && !profile
+
+  useLayoutEffect(() => {
+    const canvas = canvasRef.current
+    if (!canvas) return
+    return mountCanvasLoop(canvas, '/bg.mp4', () => setVideoReady(true))
+  }, [])
 
   function finish() {
     const saved = readRememberedRoute()
     let href = saved && isResumeEntry(window.location.pathname) ? saved : profile ? '/climbs' : '/login'
     const path = href.split(/[?#]/)[0]
     if (path === '/onboarding') href = '/login'
+    if (path !== '/login') releaseBackgroundLoop()
     markSplashArrival(href)
     navigate(href, { replace: true })
   }
@@ -57,7 +68,9 @@ export function SplashPage() {
   return (
     <div className="screen splash-screen">
       <h1 className="visually-hidden">Beta Climb</h1>
-      <SiteIntro ready={ready} onExit={() => {}} onDone={finish} />
+      <canvas ref={canvasRef} className="splash-primer" aria-hidden="true" />
+      <div className="splash-cover" aria-hidden="true" />
+      <SiteIntro ready={ready && (!showVideo || videoReady)} onExit={() => {}} onDone={finish} />
     </div>
   )
 }

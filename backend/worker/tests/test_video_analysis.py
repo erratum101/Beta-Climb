@@ -304,6 +304,61 @@ class VideoAnalysisTests(unittest.TestCase):
                 self.assertEqual(frame.shape[:2], expected_size)
                 self.assertTrue(np.allclose(frame[0, 0], [0, 0, 255], atol=8))
 
+    def test_phone_containers_from_iphone_and_android_normalize(self):
+        samples = (
+            ("clip.mp4", ["-c:v", "libx264", "-pix_fmt", "yuv420p"]),
+            ("clip.mov", ["-c:v", "libx264", "-pix_fmt", "yuv420p"]),
+            ("clip.3gp", ["-c:v", "libx264", "-pix_fmt", "yuv420p"]),
+            ("clip.mkv", ["-c:v", "libx264", "-pix_fmt", "yuv420p"]),
+            ("clip.ts", ["-c:v", "libx264", "-pix_fmt", "yuv420p", "-f", "mpegts"]),
+            ("clip.mpg", ["-c:v", "libx264", "-pix_fmt", "yuv420p", "-f", "mpeg"]),
+            ("clip.avi", ["-c:v", "mjpeg"]),
+            ("clip-mpeg4.mp4", ["-c:v", "mpeg4", "-pix_fmt", "yuv420p"]),
+        )
+        for name, encode in samples:
+            with self.subTest(name=name), tempfile.TemporaryDirectory() as root:
+                tmp = Path(root)
+                source, output = tmp / name, tmp / "prepared.mp4"
+                subprocess.run(
+                    ["ffmpeg", "-nostdin", "-v", "error", "-y", "-f", "lavfi", "-i",
+                     "testsrc=size=96x64:rate=30:duration=0.3", *encode, str(source)],
+                    check=True,
+                )
+                PrepareVideoTask.run(source, {}, output, tmp)
+                self.assertGreater(output.stat().st_size, 0)
+                self.assertTrue(output.with_suffix(".jpg").is_file())
+
+    def test_truncated_upload_keeps_frames_decoded_before_the_cut(self):
+        with tempfile.TemporaryDirectory() as root:
+            tmp = Path(root)
+            source, output = tmp / "source.mp4", tmp / "prepared.mp4"
+            subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-f", "lavfi", "-i",
+                            "testsrc=size=160x120:rate=30:duration=3", "-c:v", "libx264",
+                            "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(source)], check=True)
+            payload = source.read_bytes()
+            source.write_bytes(payload[: int(len(payload) * 0.8)])
+            PrepareVideoTask.run(source, {}, output, tmp)
+            probed = subprocess.run(
+                ["ffprobe", "-v", "error", "-count_frames", "-select_streams", "v:0",
+                 "-show_entries", "stream=nb_read_frames", "-of", "json", str(output)],
+                capture_output=True, check=True,
+            )
+            frames = int(json.loads(probed.stdout)["streams"][0]["nb_read_frames"])
+            self.assertGreater(frames, 10)
+            self.assertTrue(output.with_suffix(".jpg").is_file())
+
+    def test_frame_salvage_decodes_when_the_transcode_writes_nothing(self):
+        with tempfile.TemporaryDirectory() as root:
+            tmp = Path(root)
+            source, output = tmp / "source.mp4", tmp / "prepared.mp4"
+            subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-f", "lavfi", "-i",
+                            "color=c=green:size=32x32:rate=30:duration=0.4", "-c:v", "libx264",
+                            "-pix_fmt", "yuv420p", str(source)], check=True)
+            with patch("service.video.media._transcode", return_value=None):
+                PrepareVideoTask.run(source, {}, output, tmp)
+            self.assertGreater(output.stat().st_size, 0)
+            self.assertTrue(output.with_suffix(".jpg").is_file())
+
 
 if __name__ == "__main__":
     unittest.main()

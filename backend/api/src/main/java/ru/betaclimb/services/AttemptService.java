@@ -32,19 +32,23 @@ public class AttemptService {
             "lead",
             "speed"
     );
-    private static final Map<String, String> PHONE_FORMATS = Map.of(
-            "mp4",
-            "video/mp4",
-            "m4v",
-            "video/mp4",
-            "mov",
-            "video/quicktime",
-            "webm",
-            "video/webm",
-            "mkv",
-            "video/x-matroska",
-            "3gp",
-            "video/3gpp"
+    private static final Map<String, String> PHONE_FORMATS = Map.ofEntries(
+            Map.entry("mp4", "video/mp4"),
+            Map.entry("m4v", "video/mp4"),
+            Map.entry("mov", "video/quicktime"),
+            Map.entry("qt", "video/quicktime"),
+            Map.entry("webm", "video/webm"),
+            Map.entry("mkv", "video/x-matroska"),
+            Map.entry("3gp", "video/3gpp"),
+            Map.entry("3gpp", "video/3gpp"),
+            Map.entry("3g2", "video/3gpp2"),
+            Map.entry("avi", "video/x-msvideo"),
+            Map.entry("ts", "video/mp2t"),
+            Map.entry("m2ts", "video/mp2t"),
+            Map.entry("mts", "video/mp2t"),
+            Map.entry("mpg", "video/mpeg"),
+            Map.entry("mpeg", "video/mpeg"),
+            Map.entry("ogv", "video/ogg")
     );
 
     private final AttemptRepository attempts;
@@ -255,12 +259,11 @@ public class AttemptService {
 
     private static String videoType(String contentType, String name) {
         if (contentType != null && contentType.matches("video/[A-Za-z0-9.+-]+")) return contentType;
-        if (contentType == null || contentType.isBlank() || contentType.equals("application/octet-stream")) {
-            String extension = name.substring(name.lastIndexOf('.') + 1).toLowerCase(Locale.ROOT);
-            String type = PHONE_FORMATS.get(extension);
 
-            if (type != null) return type;
-        }
+        String extension = name.substring(name.lastIndexOf('.') + 1).toLowerCase(Locale.ROOT);
+        String type = PHONE_FORMATS.get(extension);
+
+        if (type != null) return type;
 
         throw new UnsupportedVideoFormatException();
     }

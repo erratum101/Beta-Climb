@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import type { FormEvent, PointerEvent as ReactPointerEvent, ReactNode } from 'react'
 import type { AthleteProfile } from '../../shared/api'
-import { ConsentField, GenderField, MultiSelectField, NumberField, SelectField } from '../../shared/ui/Fields'
+import { ConsentField, FieldError, GenderField, MultiSelectField, NumberField, SelectField } from '../../shared/ui/Fields'
 import { DISCIPLINE_OPTIONS, EXPERIENCE_OPTIONS, GRADE_OPTIONS } from '../../entities/profile'
 
 const EMPTY: AthleteProfile = {
@@ -165,35 +165,37 @@ export function ProfileForm({
       <label className="field">
         <span className="visually-hidden">Логин</span>
         <input
-          className={errors.nickname ? 'field-control is-invalid' : 'field-control'}
-          placeholder={errors.nickname ?? nicknamePlaceholder}
+          className="field-control"
+          placeholder={nicknamePlaceholder}
           maxLength={24}
           autoComplete="username"
           autoFocus={autoFocus}
           enterKeyHint="next"
+          aria-invalid={errors.nickname ? true : undefined}
           onPointerDown={keepKeyboard}
-          value={errors.nickname ? profile.nickname.trim() : profile.nickname}
+          value={profile.nickname}
           onChange={(event) => patch({ nickname: event.target.value })}
         />
+        <FieldError text={errors.nickname} />
       </label>
 
       <div className="field-row">
         <NumberField
           value={profile.heightCm}
           placeholder="Рост"
-          invalid={Boolean(errors.heightCm)}
+          error={errors.heightCm}
           onChange={(heightCm) => patch({ heightCm })}
         />
         <NumberField
           value={profile.weightKg}
           placeholder="Вес"
-          invalid={Boolean(errors.weightKg)}
+          error={errors.weightKg}
           onChange={(weightKg) => patch({ weightKg })}
         />
         <NumberField
           value={profile.ageYears}
           placeholder="Лет"
-          invalid={Boolean(errors.ageYears)}
+          error={errors.ageYears}
           onChange={(ageYears) => patch({ ageYears })}
         />
       </div>

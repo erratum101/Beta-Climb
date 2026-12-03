@@ -76,8 +76,8 @@ public class AttemptController {
     public ResponseEntity<AttemptData> create(
             @Parameter(description = "UUID существующего профиля скалолаза.")
             @RequestParam UUID profileId,
-            @Parameter(description = "Непустой видеофайл с MIME-типом video/*. Если тип не указан или равен "
-                    + "application/octet-stream, формат определяется по расширению: mp4, m4v, mov, webm, mkv, 3gp.")
+            @Parameter(description = "Непустой видеофайл с телефона. Подойдёт MIME-тип video/* "
+                    + "или расширение mp4, m4v, mov, qt, webm, mkv, 3gp, 3gpp, 3g2, avi, ts, m2ts, mts, mpg, mpeg, ogv.")
             @RequestParam MultipartFile file,
             @Parameter(description = "Дисциплина. Если не задана, берётся первая дисциплина профиля.",
                     schema = @Schema(allowableValues = {"bouldering", "lead", "speed"}))

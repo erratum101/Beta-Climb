@@ -645,7 +645,7 @@ let heroVideo: HTMLVideoElement | null = null
 
 function ensureHeroVideo(host: HTMLElement) {
   if (!heroVideo) {
-    const existing = document.getElementById('hero-bg')
+    const existing = document.getElementById('hero-bg') ?? document.getElementById('bg-loop')
     if (existing instanceof HTMLVideoElement) heroVideo = existing
   }
   if (!heroVideo) {
@@ -656,13 +656,17 @@ function ensureHeroVideo(host: HTMLElement) {
   }
   const video = heroVideo
   if (!video) return null
+  video.id = 'hero-bg'
   video.muted = true
   video.defaultMuted = true
   video.volume = 0
   video.playsInline = true
   video.autoplay = true
+  video.loop = true
   video.controls = false
   video.removeAttribute('controls')
+  video.classList.remove('loop-source')
+  video.style.cssText = ''
   if (video.parentElement !== host) host.appendChild(video)
   return video
 }
@@ -693,7 +697,7 @@ function HeroVideo({ onReady, canvas }: { onReady: () => void; canvas: boolean }
     if (!video) return
     let alive = true
     let done = false
-    let painted = !video.paused && video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA
+    let painted = false
     let pending = false
     let blocked = false
 
@@ -760,14 +764,15 @@ function HeroVideo({ onReady, canvas }: { onReady: () => void; canvas: boolean }
       start(true)
     }
 
-    if (typeof video.requestVideoFrameCallback === 'function') {
-      video.requestVideoFrameCallback(() => markPaint())
+    const armPaint = () => {
+      if (typeof video.requestVideoFrameCallback === 'function') video.requestVideoFrameCallback(() => markPaint())
+      else markPaint()
     }
 
     const kick = () => start(false)
     video.addEventListener('loadeddata', kick)
     video.addEventListener('canplay', kick)
-    video.addEventListener('playing', markPaint)
+    video.addEventListener('playing', armPaint)
     video.addEventListener('pause', onPause)
     video.addEventListener('ended', onEnded)
     document.addEventListener('visibilitychange', onVisible)
@@ -777,12 +782,10 @@ function HeroVideo({ onReady, canvas }: { onReady: () => void; canvas: boolean }
     const timer = window.setInterval(() => {
       if (!alive || document.visibilityState === 'hidden') return
       if (video.paused) start(false)
-      else {
-        painted = true
-        sync()
-        if (done) window.clearInterval(timer)
-      }
+      else if (!painted) armPaint()
+      else if (done) window.clearInterval(timer)
     }, 300)
+    if (!video.paused && video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) armPaint()
     start(true)
 
     return () => {
@@ -790,7 +793,7 @@ function HeroVideo({ onReady, canvas }: { onReady: () => void; canvas: boolean }
       window.clearInterval(timer)
       video.removeEventListener('loadeddata', kick)
       video.removeEventListener('canplay', kick)
-      video.removeEventListener('playing', markPaint)
+      video.removeEventListener('playing', armPaint)
       video.removeEventListener('pause', onPause)
       video.removeEventListener('ended', onEnded)
       document.removeEventListener('visibilitychange', onVisible)
@@ -1192,8 +1195,6 @@ function InstallShotMorph({
   )
 }
 
-const INTRO_SEEN_KEY = 'beta-climb.intro-seen'
-
 function isThemeSwitchTarget(target: EventTarget | null) {
   return target instanceof Element && Boolean(target.closest('.landing-theme'))
 }
@@ -1203,14 +1204,7 @@ let introOnThisLoad: boolean | null = null
 
 function shouldPlayIntro() {
   if (introOnThisLoad !== null) return introOnThisLoad
-  let seen = false
-  try {
-    seen = sessionStorage.getItem(INTRO_SEEN_KEY) === '1'
-    if (!seen) sessionStorage.setItem(INTRO_SEEN_KEY, '1')
-  } catch {
-    seen = false
-  }
-  introOnThisLoad = !seen
+  introOnThisLoad = true
   return introOnThisLoad
 }
 

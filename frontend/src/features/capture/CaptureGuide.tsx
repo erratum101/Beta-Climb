@@ -122,7 +122,7 @@ export function clearCaptureGuide() {
   }
 }
 
-export const VIDEO_FILE_ACCEPT = 'video/*,.mp4,.mov,.m4v,.webm,.mkv'
+export const VIDEO_FILE_ACCEPT = 'video/*,.mp4,.mov,.m4v,.qt,.webm,.mkv,.3gp,.3gpp,.3g2,.avi,.ts,.m2ts,.mts,.mpg,.mpeg,.ogv'
 
 let stagedVideo: File | null = null
 

@@ -45,6 +45,15 @@ function fieldClass(open: boolean, raised: boolean) {
   return ['field', open ? 'is-open' : '', raised ? 'is-raised' : ''].filter(Boolean).join(' ')
 }
 
+export function FieldError({ text, id }: { text?: string | null; id?: string }) {
+  if (!text) return null
+  return (
+    <span id={id} className="field-error">
+      {text}
+    </span>
+  )
+}
+
 export function SelectField<T extends string>({
   value,
   placeholder,
@@ -87,11 +96,12 @@ export function SelectField<T extends string>({
         aria-expanded={open}
         onClick={() => setOpen((current) => !current)}
       >
-        <span className={label ? 'field-value' : error ? 'field-value is-placeholder is-invalid' : 'field-value is-placeholder'}>
-          {label ?? error ?? placeholder}
+        <span className={label ? 'field-value' : 'field-value is-placeholder'}>
+          {label ?? placeholder}
         </span>
         <span className="chevron"><IconChevron /></span>
       </button>
+      <FieldError text={error} />
       <div className="field-menu-clip" inert={open ? undefined : true}>
         <ul className="field-menu" role="listbox">
           {options.map((option) => (
@@ -163,11 +173,12 @@ export function MultiSelectField<T extends string>({
         aria-expanded={open}
         onClick={() => setOpen((current) => !current)}
       >
-        <span className={label ? 'field-value' : error ? 'field-value is-placeholder is-invalid' : 'field-value is-placeholder'}>
-          {label || error || placeholder}
+        <span className={label ? 'field-value' : 'field-value is-placeholder'}>
+          {label || placeholder}
         </span>
         <span className="chevron"><IconChevron /></span>
       </button>
+      <FieldError text={error} />
       <div className="field-menu-clip" inert={open ? undefined : true}>
         <ul className="field-menu is-multi" role="listbox" aria-multiselectable="true">
           {options.map((option) => {
@@ -194,24 +205,27 @@ export function MultiSelectField<T extends string>({
 export function NumberField({
   value,
   placeholder,
-  invalid,
+  error,
   onChange,
 }: {
   value: number | null
   placeholder: string
-  invalid?: boolean
+  error?: string | null
   onChange: (value: number | null) => void
 }) {
   const id = useId()
+  const errorId = useId()
   return (
     <label className="field" htmlFor={id}>
       <span className="visually-hidden">{placeholder}</span>
       <input
         id={id}
-        className={invalid ? 'field-control is-invalid' : 'field-control'}
+        className="field-control"
         inputMode="numeric"
         enterKeyHint="done"
         placeholder={placeholder}
+        aria-invalid={error ? true : undefined}
+        aria-errormessage={error ? errorId : undefined}
         value={value ?? ''}
         onPointerDown={keepKeyboard}
         onChange={(event) => {
@@ -219,6 +233,7 @@ export function NumberField({
           onChange(digits ? Number(digits) : null)
         }}
       />
+      <FieldError id={errorId} text={error} />
     </label>
   )
 }
@@ -234,13 +249,14 @@ export function GenderField({
 }) {
   const invalid = Boolean(error) && value == null
   return (
-    <div className="gender-row" role="radiogroup" aria-label="Пол">
-      <GenderCard label={invalid ? error ?? 'Укажи пол' : 'Мужской'} invalid={invalid} pressed={value === 'male'} onClick={() => onChange('male')}>
+    <div className="gender-row" role="radiogroup" aria-label="Пол" aria-invalid={invalid || undefined}>
+      <GenderCard label="Мужской" pressed={value === 'male'} onClick={() => onChange('male')}>
         <SvgIcon src="/male.svg" size={78} />
       </GenderCard>
-      <GenderCard label={invalid ? error ?? 'Укажи пол' : 'Женский'} invalid={invalid} pressed={value === 'female'} onClick={() => onChange('female')}>
+      <GenderCard label="Женский" pressed={value === 'female'} onClick={() => onChange('female')}>
         <SvgIcon src="/female.svg" size={78} />
       </GenderCard>
+      <FieldError text={invalid ? error : null} />
     </div>
   )
 }
@@ -248,17 +264,15 @@ export function GenderField({
 function GenderCard({
   label,
   pressed,
-  invalid,
   onClick,
   children,
 }: {
   label: string
   pressed: boolean
-  invalid?: boolean
   onClick: () => void
   children: ReactNode
 }) {
-  const className = ['gender-card', pressed ? 'is-on' : '', invalid ? 'is-invalid' : ''].filter(Boolean).join(' ')
+  const className = ['gender-card', pressed ? 'is-on' : ''].filter(Boolean).join(' ')
   return (
     <button
       type="button"

@@ -6,6 +6,7 @@ import json
 import logging
 import math
 import subprocess
+import tempfile
 from collections.abc import Iterator
 from contextlib import contextmanager
 from pathlib import Path
@@ -27,25 +28,27 @@ class VideoRejected(ValueError):
 MAX_ATTEMPT_SEC = 60.0
 TOO_LONG = "Загрузите одну попытку длительностью до 60 секунд."
 NO_FRAMES = "В записи нет доступных кадров."
-UNREADABLE = "Не удалось прочитать видео. Загрузите файл MP4, MOV или WebM."
-# Принимаем только автономные контейнеры: FFmpeg открывает и плейлисты с внешними источниками.
+UNREADABLE = "Не удалось прочитать видео. Подойдёт запись с айфона или андроида: MP4, MOV, M4V, WebM, MKV, 3GP."
+# Только целые файлы. Плейлисты не входят в список: FFmpeg стал бы читать внешние адреса.
 CONTAINERS = [
     "-protocol_whitelist", "file,pipe",
-    "-format_whitelist", "mov,mp4,m4a,3gp,3g2,mj2,matroska,webm,avi",
+    "-format_whitelist",
+    "mov,mp4,m4a,3gp,3g2,mj2,matroska,webm,avi,mpegts,mpeg,ogg",
 ]
 # libx264 в образе 8-битный, а HEVC с телефона часто 10-битный. Конвертация до кодера, не флагом -pix_fmt.
-NORMALIZE = (
-    "setpts=PTS-STARTPTS,fps=30,"
+SCALE = (
     "scale=w='min(1280,iw)':h='min(1280,ih)'"
     ":force_original_aspect_ratio=decrease:force_divisible_by=2,"
     "format=yuv420p,setsar=1"
 )
+NORMALIZE = f"setpts=PTS-STARTPTS,fps=30,{SCALE}"
 # Второй проход без setpts: у части роликов нет меток времени и первый граф не даёт ни кадра.
 NORMALIZE_FALLBACK = (
     "scale=w='min(1280,iw)':h='min(1280,ih)'"
     ":force_original_aspect_ratio=decrease:force_divisible_by=2,"
     "format=yuv420p,fps=30,setsar=1"
 )
+FATAL_ENCODE = ("No space left", "Permission denied", "Unknown encoder")
 
 
 def clip_window(payload: object) -> tuple[float, float] | None:
@@ -65,9 +68,38 @@ def clip_window(payload: object) -> tuple[float, float] | None:
     return start_sec, end_sec
 
 
+def _main_stream(info: dict) -> dict | None:
+    """Первая видеодорожка, которая не является обложкой файла."""
+    streams = [item for item in info.get("streams") or [] if isinstance(item, dict)]
+    for stream in streams:
+        disposition = stream.get("disposition") or {}
+        if isinstance(disposition, dict) and disposition.get("attached_pic"):
+            continue
+        return stream
+    return streams[0] if streams else None
+
+
+def _stream_fps(stream: dict | None) -> float | None:
+    if not stream:
+        return None
+    for key in ("avg_frame_rate", "r_frame_rate"):
+        raw = stream.get(key)
+        if not isinstance(raw, str) or "/" not in raw:
+            continue
+        num, den = raw.split("/", 1)
+        try:
+            denominator = float(den)
+            rate = float(num) / denominator if denominator else 0.0
+        except ValueError:
+            continue
+        if 1 <= rate <= 240:
+            return rate
+    return None
+
+
 def _durations(info: dict) -> list[float]:
-    streams = info.get("streams") or []
-    raw = [streams[0].get("duration") if streams else None, (info.get("format") or {}).get("duration")]
+    stream = _main_stream(info)
+    raw = [stream.get("duration") if stream else None, (info.get("format") or {}).get("duration")]
     found = []
     for value in raw:
         if value in (None, "", "N/A"):
@@ -98,20 +130,48 @@ def attempt_span(durations: list[float], start: float, end: float | None) -> tup
     return start, None
 
 
+def _has_picture(info: dict) -> bool:
+    stream = _main_stream(info)
+    if stream is None:
+        return False
+    width, height = stream.get("width"), stream.get("height")
+    return isinstance(width, int) and isinstance(height, int) and min(width, height) >= 2
+
+
 def _probe(source: Path) -> dict:
-    probe = subprocess.run(
-        [
-            "ffprobe", "-v", "error", *CONTAINERS,
-            "-select_streams", "v:0",
-            "-show_entries", "stream=width,height,duration:format=duration",
-            "-of", "json", str(source),
-        ],
-        capture_output=True,
-        timeout=30,
-    )
-    if probe.returncode:
+    try:
+        probe = subprocess.run(
+            [
+                "ffprobe", "-v", "error", *CONTAINERS,
+                "-select_streams", "v",
+                "-show_entries",
+                "stream=width,height,duration,codec_name,avg_frame_rate,r_frame_rate,disposition"
+                ":format=duration",
+                "-of", "json", str(source),
+            ],
+            capture_output=True,
+            timeout=30,
+        )
+    except subprocess.TimeoutExpired:
+        raise VideoRejected(UNREADABLE) from None
+    try:
+        info = json.loads(probe.stdout)
+    except (json.JSONDecodeError, UnicodeDecodeError):
+        raise VideoRejected(UNREADABLE) from None
+    # Код возврата бывает ненулевым и у читаемого обрезанного файла: важен сам кадр.
+    if not isinstance(info, dict) or (probe.returncode and not _has_picture(info)):
         raise VideoRejected(UNREADABLE)
-    return json.loads(probe.stdout)
+    return info
+
+
+def _probe_or_none(source: Path) -> dict | None:
+    if not source.is_file() or source.stat().st_size < 8:
+        return None
+    try:
+        info = _probe(source)
+    except (VideoRejected, subprocess.TimeoutExpired, OSError):
+        return None
+    return info if _has_picture(info) else None
 
 
 def prepare_video(
@@ -126,13 +186,15 @@ def prepare_video(
         raise FileNotFoundError(source)
 
     info = _probe(source)
-    streams = info.get("streams") or []
-    width, height = (streams[0].get("width"), streams[0].get("height")) if streams else (None, None)
-    if not isinstance(width, int) or not isinstance(height, int) or min(width, height) < 2:
+    stream = _main_stream(info)
+    width = stream.get("width") if stream else None
+    height = stream.get("height") if stream else None
+    if stream is None or not isinstance(width, int) or not isinstance(height, int) or min(width, height) < 2:
         raise VideoRejected("В файле отсутствует видеодорожка.")
 
     start, end = attempt_span(_durations(info), start_sec, end_sec)
-    encoded_info = _encode(source, output, start, end)
+    codec = stream.get("codec_name") if isinstance(stream.get("codec_name"), str) else None
+    encoded_info = _encode(source, output, start, end, codec=codec, fps=_stream_fps(stream))
     encoded_duration = min(_durations(encoded_info), default=0)
     # 1801-й кадр при 30 к/с — признак, что исходник длиннее минуты.
     if encoded_duration > MAX_ATTEMPT_SEC + 0.02:
@@ -155,44 +217,226 @@ def transcode_command(
     filters: str,
     *,
     accurate_seek: bool = False,
+    ignore_editlist: bool = False,
+    drop_corrupt: bool = True,
+    conceal: bool = False,
+    fragmented: bool = False,
+    video_map: str = "0:v:0",
+    bitstream_filter: str | None = None,
 ) -> list[str]:
     """Команда нормализации. Без -xerror: один битый кадр не обрывает всю дорожку."""
     seek_before = start > 0.02 and not accurate_seek
     seek_after = start > 0.02 and accurate_seek
+    # discardcorrupt на некоторых роликах с телефона выкидывает все пакеты. Тогда метки собираем заново.
+    fflags = "+discardcorrupt+genpts" if drop_corrupt else "+igndts"
+    movflags = "+frag_keyframe+empty_moov+default_base_moof" if fragmented else "+faststart"
     return [
         "ffmpeg", "-nostdin", "-hide_banner", "-v", "error", "-y",
-        "-fflags", "+discardcorrupt+genpts",
+        "-fflags", fflags,
         "-err_detect", "ignore_err",
+        *(["-ec", "guess_mvs+deblock"] if conceal else []),
+        *(["-ignore_editlist", "1"] if ignore_editlist else []),
         *(["-ss", f"{start:.3f}"] if seek_before else []),
         *CONTAINERS, "-i", str(source),
         *(["-ss", f"{start:.3f}"] if seek_after else []),
         *(["-t", f"{end - start:.3f}"] if end is not None else []),
-        "-map", "0:v:0", "-an", "-sn", "-dn",
+        "-map", video_map, "-an", "-sn", "-dn",
+        *(["-bsf:v", bitstream_filter] if bitstream_filter else []),
         "-vf", filters,
         # Кадр сверх лимита нужен, когда длительность в метаданных отсутствует или занижена.
         "-frames:v", "1801",
         "-max_muxing_queue_size", "1024",
         "-c:v", "libx264", "-preset", "veryfast", "-crf", "18",
+        "-pix_fmt", "yuv420p", "-movflags", movflags, "-f", "mp4", str(output),
+    ]
+
+
+def _rebuild_filter(fps: float | None) -> str:
+    """Шкала времени от номера кадра: пропущенные или огромные метки больше не обнуляют ролик."""
+    rate = fps if fps is not None else 30.0
+    return f"{SCALE},setpts=N/({rate:.3f}*TB),fps=30"
+
+
+def _encode(
+    source: Path,
+    output: Path,
+    start: float,
+    end: float | None,
+    *,
+    codec: str | None,
+    fps: float | None,
+) -> dict:
+    rebuild = _rebuild_filter(fps)
+    salvage = dict(
+        accurate_seek=True,
+        ignore_editlist=True,
+        drop_corrupt=False,
+        conceal=True,
+        fragmented=True,
+        video_map="0:V:0",
+    )
+    commands = [
+        # V — видео без вложенной обложки, которую часть телефонов кладёт первой дорожкой.
+        transcode_command(source, output, start, end, NORMALIZE, video_map="0:V:0"),
+        transcode_command(source, output, start, end, NORMALIZE_FALLBACK, accurate_seek=True),
+        transcode_command(source, output, start, end, rebuild, **salvage),
+    ]
+    bitstream = {
+        "hevc": "filter_units=remove_types=39|40|62|63",
+        "h265": "filter_units=remove_types=39|40|62|63",
+        "h264": "filter_units=remove_types=6",
+    }.get(codec or "")
+    if bitstream:
+        commands.append(transcode_command(
+            source, output, start, end, rebuild, bitstream_filter=bitstream, **salvage,
+        ))
+    for command in commands:
+        info = _transcode(command, output)
+        if info is not None:
+            return info
+    if _salvage_stills(source, output, start, end, fps):
+        info = _probe_or_none(output)
+        if info is not None:
+            return info
+    raise VideoRejected("Не удалось декодировать видеодорожку до конца.")
+
+
+def _transcode(command: list[str], output: Path) -> dict | None:
+    output.unlink(missing_ok=True)
+    try:
+        encoded = subprocess.run(command, capture_output=True, timeout=240)
+    except subprocess.TimeoutExpired:
+        logger.warning("prepare_video transcode timed out")
+        return None
+    error = encoded.stderr.decode(errors="replace")
+    if any(message in error for message in FATAL_ENCODE):
+        raise RuntimeError("Worker could not encode the local video")
+    info = _probe_or_none(output)
+    if info is None:
+        logger.warning("prepare_video decode failed: %s", error[-500:])
+        return None
+    if "+empty_moov" in command:
+        return _remux(output) or info
+    return info
+
+
+def _remux(output: Path) -> dict | None:
+    """Фрагментированный mp4 читается после обрыва. Обычный faststart нужен следующим стадиям."""
+    temp = output.with_suffix(".fast.mp4")
+    temp.unlink(missing_ok=True)
+    command = [
+        "ffmpeg", "-nostdin", "-hide_banner", "-v", "error", "-y",
+        *CONTAINERS, "-i", str(output),
+        "-map", "0:v:0", "-an", "-c", "copy",
+        "-movflags", "+faststart", "-f", "mp4", str(temp),
+    ]
+    try:
+        result = subprocess.run(command, capture_output=True, timeout=120)
+    except subprocess.TimeoutExpired:
+        temp.unlink(missing_ok=True)
+        return None
+    if result.returncode:
+        temp.unlink(missing_ok=True)
+        return None
+    info = _probe_or_none(temp)
+    if info is None:
+        temp.unlink(missing_ok=True)
+        return None
+    temp.replace(output)
+    return info
+
+
+def _salvage_stills(
+    source: Path,
+    output: Path,
+    start: float,
+    end: float | None,
+    fps: float | None,
+) -> bool:
+    """Кадры пишутся по одному: ошибка в конце ролика не выбрасывает уже декодированное."""
+    output.unlink(missing_ok=True)
+    with tempfile.TemporaryDirectory(prefix="beta-frames-") as folder:
+        pattern = Path(folder).as_posix() + "/%04d.jpg"
+        # Последний проход без fps: декодер отдаёт кадры даже когда метки времени пустые.
+        dumps = (
+            ("0:V:0", f"{SCALE},fps=30", True, 30.0),
+            ("0:v:0", "fps=30", False, 30.0),
+            ("0:V:0", None, False, fps if fps is not None else 30.0),
+        )
+        saved = 0
+        rate = 30.0
+        for video_map, filters, limit, dump_rate in dumps:
+            saved = _dump_frames(source, pattern, start, end, video_map, filters, limit)
+            rate = dump_rate
+            if saved:
+                break
+        if not saved:
+            logger.warning("prepare_video frame salvage found no frames")
+            return False
+        return _encode_stills(pattern, output, rate) and _probe_or_none(output) is not None
+
+
+def _dump_frames(
+    source: Path,
+    pattern: str,
+    start: float,
+    end: float | None,
+    video_map: str,
+    filters: str | None,
+    limit: bool,
+) -> int:
+    folder = Path(pattern).parent
+    for old in folder.glob("*.jpg"):
+        old.unlink(missing_ok=True)
+    command = [
+        "ffmpeg", "-nostdin", "-hide_banner", "-v", "error", "-y",
+        "-ignore_editlist", "1",
+        "-err_detect", "ignore_err",
+        "-ec", "guess_mvs+deblock",
+        *(["-ss", f"{start:.3f}"] if limit and start > 0.02 else []),
+        *CONTAINERS, "-i", str(source),
+        *(["-t", f"{end - start:.3f}"] if limit and end is not None else []),
+        "-map", video_map, "-an", "-sn", "-dn",
+        *(["-vf", filters] if filters else []),
+        "-frames:v", "1801",
+        "-q:v", "4",
+        pattern,
+    ]
+    try:
+        result = subprocess.run(command, capture_output=True, timeout=240)
+    except subprocess.TimeoutExpired:
+        logger.warning("prepare_video frame dump timed out")
+        result = None
+    else:
+        error = result.stderr.decode(errors="replace")
+        if any(message in error for message in FATAL_ENCODE):
+            raise RuntimeError("Worker could not encode the local video")
+    saved = len(list(folder.glob("*.jpg")))
+    if result is not None and result.returncode and not saved:
+        logger.warning("prepare_video frame dump failed: %s", error[-500:])
+    return saved
+
+
+def _encode_stills(pattern: str, output: Path, framerate: float) -> bool:
+    command = [
+        "ffmpeg", "-nostdin", "-hide_banner", "-v", "error", "-y",
+        "-framerate", f"{framerate:.3f}", "-start_number", "1", "-i", pattern,
+        "-an", "-vf", f"fps=30,{SCALE}",
+        "-c:v", "libx264", "-preset", "veryfast", "-crf", "18",
         "-pix_fmt", "yuv420p", "-movflags", "+faststart", "-f", "mp4", str(output),
     ]
-
-
-def _encode(source: Path, output: Path, start: float, end: float | None) -> dict:
-    commands = [
-        transcode_command(source, output, start, end, NORMALIZE),
-        transcode_command(source, output, start, end, NORMALIZE_FALLBACK, accurate_seek=True),
-    ]
-    for command in commands:
-        output.unlink(missing_ok=True)
-        encoded = subprocess.run(command, capture_output=True, timeout=240)
-        error = encoded.stderr.decode(errors="replace")
-        if any(message in error for message in ("No space left", "Permission denied", "Unknown encoder")):
-            raise RuntimeError("Worker could not encode the local video")
-        try:
-            return _probe(output)
-        except VideoRejected:
-            logger.warning("prepare_video decode failed: %s", error[-500:])
-    raise VideoRejected("Не удалось декодировать видеодорожку до конца.")
+    try:
+        result = subprocess.run(command, capture_output=True, timeout=240)
+    except subprocess.TimeoutExpired:
+        logger.warning("prepare_video still encode timed out")
+        return False
+    error = result.stderr.decode(errors="replace")
+    if any(message in error for message in FATAL_ENCODE):
+        raise RuntimeError("Worker could not encode the local video")
+    if result.returncode:
+        logger.warning("prepare_video still encode failed: %s", error[-500:])
+        return False
+    return True
 
 
 def write_thumbnail(frame: MatLike, target: Path) -> None:

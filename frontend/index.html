@@ -158,11 +158,29 @@
       (function () {
         var path = location.pathname
         if (path !== '/' && path !== '/app' && path !== '/login') return
-        var link = document.createElement('link')
-        link.rel = 'preload'
-        link.as = 'video'
-        link.href = '/bg.mp4'
-        document.head.appendChild(link)
+        var video = document.createElement('video')
+        video.id = 'bg-loop'
+        video.muted = true
+        video.defaultMuted = true
+        video.autoplay = true
+        video.loop = true
+        video.playsInline = true
+        video.preload = 'auto'
+        video.setAttribute('muted', '')
+        video.setAttribute('autoplay', '')
+        video.setAttribute('loop', '')
+        video.setAttribute('playsinline', '')
+        video.setAttribute('webkit-playsinline', 'true')
+        video.src = '/bg.mp4'
+        video.style.cssText = 'position:fixed;left:-80px;top:0;width:8px;height:8px;opacity:0;pointer-events:none'
+        document.body.appendChild(video)
+        var start = function () {
+          video.muted = true
+          var task = video.play()
+          if (task) task.catch(function () {})
+        }
+        video.addEventListener('loadeddata', start)
+        start()
       })()
     </script>
     <script type="module" src="/src/main.tsx"></script>
