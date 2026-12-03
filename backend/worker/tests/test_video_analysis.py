@@ -12,7 +12,7 @@ from service.analysis.episodes import find_episodes
 from service.analysis.models import ContactEvent, ContactObservations, ContactTrack
 from service.analysis.route import infer_route
 from service.video.camera import CameraReference
-from service.video.media import TOO_LONG, VideoRejected, attempt_span
+from service.video.media import NORMALIZE, TOO_LONG, VideoRejected, attempt_span, transcode_command
 from service.video.models import (
     CameraAssessment,
     CameraState,
@@ -241,6 +241,20 @@ class VideoAnalysisTests(unittest.TestCase):
 
     def test_selected_window_is_kept_when_the_file_is_longer(self):
         self.assertEqual(attempt_span([90.0], 10, 25), (10.0, 25.0))
+
+    def test_transcode_keeps_a_damaged_phone_frame_and_forces_eight_bit(self):
+        command = transcode_command(Path("in.mp4"), Path("out.mp4"), 1.5, 12.0, "format=yuv420p")
+        self.assertNotIn("-xerror", command)
+        self.assertIn("+discardcorrupt+genpts", command)
+        self.assertIn("format=yuv420p", NORMALIZE)
+        self.assertIn("1024", command)
+        joined = " ".join(command)
+        self.assertLess(joined.index("-ss"), joined.index("-i"))
+        accurate = transcode_command(
+            Path("in.mp4"), Path("out.mp4"), 1.5, 12.0, "format=yuv420p", accurate_seek=True,
+        )
+        accurate_line = " ".join(accurate)
+        self.assertLess(accurate_line.index("-i"), accurate_line.index("-ss"))
 
     def test_long_video_is_rejected_before_replacing_a_previous_artifact(self):
         with tempfile.TemporaryDirectory() as root:

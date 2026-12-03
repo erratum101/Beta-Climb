@@ -69,6 +69,14 @@
 *::after {
   box-sizing: border-box;
   -webkit-touch-callout: none;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+*::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
 }
 
 html,
@@ -631,8 +639,20 @@ html.is-night .app-shell:has(.flow-route) {
   transition: background-color var(--theme-fade) var(--ease-in-out);
 }
 
+.profile-head {
+  flex: none;
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
+  align-items: center;
+  margin-top: 12px;
+}
+
+.profile-back {
+  color: var(--heading);
+}
+
 .profile-view h1 {
-  margin: 12px 0 0;
+  margin: 0;
   flex: none;
   text-align: center;
   color: var(--heading);
@@ -682,13 +702,32 @@ html.is-night .app-shell:has(.flow-route) {
   z-index: 4;
 }
 
-.profile-info {
+.profile-gear {
   left: 68%;
   top: 5%;
   width: 9.6%;
   height: 10.59%;
   border-radius: 50%;
   z-index: 5;
+}
+
+.profile-settings {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  width: 100%;
+  padding: 8px 25px 12px;
+  animation: rise var(--dur-enter) var(--ease-out) both;
+}
+
+.profile-settings .profile-form {
+  flex: none;
+}
+
+.profile-settings .profile-form .gender-card {
+  aspect-ratio: auto;
+  height: 112px;
 }
 
 .profile-grade {
@@ -1696,6 +1735,22 @@ input.field-control {
   pointer-events: auto;
   transition-duration: var(--dur-enter);
   transition-timing-function: var(--ease-out);
+}
+
+.bottom-nav.is-settings .nav-actions {
+  grid-template-columns: 1fr;
+}
+
+.nav-actions .profile-save {
+  background: var(--bg-muted);
+  color: var(--accent);
+  font-size: 18px;
+  text-transform: none;
+}
+
+.nav-actions .profile-save.is-ready {
+  background: var(--bg-canvas);
+  color: var(--bg);
 }
 
 .nav-btn.is-active {

@@ -1,10 +1,16 @@
+import { useContext, useRef } from 'react'
 import { NavLink, useLocation } from 'react-router-dom'
 import { useSession } from '../../app/session'
 import type { HomeGuideControls } from '../../features/capture/CaptureGuide'
+import { PROFILE_SETTINGS_FORM, ProfileSaveContext, type ProfileSaveBar } from '../profileSave'
 import { SvgIcon } from './SvgIcon'
 
 export function BottomNav({ guide = null }: { guide?: HomeGuideControls | null }) {
   const { profile, attempts } = useSession()
+  const profileSave = useContext(ProfileSaveContext)
+  const bar = profileSave?.bar ?? null
+  const saveShown = useRef(false)
+  const saveBar = useRef<ProfileSaveBar | null>(null)
   const { pathname } = useLocation()
   const genderIcon = profile?.gender === 'male' ? '/male.svg' : '/female.svg'
   const pair =
@@ -32,13 +38,20 @@ export function BottomNav({ guide = null }: { guide?: HomeGuideControls | null }
     </NavLink>
   )
 
-  const navClass = ['bottom-nav', guide ? 'can-guide' : '', guide?.open ? 'is-guide' : '']
+  if (guide?.open) saveShown.current = false
+  else if (bar) {
+    saveShown.current = true
+    saveBar.current = bar
+  }
+  const showSave = guide?.open ? false : Boolean(bar) || saveShown.current
+  const swapped = Boolean(guide?.open || bar)
+  const navClass = ['bottom-nav', guide || bar ? 'can-guide' : '', swapped ? 'is-guide' : '', showSave ? 'is-settings' : '']
     .filter(Boolean)
     .join(' ')
 
   return (
-    <nav className={navClass} aria-label={guide?.open ? 'Инструкция' : 'Разделы'}>
-      <div className="nav-face" aria-hidden={guide?.open} inert={Boolean(guide?.open)}>
+    <nav className={navClass} aria-label={guide?.open ? 'Инструкция' : bar ? 'Сохранение профиля' : 'Разделы'}>
+      <div className="nav-face" aria-hidden={swapped} inert={swapped}>
         {climbs}
         {pair ? null : (
           <button type="button" className="nav-add" onClick={() => guide?.start()}>
@@ -56,14 +69,27 @@ export function BottomNav({ guide = null }: { guide?: HomeGuideControls | null }
         )}
         {profileLink}
       </div>
-      {guide ? (
-        <div className="nav-actions" aria-hidden={!guide.open} inert={!guide.open}>
-          <button type="button" className="btn capture-guide-back" onClick={() => guide.back()}>
-            Назад
-          </button>
-          <button type="button" className="btn capture-guide-next" onClick={() => guide.next()}>
-            Далее
-          </button>
+      {guide || showSave ? (
+        <div className="nav-actions" aria-hidden={!swapped} inert={!swapped}>
+          {showSave ? (
+            <button
+              type="submit"
+              form={PROFILE_SETTINGS_FORM}
+              className={saveBar.current?.ready ? 'btn profile-save is-ready' : 'btn profile-save'}
+              disabled={swapped && (!saveBar.current?.ready || Boolean(saveBar.current?.saving))}
+            >
+              {saveBar.current?.saving ? 'Сохраняем…' : 'Сохранить'}
+            </button>
+          ) : guide ? (
+            <>
+              <button type="button" className="btn capture-guide-back" onClick={() => guide.back()}>
+                Назад
+              </button>
+              <button type="button" className="btn capture-guide-next" onClick={() => guide.next()}>
+                Далее
+              </button>
+            </>
+          ) : null}
         </div>
       ) : null}
     </nav>

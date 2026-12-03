@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { ProfileSaveContext, type ProfileSaveBar } from '../shared/profileSave'
 import { Navigate, Outlet, Route, Routes, useLocation, useOutlet } from 'react-router-dom'
 import { useSession } from './session'
 import { CAPTURE_GUIDE_STEPS, CaptureGuideBody, CaptureSource, HomeGuideContext, useSourceHandoff } from '../features/capture/CaptureGuide'
@@ -34,6 +35,8 @@ function TabsLayout() {
   const [guideOpen, setGuideOpen] = useState(false)
   const [guideStep, setGuideStep] = useState(0)
   const sourceHandoff = useSourceHandoff()
+  const [profileBar, setProfileBar] = useState<ProfileSaveBar | null>(null)
+  const profileSave = useMemo(() => ({ bar: profileBar, setBar: setProfileBar }), [profileBar])
   const [splashPath, setSplashPath] = useState(() =>
     sessionStorage.getItem(SPLASH_ENTER_KEY) === '1' ? location.pathname : null,
   )
@@ -94,6 +97,7 @@ function TabsLayout() {
 
   return (
     <HomeGuideContext.Provider value={guide}>
+    <ProfileSaveContext.Provider value={profileSave}>
       <div className={shellClass}>
         <div className="app-field" inert={sourceHandoff.leaving}>
           <div className={guide.open ? 'field-stage is-guide' : 'field-stage'}>
@@ -110,6 +114,7 @@ function TabsLayout() {
         </div>
         {sourceHandoff.source ? <CaptureSource onBack={sourceHandoff.reset} /> : null}
       </div>
+    </ProfileSaveContext.Provider>
     </HomeGuideContext.Provider>
   )
 }

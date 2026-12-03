@@ -179,7 +179,7 @@ async function readAccount(token: string): Promise<GoogleAccount> {
     email: body.email ?? '',
     name: body.name ?? '',
     givenName: body.given_name ?? '',
-    picture: person.picture || body.picture || '',
+    picture: body.picture || person.picture || '',
     ageYears: person.ageYears,
     gender: person.gender,
   }

@@ -86,16 +86,22 @@ export function ProfileForm({
   armed = true,
   partial = false,
   autoFocus = false,
+  formId,
+  hideSubmit = false,
+  onStatus,
   beforeSubmit,
   onSubmit,
 }: {
   initial: AthleteProfile | null
-  submitLabel: string
+  submitLabel?: string
   nicknamePlaceholder?: string
   leading?: ReactNode
   armed?: boolean
   partial?: boolean
   autoFocus?: boolean
+  formId?: string
+  hideSubmit?: boolean
+  onStatus?: (status: { ready: boolean; saving: boolean }) => void
   beforeSubmit?: () => boolean
   onSubmit: (profile: AthleteProfile) => Promise<void>
 }) {
@@ -105,7 +111,12 @@ export function ProfileForm({
   const [errors, setErrors] = useState<Partial<Record<FieldKey, string>>>({})
   const [saving, setSaving] = useState(false)
   const [submitError, setSubmitError] = useState<string | null>(null)
+  const ready = isComplete(profile, partial) && armed
   useFormChrome()
+
+  useEffect(() => {
+    onStatus?.({ ready, saving })
+  }, [onStatus, ready, saving])
 
   function patch(next: Partial<AthleteProfile>) {
     setProfile((current) => ({ ...current, ...next }))
@@ -149,7 +160,7 @@ export function ProfileForm({
   }
 
   return (
-    <form className="profile-form stagger" onSubmit={handleSubmit} aria-busy={saving}>
+    <form id={formId} className="profile-form stagger" onSubmit={handleSubmit} aria-busy={saving}>
       {leading}
       <label className="field">
         <span className="visually-hidden">Логин</span>
@@ -215,9 +226,11 @@ export function ProfileForm({
         onChange={(consentAccepted) => patch({ consentAccepted })}
       />
       {submitError && <p role="alert">{submitError}</p>}
-      <button className={isComplete(profile, partial) && armed ? 'btn btn-light is-ready' : 'btn btn-light'} type="submit" disabled={saving}>
-        {saving ? 'Сохраняем…' : submitLabel}
-      </button>
+      {hideSubmit ? null : (
+        <button className={ready ? 'btn btn-light is-ready' : 'btn btn-light'} type="submit" disabled={saving}>
+          {saving ? 'Сохраняем…' : submitLabel}
+        </button>
+      )}
     </form>
   )
 }

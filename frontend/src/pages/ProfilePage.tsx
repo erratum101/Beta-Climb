@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ChangeEvent, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent } from 'react'
+import { useCallback, useEffect, useRef, useState, type ChangeEvent, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent } from 'react'
 import { createPortal } from 'react-dom'
 import { useNavigate } from 'react-router-dom'
 import { useSession } from '../app/session'
@@ -7,8 +7,8 @@ import type { Attempt, AthleteProfile, ExperienceId, GradeBandId } from '../shar
 import { readAvatar, storeAvatar } from '../shared/avatar'
 import { clearCaptureGuide } from '../features/capture/CaptureGuide'
 import { ProfileForm } from '../features/onboarding/ProfileForm'
-import { ScreenHeader } from '../shared/ui/ScreenHeader'
-import { IconPlus } from '../shared/ui/icons'
+import { PROFILE_SETTINGS_FORM, useProfileSave } from '../shared/profileSave'
+import { IconBack, IconPlus } from '../shared/ui/icons'
 import { SvgIcon } from '../shared/ui/SvgIcon'
 
 function sendRate(attempts: Attempt[]): number | null {
@@ -50,11 +50,27 @@ function cropAvatar(file: File): Promise<string> {
 
 export function ProfilePage() {
   const navigate = useNavigate()
+  const { setBar } = useProfileSave()
   const { profile, attempts, saveProfile, resetLocal, night, setNight } = useSession()
-  const [editing, setEditing] = useState(false)
+  const [settings, setSettings] = useState(false)
+  const [formStatus, setFormStatus] = useState({ ready: false, saving: false })
   const [confirmReset, setConfirmReset] = useState(false)
   const [soundOn, setSoundOn] = useState(true)
   const [avatar, setAvatar] = useState(readAvatar)
+  const [avatarFailed, setAvatarFailed] = useState(false)
+  const onFormStatus = useCallback((status: { ready: boolean; saving: boolean }) => {
+    setFormStatus((current) => (current.ready === status.ready && current.saving === status.saving ? current : status))
+  }, [])
+
+  useEffect(() => {
+    if (!settings) {
+      setBar(null)
+      return
+    }
+    setBar(formStatus)
+  }, [formStatus, setBar, settings])
+
+  useEffect(() => () => setBar(null), [setBar])
   const fileRef = useRef<HTMLInputElement>(null)
   const nameRef = useRef<HTMLInputElement>(null)
   const heightRef = useRef<HTMLInputElement>(null)
@@ -104,58 +120,76 @@ export function ProfilePage() {
     event.target.value = ''
     if (!file) return
     void cropAvatar(file).then((next) => {
+      setAvatarFailed(false)
       setAvatar(next)
       storeAvatar(next)
     })
   }
 
-  if (!profile || editing) {
-    return (
-      <div className="screen profile-screen with-nav">
-        <ScreenHeader title="Профиль" onBack={profile ? () => setEditing(false) : undefined} />
-        <ProfileForm
-          initial={profile}
-          partial
-          autoFocus
-          submitLabel="Сохранить"
-          onSubmit={async (next) => {
-            await saveProfile(next)
-            setEditing(false)
-          }}
-        />
-        <button
-          type="button"
-          className="btn-text reset-btn"
-          onClick={() => {
-            if (!confirmReset) {
-              setConfirmReset(true)
-              return
-            }
-            clearCaptureGuide()
-            storeAvatar(null)
-            setAvatar(null)
-            void resetLocal().then(() => navigate('/login', { replace: true }))
-          }}
-        >
-          {confirmReset ? 'Точно сбросить данные' : 'Сбросить локальные данные'}
-        </button>
-      </div>
-    )
-  }
+  if (!profile) return null
 
   const grade = gradeLabelFromBand(profile.maxGrade)
   const rate = sendRate(attempts)
 
+  function openSettings() {
+    setConfirmReset(false)
+    setFormStatus({ ready: profile?.consentAccepted ?? false, saving: false })
+    setSettings(true)
+  }
+
   return (
     <div className={night ? 'profile-view is-night' : 'profile-view'}>
-      <h1>Профиль</h1>
+      <div className="profile-head">
+        {settings ? (
+          <button type="button" className="icon-btn profile-back" aria-label="Назад" onClick={() => setSettings(false)}>
+            <IconBack />
+          </button>
+        ) : (
+          <span />
+        )}
+        <h1>Профиль</h1>
+        <span />
+      </div>
+      {settings ? (
+        <div className="profile-settings">
+          <ProfileForm
+            formId={PROFILE_SETTINGS_FORM}
+            hideSubmit
+            initial={profile}
+            partial
+            autoFocus
+            onStatus={onFormStatus}
+            onSubmit={async (next) => {
+              await saveProfile(next)
+              setSettings(false)
+            }}
+          />
+          <button
+            type="button"
+            className="btn-text reset-btn"
+            onClick={() => {
+              if (!confirmReset) {
+                setConfirmReset(true)
+                return
+              }
+              clearCaptureGuide()
+              storeAvatar(null)
+              setAvatar(null)
+              setAvatarFailed(false)
+              void resetLocal().then(() => navigate('/login', { replace: true }))
+            }}
+          >
+            {confirmReset ? 'Точно сбросить данные' : 'Сбросить локальные данные'}
+          </button>
+        </div>
+      ) : (
       <div className="profile-cluster stagger">
         <div className="profile-bubble profile-rate" aria-label={rate === null ? 'Пока нет попыток с известным результатом' : `Доля удачных пролазов ${rate}%`}>
           <SvgIcon src="/male-climbing-icon.svg" size={28} />
           <span>{rate === null ? '—' : `${rate}%`}</span>
         </div>
-        <button type="button" className="profile-bubble profile-info" aria-label="Изменить профиль" onClick={() => setEditing(true)}>
-          <InfoMark />
+        <button type="button" className="profile-bubble profile-gear" aria-label="Настройки профиля" onClick={openSettings}>
+          <GearMark />
         </button>
         <label className="profile-bubble profile-grade">
           <span className="visually-hidden">Максимальная категория</span>
@@ -189,11 +223,15 @@ export function ProfilePage() {
         </label>
         <button
           type="button"
-          className={avatar ? 'profile-avatar has-photo' : 'profile-avatar'}
-          aria-label={avatar ? 'Сменить фото профиля' : 'Добавить фото профиля'}
+          className={avatar && !avatarFailed ? 'profile-avatar has-photo' : 'profile-avatar'}
+          aria-label={avatar && !avatarFailed ? 'Сменить фото профиля' : 'Добавить фото профиля'}
           onClick={() => fileRef.current?.click()}
         >
-          {avatar ? <img src={avatar} alt="" /> : <IconPlus />}
+          {avatar && !avatarFailed ? (
+            <img src={avatar} alt="" referrerPolicy="no-referrer" onError={() => setAvatarFailed(true)} />
+          ) : (
+            <IconPlus />
+          )}
         </button>
         {createPortal(
           <input
@@ -285,6 +323,7 @@ export function ProfilePage() {
           />
         </label>
       </div>
+      )}
     </div>
   )
 }
@@ -302,11 +341,14 @@ function blurOnEnter(event: ReactKeyboardEvent<HTMLInputElement>) {
   event.currentTarget.blur()
 }
 
-function InfoMark() {
+function GearMark() {
   return (
     <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
-      <circle cx="12" cy="6.6" r="1.7" fill="currentColor" />
-      <rect x="10.6" y="10" width="2.8" height="8.2" rx="1.4" fill="currentColor" />
+      <path
+        fill="currentColor"
+        fillRule="evenodd"
+        d="M19.14 12.94c.04-.31.06-.63.06-.94s-.02-.63-.06-.94l2.03-1.58a.5.5 0 0 0 .12-.64l-1.92-3.32a.5.5 0 0 0-.6-.22l-2.39.96a7.1 7.1 0 0 0-1.63-.94l-.36-2.54a.5.5 0 0 0-.49-.42h-3.84a.5.5 0 0 0-.49.42l-.36 2.54c-.58.23-1.12.54-1.63.94l-2.39-.96a.5.5 0 0 0-.6.22L2.71 8.84a.5.5 0 0 0 .12.64l2.03 1.58c-.04.31-.06.63-.06.94s.02.63.06.94l-2.03 1.58a.5.5 0 0 0-.12.64l1.92 3.32c.13.22.39.31.6.22l2.39-.96c.5.4 1.05.72 1.63.94l.36 2.54c.05.24.26.42.49.42h3.84c.24 0 .44-.18.49-.42l.36-2.54c.58-.23 1.12-.54 1.63-.94l2.39.96c.22.09.47 0 .6-.22l1.92-3.32a.5.5 0 0 0-.12-.64l-2.03-1.58ZM12 15.5A3.5 3.5 0 1 1 12 8.5a3.5 3.5 0 0 1 0 7Z"
+      />
     </svg>
   )
 }

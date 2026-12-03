@@ -102,6 +102,10 @@ function yandexAuthDev(): Plugin {
               real_name?: string
               display_name?: string
               login?: string
+              sex?: string
+              birthday?: string
+              is_avatar_empty?: boolean
+              default_avatar_id?: string
             }
             if (!infoResponse.ok || !info.id) {
               res.statusCode = 401
@@ -109,12 +113,16 @@ function yandexAuthDev(): Plugin {
               res.end(JSON.stringify({ message: 'Яндекс не отдал данные аккаунта.' }))
               return
             }
+            const avatarId = info.is_avatar_empty === false ? info.default_avatar_id ?? '' : ''
             res.statusCode = 200
             res.setHeader('Content-Type', 'application/json')
             res.end(JSON.stringify({
               id: info.id,
               email: info.default_email ?? '',
               name: info.real_name || info.display_name || info.login || '',
+              sex: info.sex ?? '',
+              birthday: info.birthday ?? '',
+              picture: avatarId ? `https://avatars.yandex.net/get-yapic/${avatarId}/islands-200` : '',
             }))
           } catch {
             res.statusCode = 500

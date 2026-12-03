@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import logging
 import math
 import subprocess
 from collections.abc import Iterator
@@ -11,6 +12,8 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 
 from .models import DecodedVideoInfo
+
+logger = logging.getLogger(__name__)
 
 if TYPE_CHECKING:
     import cv2
@@ -30,6 +33,19 @@ CONTAINERS = [
     "-protocol_whitelist", "file,pipe",
     "-format_whitelist", "mov,mp4,m4a,3gp,3g2,mj2,matroska,webm,avi",
 ]
+# libx264 в образе 8-битный, а HEVC с телефона часто 10-битный. Конвертация до кодера, не флагом -pix_fmt.
+NORMALIZE = (
+    "setpts=PTS-STARTPTS,fps=30,"
+    "scale=w='min(1280,iw)':h='min(1280,ih)'"
+    ":force_original_aspect_ratio=decrease:force_divisible_by=2,"
+    "format=yuv420p,setsar=1"
+)
+# Второй проход без setpts: у части роликов нет меток времени и первый граф не даёт ни кадра.
+NORMALIZE_FALLBACK = (
+    "scale=w='min(1280,iw)':h='min(1280,ih)'"
+    ":force_original_aspect_ratio=decrease:force_divisible_by=2,"
+    "format=yuv420p,fps=30,setsar=1"
+)
 
 
 def clip_window(payload: object) -> tuple[float, float] | None:
@@ -116,32 +132,7 @@ def prepare_video(
         raise VideoRejected("В файле отсутствует видеодорожка.")
 
     start, end = attempt_span(_durations(info), start_sec, end_sec)
-    filters = (
-        "setpts=PTS-STARTPTS,fps=30,"
-        "scale=w='min(1280,iw)':h='min(1280,ih)'"
-        ":force_original_aspect_ratio=decrease:force_divisible_by=2,setsar=1"
-    )
-    # Кадр сверх лимита нужен, когда длительность в метаданных отсутствует или занижена.
-    command = [
-        "ffmpeg", "-nostdin", "-hide_banner", "-v", "error", "-y",
-        *(["-ss", f"{start:.3f}"] if start > 0.02 else []),
-        *CONTAINERS, "-i", str(source),
-        *(["-t", f"{end - start:.3f}"] if end is not None else []),
-        "-map", "0:v:0", "-an", "-sn", "-dn",
-        "-vf", filters,
-        "-frames:v", "1801", "-c:v", "libx264", "-preset", "veryfast", "-crf", "18",
-        "-pix_fmt", "yuv420p", "-movflags", "+faststart", "-f", "mp4", str(output),
-    ]
-    encoded = subprocess.run(command, capture_output=True, timeout=240)
-    if encoded.returncode:
-        error = encoded.stderr.decode(errors="replace")
-        if any(message in error for message in ("No space left", "Permission denied", "Unknown encoder")):
-            raise RuntimeError("Worker could not encode the local video")
-
-    try:
-        encoded_info = _probe(output)
-    except VideoRejected:
-        raise VideoRejected("Не удалось декодировать видеодорожку до конца.") from None
+    encoded_info = _encode(source, output, start, end)
     encoded_duration = min(_durations(encoded_info), default=0)
     # 1801-й кадр при 30 к/с — признак, что исходник длиннее минуты.
     if encoded_duration > MAX_ATTEMPT_SEC + 0.02:
@@ -154,6 +145,54 @@ def prepare_video(
         if not ok:
             raise VideoRejected(NO_FRAMES if encoded_duration <= 0 else "Не удалось прочитать первый кадр.")
         write_thumbnail(first_frame, thumbnail)
+
+
+def transcode_command(
+    source: Path,
+    output: Path,
+    start: float,
+    end: float | None,
+    filters: str,
+    *,
+    accurate_seek: bool = False,
+) -> list[str]:
+    """Команда нормализации. Без -xerror: один битый кадр не обрывает всю дорожку."""
+    seek_before = start > 0.02 and not accurate_seek
+    seek_after = start > 0.02 and accurate_seek
+    return [
+        "ffmpeg", "-nostdin", "-hide_banner", "-v", "error", "-y",
+        "-fflags", "+discardcorrupt+genpts",
+        "-err_detect", "ignore_err",
+        *(["-ss", f"{start:.3f}"] if seek_before else []),
+        *CONTAINERS, "-i", str(source),
+        *(["-ss", f"{start:.3f}"] if seek_after else []),
+        *(["-t", f"{end - start:.3f}"] if end is not None else []),
+        "-map", "0:v:0", "-an", "-sn", "-dn",
+        "-vf", filters,
+        # Кадр сверх лимита нужен, когда длительность в метаданных отсутствует или занижена.
+        "-frames:v", "1801",
+        "-max_muxing_queue_size", "1024",
+        "-c:v", "libx264", "-preset", "veryfast", "-crf", "18",
+        "-pix_fmt", "yuv420p", "-movflags", "+faststart", "-f", "mp4", str(output),
+    ]
+
+
+def _encode(source: Path, output: Path, start: float, end: float | None) -> dict:
+    commands = [
+        transcode_command(source, output, start, end, NORMALIZE),
+        transcode_command(source, output, start, end, NORMALIZE_FALLBACK, accurate_seek=True),
+    ]
+    for command in commands:
+        output.unlink(missing_ok=True)
+        encoded = subprocess.run(command, capture_output=True, timeout=240)
+        error = encoded.stderr.decode(errors="replace")
+        if any(message in error for message in ("No space left", "Permission denied", "Unknown encoder")):
+            raise RuntimeError("Worker could not encode the local video")
+        try:
+            return _probe(output)
+        except VideoRejected:
+            logger.warning("prepare_video decode failed: %s", error[-500:])
+    raise VideoRejected("Не удалось декодировать видеодорожку до конца.")
 
 
 def write_thumbnail(frame: MatLike, target: Path) -> None:
