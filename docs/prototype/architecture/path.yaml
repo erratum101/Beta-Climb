@@ -59,9 +59,13 @@ response_budgets:
     to: На экране виден разбор, а выбор доступного совета переводит плеер к его интервалу.
     steps:
       - container: web
-        action: При повторном открытии загружает историю через GET /api/attempts с profileId и cookie владельца. Скалолаз выбирает обработанную попытку.
+        action: При повторном открытии загружает историю через GET /api/attempts с profileId и cookie владельца.
       - container: api
         action: Читает попытки этого владельца и профиля из PostgreSQL и возвращает HTTP 200 с их результатами.
+      - container: web
+        action: Когда скалолаз выбирает попытку в истории, запрашивает её разбор через GET /api/attempts/{id} с profileId и cookie владельца.
+      - container: api
+        action: Находит попытку по владельцу, профилю и идентификатору и возвращает HTTP 200 с разбором.
       - container: web
         action: Плеер запрашивает у API GET /api/attempts/{id}/media с profileId и cookie владельца. Для фрагмента указывает диапазон байтов в заголовке Range.
       - container: api
