@@ -1,4 +1,4 @@
-/** One muted loop for the loading screen, the landing, and the login background.
+/** One muted loop for the loading screen and the landing.
  *  It starts as soon as the page asks for it and is not thrown away when the
  *  loading screen leaves, so the next screen shows a film that is already playing.
  *  The element stays 8px outside the picture, so iOS has no box for a play button. */
@@ -38,7 +38,7 @@ function adoptVideo(): HTMLVideoElement {
   video.removeAttribute('controls')
   video.className = 'loop-source'
   video.setAttribute('aria-hidden', 'true')
-  if (video.parentElement?.closest('.landing-hero-video, .login-media')) {
+  if (video.parentElement?.closest('.landing-hero-video')) {
     video.style.cssText = ''
   } else {
     video.style.cssText = 'position:fixed;left:-80px;top:0;width:8px;height:8px;opacity:0;pointer-events:none'

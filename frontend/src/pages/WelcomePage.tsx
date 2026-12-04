@@ -12,7 +12,7 @@ export function WelcomePage() {
   const splashEnter = useSplashEnter()
 
   useEffect(() => {
-    if (ready && !profile) navigate('/login', { replace: true })
+    if (ready && !profile) navigate('/onboarding', { replace: true })
   }, [navigate, profile, ready])
 
   const name = profile?.nickname.trim()

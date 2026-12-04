@@ -7,7 +7,7 @@ import { SiteIntro } from './SiteIntro'
 
 export const SPLASH_ENTER_KEY = 'beta-climb.from-splash'
 
-const SPLASH_ENTER_PATHS = new Set(['/login', '/register', '/welcome', '/home', '/climbs', '/history', '/profile'])
+const SPLASH_ENTER_PATHS = new Set(['/onboarding', '/welcome', '/home', '/climbs', '/history', '/profile'])
 
 export function useSplashEnter() {
   const [enter, setEnter] = useState(() => {
@@ -57,10 +57,10 @@ export function SplashPage() {
 
   function finish() {
     const saved = readRememberedRoute()
-    let href = saved && isResumeEntry(window.location.pathname) ? saved : profile ? '/climbs' : '/login'
+    let href = saved && isResumeEntry(window.location.pathname) ? saved : profile ? '/climbs' : '/onboarding'
     const path = href.split(/[?#]/)[0]
-    if (path === '/onboarding') href = '/login'
-    if (path !== '/login') releaseBackgroundLoop()
+    if (path === '/login' || path === '/register') href = '/onboarding'
+    releaseBackgroundLoop()
     markSplashArrival(href)
     navigate(href, { replace: true })
   }

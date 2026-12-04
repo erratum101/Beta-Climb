@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState, type ChangeEvent, type Keyboa
 import { createPortal } from 'react-dom'
 import { useNavigate } from 'react-router-dom'
 import { useSession } from '../app/session'
+import { useSplashEnter } from './SplashPage'
 import { EXPERIENCE_OPTIONS, GRADE_OPTIONS, experienceLabel, experienceShort, gradeLabelFromBand } from '../entities/profile'
 import type { Attempt, AthleteProfile, ExperienceId, GradeBandId } from '../shared/api'
 import { readAvatar, storeAvatar } from '../shared/avatar'
@@ -46,6 +47,26 @@ function cropAvatar(file: File): Promise<string> {
     }
     image.src = url
   })
+}
+
+export function OnboardingPage() {
+  const navigate = useNavigate()
+  const { saveProfile } = useSession()
+  const splashEnter = useSplashEnter()
+
+  return (
+    <div className={splashEnter ? 'screen profile-screen is-splash-enter' : 'screen profile-screen'}>
+      <h1 className="profile-title">Расскажи о себе</h1>
+      <ProfileForm
+        initial={null}
+        submitLabel="Полезли!"
+        onSubmit={async (profile) => {
+          await saveProfile(profile)
+          navigate('/welcome', { replace: true })
+        }}
+      />
+    </div>
+  )
 }
 
 export function ProfilePage() {
@@ -176,7 +197,7 @@ export function ProfilePage() {
               storeAvatar(null)
               setAvatar(null)
               setAvatarFailed(false)
-              void resetLocal().then(() => navigate('/login', { replace: true }))
+              void resetLocal().then(() => navigate('/onboarding', { replace: true }))
             }}
           >
             {confirmReset ? 'Точно сбросить данные' : 'Сбросить локальные данные'}

@@ -42,7 +42,7 @@
     <script>
       (function () {
         var KEY = 'beta-climb.route'
-        var PATH = /^\/(login|register|welcome|onboarding|home|climbs|history|profile|attempt\/new|attempt\/(?!new\/)[^/]+\/processing|attempt\/(?!new$)[^/]+|compare\/[^/]+)$/
+        var PATH = /^\/(welcome|onboarding|home|climbs|history|profile|attempt\/new|attempt\/(?!new\/)[^/]+\/processing|attempt\/(?!new$)[^/]+|compare\/[^/]+)$/
 
         function handheld() {
           var ua = navigator.userAgent
@@ -124,8 +124,7 @@
         var night = choice === 'dark' || (choice == null && systemDark)
         root.classList.toggle('is-night', night)
         root.classList.toggle('is-light', !night)
-        if (location.pathname === '/login') root.style.setProperty('--chrome', '#363636')
-        root.style.colorScheme = location.pathname === '/login' || night ? 'dark' : 'light'
+        root.style.colorScheme = night ? 'dark' : 'light'
         var screenW = Math.min(screen.width, screen.height)
         var screenH = Math.max(screen.width, screen.height)
         var screenCorners = {
@@ -157,7 +156,7 @@
     <script>
       (function () {
         var path = location.pathname
-        if (path !== '/' && path !== '/app' && path !== '/login') return
+        if (path !== '/' && path !== '/app') return
         var video = document.createElement('video')
         video.id = 'bg-loop'
         video.muted = true

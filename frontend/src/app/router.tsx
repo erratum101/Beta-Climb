@@ -7,11 +7,9 @@ import { BottomNav } from '../shared/ui/BottomNav'
 import { RouteTransition } from '../shared/ui/RouteTransition'
 import { useClientKind } from '../shared/clientKind'
 import { LandingPage } from '../pages/LandingPage'
-import { LoginPage } from '../pages/LoginPage'
-import { RegisterPage } from '../pages/RegisterPage'
 import { SplashPage, SPLASH_ENTER_KEY } from '../pages/SplashPage'
 import { WelcomePage } from '../pages/WelcomePage'
-import { ProfilePage } from '../pages/ProfilePage'
+import { OnboardingPage, ProfilePage } from '../pages/ProfilePage'
 import { HomePage } from '../pages/HomePage'
 import { ClimbsPage } from '../pages/ClimbsPage'
 import { HistoryPage } from '../pages/HistoryPage'
@@ -25,7 +23,7 @@ const TAB_PATHS = new Set(['/home', '/climbs', '/history', '/profile'])
 function RequireProfile() {
   const { profile, ready } = useSession()
   if (!ready) return null
-  if (!profile) return <Navigate to="/login" replace />
+  if (!profile) return <Navigate to="/onboarding" replace />
   return <Outlet />
 }
 
@@ -129,9 +127,6 @@ export function AppRouter() {
   const kind = useClientKind()
   const key = routeTransitionKey(location.pathname)
 
-  if (location.pathname === '/login') return <LoginPage />
-  if (location.pathname === '/register') return <RegisterPage />
-
   let openedApp = false
   try {
     openedApp = sessionStorage.getItem('beta-climb.desktop-app') === '1'
@@ -151,7 +146,7 @@ export function AppRouter() {
         <Route path="/" element={<SplashPage />} />
         <Route path="/app" element={<SplashPage />} />
         <Route path="/welcome" element={<WelcomePage />} />
-        <Route path="/onboarding" element={<Navigate to="/login" replace />} />
+        <Route path="/onboarding" element={<OnboardingPage />} />
         <Route element={<RequireProfile />}>
           <Route element={<TabsLayout />}>
             <Route path="/home" element={<HomePage />} />
