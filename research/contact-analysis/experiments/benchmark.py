@@ -92,7 +92,7 @@ def main():
     p.add_argument("--split", choices=list(SPLITS), default="test")
     p.add_argument("--clip", action="append", help="Limit to a named recording within the split")
     p.add_argument("--fetch", action="store_true", help="Download missing source videos and annotations")
-    p.add_argument("--models", type=Path, default=ROOT / "frontend/ratpoc/assets/models")
+    p.add_argument("--models", type=Path, default=ROOT / "backend/worker/models")
     p.add_argument("--worker-src", type=Path, default=ROOT / "backend/worker/src")
     args = p.parse_args()
     names = args.clip or SPLITS[args.split]

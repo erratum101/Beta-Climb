@@ -328,6 +328,7 @@ function Analysis({ attempt }: { attempt: Attempt }) {
 
   const advice = selected?.action || selected?.title
   const adviceIndex = selected ? moments.findIndex((moment) => moment.id === selected.id) + 1 : 0
+  const limitations = attempt.status === 'limited' ? attempt.limitations ?? [] : []
 
   useEffect(() => {
     const root = document.documentElement
@@ -521,12 +522,20 @@ function Analysis({ attempt }: { attempt: Attempt }) {
           }}>
           {null}
         </AttemptStage>
-        <FlowHint
-          text={advice ? `${adviceIndex}. ${advice}` : 'На этой записи не удалось выделить совет.'}
-          open={hintOpen}
-          onToggle={toggleHint}
-        />
+        {(advice || limitations.length === 0) && (
+          <FlowHint
+            text={advice ? `${adviceIndex}. ${advice}` : 'На этой записи не удалось выделить совет.'}
+            open={hintOpen}
+            onToggle={toggleHint}
+          />
+        )}
       </div>
+      {limitations.length > 0 && (
+        <section className="flow-limitations" aria-labelledby="analysis-limitations">
+          <h2 id="analysis-limitations">Ограничения разбора</h2>
+          <ul>{limitations.map((reason) => <li key={reason}>{reason}</li>)}</ul>
+        </section>
+      )}
       <div className="flow-trimbar">
         <button type="button" className="flow-round" aria-label="Предыдущий совет" disabled={!reviewReady || !moments.length} onClick={() => stepMoment(-1)}>
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden="true">

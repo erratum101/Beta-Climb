@@ -6,12 +6,12 @@ cases:
     kind: normal
     method: ui
     preconditions:
-      - Запущены API, воркер, PostgreSQL и S3. Воркеру доступны веса моделей и шлюз GLM.
+      - Запущены API, воркер, PostgreSQL и S3. Воркеру доступны веса моделей и DeepSeek.
       - Скалолаз создал профиль. В браузере сохранилась cookie владельца.
     inputs:
       Видео: "p9/green, The Way Up, 59,27 с после подготовки: https://zenodo.org/records/15196867"
       Файл в архиве: p9/green.mp4
-      Модель: glm-5.3-flash
+      Модель: DeepSeek
     steps:
       - action: Отправить ролик через multipart API.
         expected: API возвращает HTTP 202, попытка сохраняется и ставится в очередь.
@@ -85,7 +85,7 @@ runs:
     case_id: T-01
     date: "2026-11-28"
     build: "локальный сквозной прогон, описан в backend/worker/VERIFICATION.md"
-    environment: API, воркер, локальные PostgreSQL и S3, модель glm-5.3-flash, мобильный Chrome
+    environment: API, воркер, локальные PostgreSQL и S3, текстовая модель сборки от 28 ноября, мобильный Chrome
     status: pass
     actual: Для p9/green API вернул HTTP 202, восемь задач в PostgreSQL завершились, статус попытки ready. Нажатие карточки запустило фрагмент с 11,8 с. Кнопка карты показала 13 зацепок предполагаемой зелёной трассы. В том же разделе чужой браузер получил HTTP 404 на видео владельца, а владелец открыл попытку снова.
     evidence:

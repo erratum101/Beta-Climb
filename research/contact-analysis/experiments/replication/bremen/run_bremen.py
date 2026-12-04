@@ -45,7 +45,7 @@ if __name__ == '__main__':
     parser.add_argument('data', type=Path)
     parser.add_argument('worker', type=Path)
     parser.add_argument('--selection', type=Path, default=Path(__file__).with_name('selection.json'))
-    parser.add_argument('--models', type=Path, default=ROOT / 'frontend/ratpoc/assets/models')
+    parser.add_argument('--models', type=Path, default=ROOT / 'backend/worker/models')
     parser.add_argument('--worker-src', type=Path, default=ROOT / 'backend/worker/src')
     parser.add_argument('--fetch', action='store_true')
     args = parser.parse_args()

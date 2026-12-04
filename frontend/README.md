@@ -8,31 +8,7 @@
 
 ## Запуск
 
-API и фронтенд запускаются локально в Docker, PostgreSQL — managed-база Timeweb.
-Из корня репозитория создай `docker/.env.managed` по примеру
-`docker/.env.managed.example` и заполни параметры подключения. Этот файл исключён из Git;
-пароль указывается как есть, без URL-кодирования и shell-экранирования.
-CA-сертификат должен находиться в `~/.cloud-certs/root.crt`:
-
-```bash
-mkdir -p ~/.cloud-certs
-curl --fail -o ~/.cloud-certs/root.crt https://st.timeweb.com/cloud-static/ca.crt
-chmod 0600 ~/.cloud-certs/root.crt
-```
-
-Запуск из корня репозитория:
-
-```bash
-docker compose --env-file .env -f docker/docker-compose.yml up --build -d
-```
-
-Если Compose установлен отдельной командой, используй `docker-compose` вместо
-`docker compose`. Для открытия анкеты и приложения используйте [вход в прототип](http://localhost:5174/app?source=home).
-Compose запускает `api` и `frontend`. API подключается к `default_db` по TLS
-с проверкой сертификата и имени сервера (`verify-full`). Миграции из
-`backend/migrations` упаковываются в API и выполняются Flyway при запуске
-в схеме `betaclimb`; Spring Data JPA использует ту же схему.
-Контейнер `db` с локальным volume оставлен в профиле `local-db` и по умолчанию не запускается.
+Для полного стенда используйте инструкцию из корневого README. Она описывает общий файл `.env`, команды Compose и адрес приложения. [Запуск приложения](../README.md#запуск-приложения)
 
 Для разработки фронтенда отдельно (API должен слушать `localhost:8080`):
 

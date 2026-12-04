@@ -76,7 +76,7 @@ if __name__ == "__main__":
     parser.add_argument("first_artifacts", type=Path, help="Worker outputs arranged by split and recording")
     parser.add_argument("tail_artifacts", type=Path, help="Outputs of score_continuations.py")
     parser.add_argument("output", type=Path)
-    parser.add_argument("--model", type=Path, default=ROOT / "frontend/ratpoc/assets/models/pose_landmarker_heavy.task")
+    parser.add_argument("--model", type=Path, default=ROOT / "backend/worker/models/pose_landmarker_heavy.task")
     args = parser.parse_args()
     clips = {}
     for split, names in SPLITS.items():

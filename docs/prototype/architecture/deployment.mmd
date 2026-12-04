@@ -32,34 +32,32 @@ config:
     messageFontSize: 14
 ---
 C4Deployment
-    title Рабочий стенд Beta Climb
-    accTitle: Рабочий стенд Beta Climb
-    accDescr: Веб-клиент работает в браузере. На локальной машине в Docker запущены Nginx, API и воркер. PostgreSQL размещена в Timeweb Cloud, а видео хранятся в Yandex Object Storage. Воркер обращается к внешнему шлюзу моделей ИИ.
+    title Beta Climb в Docker Compose
+    accTitle: Локальный стенд Beta Climb в Docker Compose
+    accDescr: Браузер загружает интерфейс и запрашивает фрагменты видео через Nginx. Nginx передаёт HTTP Range в Java API. API проверяет владельца, читает диапазон из приватного S3-бакета и возвращает его через Nginx. API и Python-воркер работают с управляемой PostgreSQL и бакетом. Воркер запрашивает рекомендации у внешнего шлюза моделей.
 
     Container(browser, "Веб-клиент", "React · браузер", "[Контейнер: React · браузер]<br/>Загружает видео и показывает разбор.")
-    Deployment_Node(host, "Локальная машина", "Docker") {
-        Container(nginx, "Nginx", "", "[Контейнер]<br/>Отдает браузеру файлы фронтенда.")
-        Container(api, "API попыток и профилей", "Java · Spring Boot", "[Контейнер: Java · Spring Boot]<br/>Принимает видео и выдает разбор.")
+    Deployment_Node(host, "Локальная машина", "Docker Compose") {
+        Container(nginx, "Nginx", "", "[Контейнер]<br/>Раздаёт клиент и проксирует API.")
+        Container(api, "API попыток и профилей", "Java · Spring Boot", "[Контейнер: Java · Spring Boot]<br/>Сохраняет профили, принимает видео, ставит задачи на разбор и возвращает результаты.")
         Container(worker, "Воркер видеоанализа", "Python · asyncio", "[Контейнер: Python · asyncio]<br/>Обрабатывает видео и готовит разбор.")
     }
     Boundary(remote, "Внешние сервисы", "") {
-        ContainerDb(media, "Хранилище видео", "Yandex Object Storage", "[Контейнер: Yandex Object Storage]<br/>Приватный S3-бакет для видео и результатов.")
-        ContainerDb(db, "База данных и очередь", "PostgreSQL · Timeweb Cloud", "[Контейнер: PostgreSQL · Timeweb Cloud]<br/>Хранит профили, попытки, задачи и разборы.")
+        ContainerDb(media, "Приватный S3-бакет", "S3 API", "[Хранилище: S3 API]<br/>Хранит видео и результаты обработки.")
+        ContainerDb(db, "База данных и очередь", "PostgreSQL", "[Управляемая PostgreSQL]<br/>Хранит профили, попытки, задачи и разборы.")
         System_Ext(modelGateway, "Шлюз моделей ИИ", "[Программная система]<br/>Возвращает советы по технике.")
     }
 
-    Rel(browser, nginx, "Открывает сайт", "HTTP · localhost:5174")
-    Rel(nginx, api, "Проксирует /api/", "HTTP :8080")
-    Rel(browser, media, "Читает видео по подписанной ссылке", "HTTPS :443")
-    Rel(api, media, "Сохраняет видео", "S3 API · HTTPS :443")
+    Rel(browser, nginx, "Открывает сайт и читает видео", "HTTP Range · localhost:5174")
+    Rel(nginx, api, "Передаёт запрос /api/ с Range", "HTTP :8080")
+    Rel(api, media, "Пишет видео и читает диапазон", "S3 API · HTTPS :443")
     Rel(api, db, "Ставит задачу и читает разбор", "PostgreSQL · TLS :5432")
     Rel(worker, media, "Читает видео и пишет результат", "S3 API · HTTPS :443")
     Rel(worker, db, "Берет задачи, пишет разбор", "PostgreSQL · TLS :5432")
     Rel(worker, modelGateway, "Запрашивает совет", "HTTPS :443")
 
     UpdateRelStyle(browser, nginx, $lineColor="#aeb8c1", $offsetX="-91", $offsetY="-53")
-    UpdateRelStyle(nginx, api, $lineColor="#aeb8c1", $offsetX="-56", $offsetY="-7")
-    UpdateRelStyle(browser, media, $lineColor="#aeb8c1", $offsetX="-77", $offsetY="50")
+    UpdateRelStyle(nginx, api, $lineColor="#aeb8c1", $offsetX="-95", $offsetY="-15")
     UpdateRelStyle(api, media, $lineColor="#aeb8c1", $offsetX="-94", $offsetY="-15")
     UpdateRelStyle(api, db, $lineColor="#aeb8c1", $offsetX="-108", $offsetY="-10")
     UpdateRelStyle(worker, media, $lineColor="#aeb8c1", $offsetX="-70", $offsetY="-68")

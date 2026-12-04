@@ -191,7 +191,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("video", type=Path)
     parser.add_argument("--output", required=True, type=Path)
-    parser.add_argument("--models", type=Path, default=ROOT / "assets/models")
+    parser.add_argument("--models", type=Path, default=ROOT.parents[1] / "backend/worker/models")
     parser.add_argument("--device", default="cpu", choices=["cpu", "mps"])
     parser.add_argument("--fps", type=float, default=10)
     parser.add_argument("--hold-confidence", type=float, default=0.25)

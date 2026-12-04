@@ -72,7 +72,7 @@ if __name__ == "__main__":
     parser.add_argument("entry_decoder", type=Path, help="Path to the patched hold_sequence.py")
     parser.add_argument("--legacy-decoder", action="store_true", help="Load an archived dictionary-based decoder")
     parser.add_argument("output", type=Path)
-    parser.add_argument("--models", type=Path, default=ROOT / "frontend/ratpoc/assets/models")
+    parser.add_argument("--models", type=Path, default=ROOT / "backend/worker/models")
     parser.add_argument("--jobs", type=int, default=1)
     args = parser.parse_args()
     previous = load_entry_decoder(args.entry_decoder, args.legacy_decoder)

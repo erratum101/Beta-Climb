@@ -9,6 +9,7 @@ from datetime import datetime, timezone
 import hashlib
 import json
 import math
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -172,7 +173,7 @@ def main():
                "predictions_identical_to_first_run": prediction_hash(result) == prediction_hash(baseline)}
         # Only export paths change; predictions and measured processing remain untouched.
         result["video"]["path"] = f"assets/clips/{name}.mp4"
-        result["config"]["models"] = "assets/models"
+        result["config"]["models"] = Path(os.path.relpath(result["config"]["models"], ROOT)).as_posix()
         (destination / "result.json").write_text(json.dumps(result, separators=(",", ":"), allow_nan=False))
         write_json(destination / "audit.json", run)
         runs.append(run)

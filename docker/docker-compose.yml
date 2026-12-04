@@ -23,13 +23,11 @@ services:
       context: ../backend
       dockerfile: api/Dockerfile
     env_file:
-      - path: .env.managed
-        format: raw
+      - ../.env
     environment:
-      DB_SCHEMA: betaclimb
+      DB_SCHEMA: ${DB_SCHEMA:-betaclimb}
       STORAGE_DIR: /data/media
       FRAME_REVIEW_ENABLED: ${FRAME_REVIEW_ENABLED:-false}
-      DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY:-}
     volumes:
       - ${HOST_MEDIA_DIR:-api_media}:/data/media
       - type: bind
@@ -51,18 +49,12 @@ services:
       api:
         condition: service_healthy
     env_file:
-      - path: .env.managed
-        format: raw
+      - ../.env
     environment:
-      DB_SCHEMA: betaclimb
+      DB_SCHEMA: ${DB_SCHEMA:-betaclimb}
       STORAGE_DIR: /data/media
       MODELS_DIR: /models
       CONCURRENCY: ${CONCURRENCY:-1}
-      DEEPSEEK_API_KEY:
-      MEMORY_ELIZA_OAUTH_TOKEN:
-      LLM__URL:
-      LLM__MODEL:
-      LLM__REASONING_EFFORT:
     volumes:
       - type: bind
         source: ${HOME}/.cloud-certs/root.crt
@@ -71,18 +63,13 @@ services:
         bind:
           create_host_path: false
       - ${HOST_MEDIA_DIR:-api_media}:/data/media
-      - type: bind
-        source: ${HOST_MODELS_DIR:-../frontend/ratpoc/assets/models}
-        target: /models
-        read_only: true
-        bind:
-          create_host_path: false
+      - ${HOST_MODELS_DIR:-../backend/worker/models}:/models
 
   frontend:
     build:
       context: ../frontend
     ports:
-      - "127.0.0.1:5174:80"
+      - "127.0.0.1:${FRONTEND_PORT:-5174}:80"
     depends_on:
       - api
 

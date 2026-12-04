@@ -51,7 +51,10 @@ class DeepSeekChatClientTests(unittest.IsolatedAsyncioTestCase):
             "https://example.org/chat",
             "http://api.deepseek.com/chat",
             "https://api.deepseek.com:8443/chat",
-            "https://api.eliza.yandex.net/raw/zai/v1/chat/completions",
+            "https://api.deepseek.com/upload",
+            "https://user@api.deepseek.com/chat/completions",
+            "https://api.deepseek.com/chat/completions?key=private",
+            "https://api.deepseek.com/chat/completions#fragment",
         ]:
             with self.subTest(url=bad_url), patch.dict(os.environ, {"LLM__URL": bad_url}):
                 with self.assertRaises(LLMError):
@@ -63,6 +66,14 @@ class DeepSeekChatClientTests(unittest.IsolatedAsyncioTestCase):
                 await self.client(lambda request: httpx.Response(status, text="mock-token")).complete([])
             self.assertEqual(str(error.exception), f"DeepSeek returned HTTP {status}")
             self.assertEqual(error.exception.retryable, retryable)
+
+    async def test_transport_failure_can_be_retried_without_echoing_details(self):
+        def disconnected(request):
+            raise httpx.ReadError("mock-token", request=request)
+
+        with self.assertRaisesRegex(LLMError, r"^DeepSeek request failed \(ReadError\)$") as error:
+            await self.client(disconnected).complete([])
+        self.assertTrue(error.exception.retryable)
 
     async def test_rejects_malformed_completion(self):
         with self.assertRaisesRegex(LLMError, "invalid chat completion"):
