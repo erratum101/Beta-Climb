@@ -215,6 +215,34 @@ ol {
   flex-direction: column;
 }
 
+/* Same handoff as the tutorial → upload screen: the current screen fades out,
+   then the next one rises out of a blur. */
+.route-transition.is-leaving > .route-enter-layer {
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity var(--dur-exit) var(--ease-leave),
+    filter var(--dur-exit) var(--ease-leave);
+}
+
+.route-enter-layer.is-entering {
+  opacity: 0;
+  transform: translateY(10px) scale(0.97);
+  filter: blur(6px);
+  pointer-events: none;
+}
+
+.route-enter-layer.is-entering.is-in {
+  opacity: 1;
+  transform: none;
+  filter: none;
+  pointer-events: auto;
+  transition:
+    opacity var(--dur-enter) var(--ease-out),
+    transform var(--dur-enter) var(--ease-out),
+    filter var(--dur-enter) var(--ease-out);
+}
+
 /* A tab change captures the pane; the surrounding screen and fixed navigation stay in place. */
 html[data-route-transition="pane"] [data-route-layer="pane"] {
   view-transition-name: pane;
@@ -384,6 +412,13 @@ html.is-night .app-shell:has(.flow-route) {
   transition:
     opacity var(--dur-exit) var(--ease-leave),
     filter var(--dur-exit) var(--ease-leave);
+}
+
+.app-shell.is-leaving:has(.capture-source.is-closing) .field-stage.is-guide > .home-guide,
+.app-shell.is-leaving:has(.capture-source.is-closing) .capture-guide,
+.app-shell.is-leaving:has(.capture-source.is-closing) .bottom-nav.can-guide.is-guide .nav-actions {
+  transform: translateY(10px) scale(0.97);
+  filter: blur(6px);
 }
 
 .app-shell .screen {
@@ -655,10 +690,7 @@ html.is-night .app-shell:has(.flow-route) {
   grid-template-columns: 44px minmax(0, 1fr) 44px;
   align-items: center;
   margin-top: 12px;
-}
-
-.profile-back {
-  color: var(--heading);
+  transition: opacity 360ms var(--ease-out);
 }
 
 .profile-view h1 {
@@ -694,8 +726,22 @@ html.is-night .app-shell:has(.flow-route) {
   z-index: 3;
   transition:
     scale var(--dur-press) var(--ease-out),
+    opacity 360ms var(--ease-out),
     background-color var(--theme-fade) var(--ease-in-out),
     color var(--theme-fade) var(--ease-in-out);
+}
+
+.profile-view.is-editing .profile-head,
+.profile-view.is-editing .profile-cluster > :not(.is-solo) {
+  opacity: 0;
+  pointer-events: none;
+  animation: none;
+}
+
+.profile-bubble.is-solo {
+  z-index: 60;
+  overflow: hidden;
+  animation: none;
 }
 
 .profile-rate {
@@ -724,20 +770,38 @@ html.is-night .app-shell:has(.flow-route) {
 .profile-settings {
   flex: 1 1 auto;
   min-height: 0;
-  overflow-x: hidden;
-  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  overflow: hidden;
   width: 100%;
-  padding: 8px 25px 12px;
+  margin-top: 0;
+  padding: 0 25px 12px;
   animation: rise var(--dur-enter) var(--ease-out) both;
 }
 
 .profile-settings .profile-form {
   flex: none;
+  width: 100%;
+  transition: transform 320ms var(--ease-out);
+}
+
+.profile-settings .profile-form .gender-row {
+  display: flex;
+  justify-content: center;
+  gap: 15px;
 }
 
 .profile-settings .profile-form .gender-card {
-  aspect-ratio: auto;
-  height: 112px;
+  aspect-ratio: 1;
+  width: min(148px, calc((100% - 15px) / 2));
+  height: auto;
+  flex: none;
+}
+
+.profile-settings .profile-form .gender-card .svg-icon {
+  width: 64px;
+  height: 64px;
 }
 
 .profile-grade {
@@ -779,6 +843,7 @@ html.is-night .app-shell:has(.flow-route) {
   overflow: hidden;
   cursor: var(--cursor);
   -webkit-tap-highlight-color: transparent;
+  transition: opacity 360ms var(--ease-out);
 }
 
 .profile-avatar:active,
@@ -918,9 +983,8 @@ html.is-night .app-shell:has(.flow-route) {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 0 10%;
+  padding-inline: 0.55em;
   overflow: hidden;
-  text-overflow: ellipsis;
   text-align: center;
   font-size: 5.4cqw;
   z-index: 4;
@@ -951,9 +1015,23 @@ html.is-night .app-shell:has(.flow-route) {
   outline: none;
 }
 
+.profile-name.is-solo {
+  justify-content: flex-start;
+}
+
+.profile-bubble.profile-name.is-solo input {
+  text-align: left;
+  text-align-last: left;
+}
+
 .profile-bubble input::placeholder {
   color: var(--faint);
   font-weight: 700;
+}
+
+.profile-bubble.profile-name input {
+  min-width: 0;
+  padding: 0;
 }
 
 .profile-measure {
@@ -1505,11 +1583,6 @@ input.field-control {
   font-weight: 600;
 }
 
-.reset-btn {
-  margin-top: 14px;
-  flex-shrink: 0;
-}
-
 .empty-home.screen {
   width: 100%;
   padding: 0;
@@ -1678,7 +1751,18 @@ input.field-control {
   display: flex;
   justify-content: center;
   align-items: flex-end;
-  transition: background-color var(--theme-fade) var(--ease-in-out);
+  transition:
+    background-color var(--theme-fade) var(--ease-in-out),
+    opacity 360ms var(--ease-out);
+}
+
+.app-shell:has(.profile-view.is-editing) {
+  background: var(--bg);
+}
+
+.app-shell:has(.profile-view.is-editing) .bottom-nav {
+  opacity: 0;
+  pointer-events: none;
 }
 
 .nav-btn,
@@ -2219,6 +2303,19 @@ input.field-control {
   overflow: hidden;
 }
 
+.capture-source.is-closing {
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity var(--dur-exit) var(--ease-leave),
+    filter var(--dur-exit) var(--ease-leave);
+}
+
+.capture-source > .route-transition {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
 .capture-source-gallery,
 .capture-source-camera {
   display: flex;
@@ -2332,6 +2429,21 @@ button.capture-source-gallery:not(:disabled):active {
 .flow-edit-cover.is-clear p,
 .flow-edit-cover.is-clear .flow-round {
   opacity: 0;
+}
+
+.flow-edit .flow-edit-cover .flow-close {
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: 7;
+  box-sizing: border-box;
+  width: 68px;
+  height: calc(68px + env(safe-area-inset-top, 0px));
+  padding-top: env(safe-area-inset-top, 0px);
+  border-radius: 0 0 0 26px;
+  background: var(--bg-secondary);
+  color: var(--accent);
+  pointer-events: auto;
 }
 
 .flow-stage {

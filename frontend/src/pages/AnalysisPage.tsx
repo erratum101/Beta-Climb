@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import { Navigate, useNavigate, useParams } from 'react-router-dom'
 import { syncDocumentChrome } from '../app/session'
 import { AttemptStage } from '../features/analysis/AttemptStage'
@@ -7,64 +7,76 @@ import { climbApi, type AnalysisMoment, type Attempt } from '../shared/api'
 import '../features/analysis/review.css'
 
 const STRIP_FRAMES = 8
-const ADVICE_SIZE = 17
-const ADVICE_LINE = 1.35
-const ADVICE_MIN_SIZE = 11
 
-function fitAdviceSize(el: HTMLElement) {
-  const main = el.closest('.flow-analysis') as HTMLElement | null
-  const trim = main?.querySelector(':scope > .flow-trimbar') as HTMLElement | null
-  const reserved = (trim?.offsetHeight ?? 56) + 18 * 3 + 8
-  const minStage = main ? Math.max(160, Math.round(main.clientHeight * 0.46)) : 0
-  const maxHeight = main
-    ? Math.max(ADVICE_SIZE * ADVICE_LINE * 3, main.clientHeight - reserved - minStage)
-    : Number.POSITIVE_INFINITY
+function FlowHint({ text, open, onToggle }: { text: string; open: boolean; onToggle: () => void }) {
+  const textId = useId()
+  const copyRef = useRef<HTMLParagraphElement>(null)
+  const [shown, setShown] = useState(text)
+  const [leaving, setLeaving] = useState<string | null>(null)
+  const [bodyHeight, setBodyHeight] = useState(0)
+  const [scrollable, setScrollable] = useState(false)
 
-  const measure = (size: number) => {
-    el.style.fontSize = `${size}px`
-    return el.scrollHeight
+  if (text !== shown) {
+    setLeaving(open ? shown : null)
+    setShown(text)
   }
-
-  const baseHeight = measure(ADVICE_SIZE)
-  if (baseHeight <= ADVICE_SIZE * ADVICE_LINE * 3 + 2) return ADVICE_SIZE
-
-  const baseLines = Math.max(4, Math.round(baseHeight / (ADVICE_SIZE * ADVICE_LINE)))
-  let size = Math.max(ADVICE_MIN_SIZE, ADVICE_SIZE - (baseLines - 3))
-  let height = measure(size)
-  while (size > 9 && height > maxHeight + 1) {
-    size -= 1
-    height = measure(size)
-  }
-  return size
-}
-
-function FlowAdvice({ text }: { text: string }) {
-  const ref = useRef<HTMLParagraphElement>(null)
 
   useLayoutEffect(() => {
-    const el = ref.current
-    if (!el) return
-    const main = el.closest('.flow-analysis')
-    const apply = () => {
-      el.style.fontSize = `${fitAdviceSize(el)}px`
+    const copy = copyRef.current
+    if (!copy) return
+    const measure = () => {
+      const stage = copy.closest('.flow-stage')
+      const limit = stage && stage.clientHeight > 0 ? stage.clientHeight * 0.46 : 280
+      const cap = Math.max(0, Math.min(228, limit - 52))
+      const next = Math.min(copy.offsetHeight, cap)
+      setBodyHeight((current) => current === next ? current : next)
     }
-    apply()
-    let width = el.clientWidth
-    let mainHeight = main?.clientHeight ?? 0
-    const observer = new ResizeObserver(() => {
-      const nextWidth = el.clientWidth
-      const nextMain = main?.clientHeight ?? 0
-      if (nextWidth === width && nextMain === mainHeight) return
-      width = nextWidth
-      mainHeight = nextMain
-      apply()
-    })
-    observer.observe(el)
-    if (main) observer.observe(main)
+    measure()
+    const observer = new ResizeObserver(measure)
+    observer.observe(copy)
+    const stage = copy.closest('.flow-stage')
+    if (stage) observer.observe(stage)
     return () => observer.disconnect()
-  }, [text])
+  }, [shown])
 
-  return <p ref={ref} className="flow-advice">{text}</p>
+  useEffect(() => {
+    if (!leaving) return
+    const timer = window.setTimeout(() => setLeaving(null), 320)
+    return () => window.clearTimeout(timer)
+  }, [leaving, shown])
+
+  useEffect(() => {
+    if (!open) {
+      setScrollable(false)
+      return
+    }
+    setScrollable(false)
+    const timer = window.setTimeout(() => setScrollable(true), 540)
+    return () => window.clearTimeout(timer)
+  }, [open, bodyHeight])
+
+  return (
+    <div className={open ? 'flow-hint is-open' : 'flow-hint'}>
+      <div className="flow-hint-sheet">
+        <div className={scrollable ? 'flow-hint-body is-scroll' : 'flow-hint-body'} style={{ height: open ? bodyHeight : 0 }}>
+          {leaving ? <p className="flow-advice is-leaving" key={`leave-${leaving}`}>{leaving}</p> : null}
+          <p className="flow-advice" id={textId} ref={copyRef} key={shown}>{shown}</p>
+        </div>
+        <button
+          type="button"
+          className="flow-hint-toggle"
+          aria-expanded={open}
+          aria-controls={textId}
+          onClick={onToggle}
+        >
+          <span>Подсказка</span>
+          <svg className="flow-hint-chevron" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden="true">
+            <path d="M6 14l6-6 6 6" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  )
 }
 
 function waitForPaint(video: HTMLVideoElement) {
@@ -219,10 +231,10 @@ function AnalysisDetail({ id }: { id: string }) {
 function Analysis({ attempt }: { attempt: Attempt }) {
   const navigate = useNavigate()
   const moments = [...attempt.moments].sort((a, b) => a.startSec - b.startSec)
-  const initial = moments.find((moment) => moment.primary) ?? moments[0]
-  const [selectedId, setSelectedId] = useState(initial?.id)
+  const opening = moments[0]
+  const [selectedId, setSelectedId] = useState(opening?.id)
   const selected = moments.find((moment) => moment.id === selectedId)
-  const [time, setTime] = useState(0)
+  const [time, setTime] = useState(opening?.timeSec ?? 0)
   const [frames, setFrames] = useState<string[]>([])
   const [still, setStill] = useState('')
   const [presented, setPresented] = useState(false)
@@ -231,10 +243,11 @@ function Analysis({ attempt }: { attempt: Attempt }) {
   const [loadError, setLoadError] = useState('')
   const [showRoute, setShowRoute] = useState(false)
   const [mediaReady, setMediaReady] = useState(false)
+  const [hintOpen, setHintOpen] = useState(false)
   const route = routeHolds(attempt)
   const canShowRoute = route.holds.length > 0
   const videoRef = useRef<HTMLVideoElement>(null)
-  const seekTarget = useRef(0)
+  const seekTarget = useRef(opening?.timeSec ?? 0)
   const episodeEnd = useRef<number | null>(null)
   const routeTime = useRef(0)
   const frameUrls = useRef<string[]>([])
@@ -242,6 +255,7 @@ function Analysis({ attempt }: { attempt: Attempt }) {
   const prepareGen = useRef(0)
   const preparing = useRef(false)
   const reviewReadyRef = useRef(false)
+  const hintTimer = useRef(0)
   const duration = attempt.durationSec && attempt.durationSec > 0
     ? attempt.durationSec
     : Math.max(1, ...moments.map((moment) => moment.endSec))
@@ -257,6 +271,11 @@ function Analysis({ attempt }: { attempt: Attempt }) {
       player.currentTime = Number.isFinite(player.duration) ? Math.min(player.duration, absolute) : absolute
     }
     setTime(seconds)
+  }
+
+  function toggleHint() {
+    window.clearTimeout(hintTimer.current)
+    setHintOpen((value) => !value)
   }
 
   function openMoment(moment: AnalysisMoment) {
@@ -319,6 +338,13 @@ function Analysis({ attempt }: { attempt: Attempt }) {
       syncDocumentChrome()
     }
   }, [])
+
+  useEffect(() => {
+    if (!reviewReady) return
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    hintTimer.current = window.setTimeout(() => setHintOpen(true), reduce ? 0 : 640)
+    return () => window.clearTimeout(hintTimer.current)
+  }, [reviewReady])
 
   function clipSpan(video: HTMLVideoElement) {
     if (attempt.trimEndSec != null && attempt.trimEndSec > origin) return attempt.trimEndSec - origin
@@ -402,20 +428,30 @@ function Analysis({ attempt }: { attempt: Attempt }) {
         return
       }
       video.pause()
-      await seekVideo(video, paintedTime(origin, origin, end))
+      const openLocal = opening
+        ? Math.min(Math.max(0, opening.timeSec), Math.max(0, span - 0.05))
+        : 0
+      await seekVideo(video, paintedTime(origin + openLocal, origin, end))
       if (!live()) {
         releaseUrls(shot)
         return
       }
       if (!video.paused) video.pause()
-      const local = Math.max(0, (Number.isFinite(video.currentTime) ? video.currentTime : origin) - origin)
-      seekTarget.current = local
-      setTime(local)
+      if (opening) {
+        setSelectedId(opening.id)
+        episodeEnd.current = opening.endSec
+      }
+      seekTarget.current = openLocal
+      setTime(openLocal)
       setFilmSpan(span)
       rememberFrames(shot)
       setPresented(video.videoWidth >= 2 && video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA)
       reviewReadyRef.current = true
       setReviewReady(true)
+      if (opening) {
+        video.muted = false
+        void video.play().catch(() => undefined)
+      }
     } catch {
       if (live()) setLoadError('Не удалось прочитать видео.')
     } finally {
@@ -464,13 +500,13 @@ function Analysis({ attempt }: { attempt: Attempt }) {
         )}
         {reviewReady ? (
         <button type="button" className="flow-close" aria-label="Закрыть" onClick={() => navigate('/climbs')}>
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden="true">
+          <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden="true">
             <path d="M6 6l12 12M18 6L6 18" />
           </svg>
         </button>
         ) : null}
         <AttemptStage attempt={attempt} videoRef={videoRef} episodeEnd={episodeEnd} time={time}
-          fit="contain" showRoute={showRoute} muted playbackEnabled={reviewReady}
+          fit="cover" showRoute={showRoute} muted playbackEnabled={reviewReady}
           still={presented ? '' : still}
           onTime={(seconds) => { if (reviewReadyRef.current) playbackTime(seconds) }}
           onResume={() => setShowRoute(false)} onScrub={scrub}
@@ -485,8 +521,12 @@ function Analysis({ attempt }: { attempt: Attempt }) {
           }}>
           {null}
         </AttemptStage>
+        <FlowHint
+          text={advice ? `${adviceIndex}. ${advice}` : 'На этой записи не удалось выделить совет.'}
+          open={hintOpen}
+          onToggle={toggleHint}
+        />
       </div>
-      <FlowAdvice text={advice ? `${adviceIndex}. ${advice}` : 'На этой записи не удалось выделить совет.'} />
       <div className="flow-trimbar">
         <button type="button" className="flow-round" aria-label="Предыдущий совет" disabled={!reviewReady || !moments.length} onClick={() => stepMoment(-1)}>
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden="true">
@@ -541,7 +581,7 @@ function Analysis({ attempt }: { attempt: Attempt }) {
       {reviewReady ? null : (
         <div className={liftCover ? 'flow-edit-cover is-clear' : 'flow-edit-cover'} role="status" aria-live="polite">
           <button type="button" className="flow-close" aria-label="Закрыть" onClick={() => navigate('/climbs')}>
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden="true">
+            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden="true">
               <path d="M6 6l12 12M18 6L6 18" />
             </svg>
           </button>

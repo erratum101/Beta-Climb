@@ -3,6 +3,8 @@ import { useNavigate } from 'react-router-dom'
 import { syncDocumentChrome, useSession } from '../../app/session'
 import { attemptHref } from '../../entities/attempt'
 import type { CreateAttemptInput } from '../../shared/api'
+import { SCREEN_HANDOFF_MS, prefersReducedMotion } from '../../shared/ui/motion'
+import { RouteTransition } from '../../shared/ui/RouteTransition'
 import { SvgIcon } from '../../shared/ui/SvgIcon'
 
 const GUIDE_KEY = 'beta-climb.capture-guide'
@@ -146,7 +148,8 @@ export function useSourceHandoff() {
 
   useEffect(() => {
     if (!leaving || source) return
-    const id = window.setTimeout(() => setSource(true), 280)
+    const wait = prefersReducedMotion() ? 0 : SCREEN_HANDOFF_MS
+    const id = window.setTimeout(() => setSource(true), wait)
     return () => window.clearTimeout(id)
   }, [leaving, source])
 
@@ -310,10 +313,12 @@ function seekVideo(video: HTMLVideoElement, time: number, fast = false) {
 }
 
 
-export function CaptureSource({ onBack, initialFile = null }: { onBack: () => void; initialFile?: File | null }) {
+export function CaptureSource({ onBack, initialFile = null, animateExit = true }: { onBack: () => void; initialFile?: File | null; animateExit?: boolean }) {
   const navigate = useNavigate()
   const { startAttempt } = useSession()
   const [entered, setEntered] = useState(false)
+  const [closing, setClosing] = useState(false)
+  const closingTimer = useRef(0)
   const galleryRef = useRef<HTMLInputElement>(null)
   const previewRef = useRef<HTMLVideoElement>(null)
   const filmRef = useRef<HTMLDivElement>(null)
@@ -354,8 +359,25 @@ export function CaptureSource({ onBack, initialFile = null }: { onBack: () => vo
   useEffect(() => {
     const id = requestAnimationFrame(() => setEntered(true))
     mounted.current = true
-    return () => { mounted.current = false; cancelAnimationFrame(id) }
+    return () => {
+      mounted.current = false
+      cancelAnimationFrame(id)
+      if (closingTimer.current) window.clearTimeout(closingTimer.current)
+    }
   }, [])
+
+  function leaveSource() {
+    if (closingTimer.current) return
+    if (!animateExit || prefersReducedMotion()) {
+      onBack()
+      return
+    }
+    setClosing(true)
+    closingTimer.current = window.setTimeout(() => {
+      closingTimer.current = 0
+      onBack()
+    }, SCREEN_HANDOFF_MS)
+  }
 
   useEffect(() => {
     if (!selected) return
@@ -645,7 +667,7 @@ export function CaptureSource({ onBack, initialFile = null }: { onBack: () => vo
     if (!swipe?.tracking || selected) return
     const dx = event.clientX - swipe.x
     const dy = event.clientY - swipe.y
-    if (dx >= 72 && dx > Math.abs(dy)) onBack()
+    if (dx >= 72 && dx > Math.abs(dy)) leaveSource()
   }
 
   function rememberOpening(blob: Blob) {
@@ -845,12 +867,13 @@ export function CaptureSource({ onBack, initialFile = null }: { onBack: () => vo
   return (
     <div
       ref={sourceRef}
-      className={entered ? 'capture-source is-in' : 'capture-source'}
+      className={['capture-source', entered ? 'is-in' : '', closing ? 'is-closing' : ''].filter(Boolean).join(' ')}
       onPointerDown={onBackSwipeDown}
       onPointerMove={onBackSwipeMove}
       onPointerUp={onBackSwipeEnd}
       onPointerCancel={onBackSwipeEnd}
     >
+      <RouteTransition transitionKey={selected ? 'edit' : 'pick'} name="pane">
       {selected ? (
         <div className="flow-edit">
           <div className="flow-stage">
@@ -928,17 +951,17 @@ export function CaptureSource({ onBack, initialFile = null }: { onBack: () => vo
             </>
           ) : (
             <div className={liftCover ? 'flow-edit-cover is-clear' : 'flow-edit-cover'} role="status" aria-live="polite">
-              {error ? <p role="alert">{error}</p> : <span className="flow-edit-spinner" aria-label="Загружаем кадры" />}
-              <button type="button" className="flow-round" aria-label="Отменить" onClick={dismissEditor}>
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden="true">
+              <button type="button" className="flow-close" aria-label="Отменить" onClick={dismissEditor}>
+                <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden="true">
                   <path d="M6 6l12 12M18 6L6 18" />
                 </svg>
               </button>
+              {error ? <p role="alert">{error}</p> : <span className="flow-edit-spinner" aria-label="Загружаем кадры" />}
             </div>
           )}
         </div>
-      ) : null}
-      {selected ? null : <>
+      ) : (
+        <>
         {error ? <p role="alert" className="capture-file-error">{error}</p> : null}
         <button type="button" className="capture-source-gallery" onClick={() => galleryRef.current?.click()}>
           <SvgIcon src="/gallery.svg" size={100} />
@@ -948,7 +971,9 @@ export function CaptureSource({ onBack, initialFile = null }: { onBack: () => vo
           <SvgIcon src="/Camera.svg" size={100} />
           <span>Загрузить новое видео</span>
         </button>
-      </>}
+        </>
+      )}
+      </RouteTransition>
       <input
         ref={galleryRef}
         type="file"

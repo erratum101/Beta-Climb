@@ -1,11 +1,7 @@
-import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
-import { flushSync } from 'react-dom'
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { SCREEN_HANDOFF_MS, prefersReducedMotion } from './motion'
 
-function prefersReducedMotion() {
-  return window.matchMedia('(prefers-reduced-motion: reduce)').matches
-}
-
-let routeGeneration = 0
+type Phase = 'settled' | 'leaving' | 'entering' | 'in'
 
 export function RouteTransition({
   transitionKey,
@@ -19,8 +15,9 @@ export function RouteTransition({
   children: ReactNode
 }) {
   const [shownKey, setShownKey] = useState(transitionKey)
+  const [phase, setPhase] = useState<Phase>('settled')
+  const [settled, setSettled] = useState(false)
   const previousView = useRef(children)
-  const shellRef = useRef<HTMLDivElement>(null)
   const live = shownKey === transitionKey
 
   // A group of tabs keeps the same outer key while its visible route changes.
@@ -30,55 +27,60 @@ export function RouteTransition({
 
   useLayoutEffect(() => {
     if (shownKey === transitionKey) return
-    const canTransition =
-      animate &&
-      !prefersReducedMotion() &&
-      typeof document.startViewTransition === 'function'
-
-    if (!canTransition) {
+    if (!animate || prefersReducedMotion()) {
+      setPhase('settled')
       setShownKey(transitionKey)
       return
     }
 
-    // Strict Mode runs this effect twice before paint. Wait a frame so the
-    // cleanup can drop the duplicate and only one transition starts.
-    let cancel = false
+    // Wait a frame so the outgoing screen is painted, then fade it.
+    // The next screen mounts only after the same pause as the tutorial handoff.
+    let abort = false
+    let timer = 0
     const frame = requestAnimationFrame(() => {
-      if (cancel) return
-      const ticket = ++routeGeneration
-      const root = document.documentElement
-      const shell = shellRef.current
-      root.dataset.routeTransition = name
-      let transition: ViewTransition
-      try {
-        transition = document.startViewTransition(() => {
-          flushSync(() => setShownKey(transitionKey))
-        })
-      } catch {
-        delete root.dataset.routeTransition
+      if (abort) return
+      setPhase('leaving')
+      timer = window.setTimeout(() => {
+        if (abort) return
+        setSettled(true)
+        setPhase('entering')
         setShownKey(transitionKey)
-        return
-      }
-      transition.finished.finally(() => {
-        if (ticket !== routeGeneration) return
-        delete root.dataset.routeTransition
-        shell?.classList.add('is-settled')
-      })
+      }, SCREEN_HANDOFF_MS)
     })
 
     return () => {
-      cancel = true
+      abort = true
       cancelAnimationFrame(frame)
+      window.clearTimeout(timer)
     }
-  }, [animate, name, shownKey, transitionKey])
+  }, [animate, shownKey, transitionKey])
+
+  useEffect(() => {
+    if (phase !== 'entering') return
+    const frame = requestAnimationFrame(() => setPhase('in'))
+    return () => cancelAnimationFrame(frame)
+  }, [phase])
+
+  useEffect(() => {
+    if (phase !== 'in') return
+    const timer = window.setTimeout(() => setPhase('settled'), 240)
+    return () => window.clearTimeout(timer)
+  }, [phase])
+
+  const shellClass = ['route-transition', phase === 'leaving' ? 'is-leaving' : '', settled ? 'is-settled' : '']
+    .filter(Boolean)
+    .join(' ')
+  const layerClass = [
+    'route-enter-layer',
+    phase === 'entering' || phase === 'in' ? 'is-entering' : '',
+    phase === 'in' ? 'is-in' : '',
+  ]
+    .filter(Boolean)
+    .join(' ')
 
   return (
-    <div className="route-transition" ref={shellRef}>
-      <div
-        className="route-enter-layer"
-        key={shownKey}
-        data-route-layer={name}
-      >
+    <div className={shellClass}>
+      <div className={layerClass} key={shownKey} data-route-layer={name}>
         {live ? children : previousView.current}
       </div>
     </div>

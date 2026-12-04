@@ -1,5 +1,13 @@
+import http from 'node:http'
+import https from 'node:https'
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
+
+const apiTarget = process.env.BETA_API_TARGET || 'https://beta-climb-production.up.railway.app'
+// Railway closes idle TLS sockets. Reusing one makes the next poll fail with ECONNRESET.
+const apiAgent = apiTarget.startsWith('https:')
+  ? new https.Agent({ keepAlive: false })
+  : new http.Agent({ keepAlive: false })
 
 export default defineConfig({
   plugins: [react()],
@@ -8,8 +16,9 @@ export default defineConfig({
     port: 5173,
     proxy: {
       '/api': {
-        target: process.env.BETA_API_TARGET || 'https://beta-climb-production.up.railway.app',
+        target: apiTarget,
         changeOrigin: true,
+        agent: apiAgent,
         configure: (proxy) => {
           proxy.on('proxyRes', (proxyRes) => {
             const cookies = proxyRes.headers['set-cookie']

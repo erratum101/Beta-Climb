@@ -14,7 +14,7 @@ export function NewAttemptPage() {
   if (file) {
     return (
       <div className="app-shell">
-        <CaptureSource onBack={leave} initialFile={file} />
+        <CaptureSource onBack={leave} initialFile={file} animateExit={false} />
       </div>
     )
   }

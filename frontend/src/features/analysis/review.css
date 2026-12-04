@@ -243,7 +243,11 @@ html.is-night .review-screen {
 }
 
 .flow-analysis {
-  --flow-status: max(54px, env(safe-area-inset-top, 0px));
+  --flow-status: env(safe-area-inset-top, 0px);
+  --flow-corner: 68px;
+  --flow-corner-radius: 26px;
+  --flow-bar: calc(var(--flow-corner) / 4 + var(--flow-status));
+  --flow-fillet: 18px;
   position: relative;
   height: 100%;
   min-height: 0;
@@ -251,7 +255,8 @@ html.is-night .review-screen {
 }
 
 .flow-analysis.flow-edit {
-  padding-top: var(--flow-status);
+  grid-template-rows: minmax(0, 1fr) auto;
+  padding-top: 0;
 }
 
 html:has(.flow-edit):has(.flow-analysis) {
@@ -261,6 +266,8 @@ html:has(.flow-edit):has(.flow-analysis) {
 .flow-analysis .flow-stage {
   display: flex;
   flex-direction: column;
+  width: 100%;
+  border-radius: 0;
 }
 
 .flow-analysis .review-workspace {
@@ -272,7 +279,44 @@ html:has(.flow-edit):has(.flow-analysis) {
   height: 100%;
 }
 
+.flow-analysis .flow-stage::before {
+  content: "";
+  position: absolute;
+  z-index: 4;
+  top: 0;
+  left: var(--flow-corner);
+  right: var(--flow-corner);
+  height: var(--flow-bar);
+  background: var(--bg-secondary);
+  pointer-events: none;
+}
+
+.flow-analysis .flow-stage::after {
+  content: "";
+  position: absolute;
+  z-index: 4;
+  left: var(--flow-corner);
+  right: var(--flow-corner);
+  top: calc(var(--flow-bar) - 1px);
+  height: calc(var(--flow-fillet) + 1px);
+  background:
+    radial-gradient(circle at 100% 100%, transparent calc(var(--flow-fillet) - 0.4px), var(--bg-secondary) var(--flow-fillet)) left bottom / var(--flow-fillet) 100% no-repeat,
+    radial-gradient(circle at 0 100%, transparent calc(var(--flow-fillet) - 0.4px), var(--bg-secondary) var(--flow-fillet)) right bottom / var(--flow-fillet) 100% no-repeat;
+  pointer-events: none;
+}
+
+.flow-analysis .review-workspace:not(.is-expanded) {
+  position: absolute;
+  z-index: 1;
+  top: var(--flow-bar);
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: auto;
+}
+
 .flow-analysis .review-workspace,
+.flow-analysis .review-workspace .review-media,
 .flow-analysis .review-media,
 .flow-analysis .review-picture {
   flex: 1 1 auto;
@@ -290,32 +334,35 @@ html:has(.flow-edit):has(.flow-analysis) {
 
 .flow-analysis .flow-stage video,
 .flow-analysis .flow-stage-still,
-.flow-analysis .review-picture video { object-fit: contain; }
+.flow-analysis .review-picture video { object-fit: cover; }
 .flow-analysis .review-controls { display: none; }
 
 .flow-analysis .flow-edit-cover {
-  top: var(--flow-status);
+  top: 0;
 }
 
 .flow-analysis .flow-close {
   position: absolute;
-  top: 10px;
-  right: 12px;
+  top: 0;
+  right: 0;
   z-index: 7;
   display: grid;
   place-items: center;
-  width: 54px;
-  height: 64px;
+  box-sizing: border-box;
+  width: var(--flow-corner);
+  height: calc(var(--flow-corner) + var(--flow-status));
+  padding-top: var(--flow-status);
   border: 0;
-  border-radius: 18px;
-  background: var(--accent);
-  color: #fff;
+  border-radius: 0 0 0 var(--flow-corner-radius);
+  background: var(--bg-secondary);
+  color: var(--accent);
 }
 
 .flow-analysis .flow-route-toggle {
   right: auto;
-  left: 12px;
-  z-index: 3;
+  left: 0;
+  z-index: 5;
+  border-radius: 0 0 var(--flow-corner-radius) 0;
 }
 
 .flow-analysis .flow-edit-cover .flow-close {
@@ -325,8 +372,8 @@ html:has(.flow-edit):has(.flow-analysis) {
 .flow-analysis .flow-route-toggle:disabled { opacity: 0.45; }
 
 .flow-route-mark {
-  width: 32px;
-  height: 32px;
+  width: 26px;
+  height: 26px;
   background: currentColor;
   -webkit-mask: url("/male-climbing-icon.svg") center / contain no-repeat;
   mask: url("/male-climbing-icon.svg") center / contain no-repeat;
@@ -336,24 +383,120 @@ html:has(.flow-edit):has(.flow-analysis) {
   content: "";
   position: absolute;
   left: 50%;
-  top: 50%;
-  width: 40px;
+  top: calc(50% + var(--flow-status) / 2);
+  width: 32px;
   height: 3px;
   border-radius: 3px;
   background: currentColor;
-  box-shadow: 0 0 0 2.5px var(--accent);
+  box-shadow: 0 0 0 3px var(--bg-secondary);
   transform: translate(-50%, -50%) rotate(-48deg);
   pointer-events: none;
 }
 
+.flow-hint {
+  position: absolute;
+  z-index: 4;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  pointer-events: none;
+}
+
+.flow-hint-sheet {
+  display: flex;
+  flex-direction: column;
+  max-height: min(46%, 280px);
+  overflow: hidden;
+  pointer-events: auto;
+  border-radius: 22px 22px 0 0;
+  background: color-mix(in srgb, var(--bg-elevated) 94%, transparent);
+  color: var(--accent);
+  box-shadow: 0 -10px 28px rgba(0, 0, 0, 0.22);
+  backdrop-filter: blur(16px);
+}
+
+.flow-hint-body {
+  position: relative;
+  overflow: hidden;
+  transition: height 540ms var(--ease-out);
+}
+
+.flow-hint-body.is-scroll {
+  overflow-y: auto;
+}
+
+.flow-hint-toggle {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  height: 52px;
+  padding: 0 18px;
+  color: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.flow-hint-chevron {
+  flex: none;
+  transition: transform 540ms var(--ease-out);
+}
+
+.flow-hint.is-open .flow-hint-chevron {
+  transform: rotate(180deg);
+}
+
 .flow-advice {
-  margin: 0 22px;
+  margin: 0;
+  padding: 16px 18px 4px;
   text-align: left;
   font-size: 17px;
   font-weight: 700;
   line-height: 1.35;
   letter-spacing: -0.02em;
   overflow-wrap: break-word;
+}
+
+.flow-hint.is-open .flow-advice {
+  animation: flow-hint-copy 380ms var(--ease-out) both;
+}
+
+.flow-advice.is-leaving {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  pointer-events: none;
+}
+
+.flow-hint.is-open .flow-advice.is-leaving {
+  animation: flow-hint-out 280ms ease both;
+}
+
+@keyframes flow-hint-copy {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes flow-hint-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flow-hint-body,
+  .flow-hint-chevron,
+  .flow-hint.is-open .flow-advice,
+  .flow-hint.is-open .flow-advice.is-leaving {
+    transition: none;
+    animation: none;
+  }
 }
 
 .flow-analysis .flow-trimbar .flow-film {

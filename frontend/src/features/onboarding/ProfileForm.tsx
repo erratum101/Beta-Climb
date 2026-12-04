@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react'
-import type { FormEvent, PointerEvent as ReactPointerEvent, ReactNode } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import type { FormEvent, PointerEvent as ReactPointerEvent, ReactNode, RefObject } from 'react'
 import type { AthleteProfile } from '../../shared/api'
 import { ConsentField, FieldError, GenderField, MultiSelectField, NumberField, SelectField } from '../../shared/ui/Fields'
 import { DISCIPLINE_OPTIONS, EXPERIENCE_OPTIONS, GRADE_OPTIONS } from '../../entities/profile'
@@ -37,9 +37,10 @@ function keepKeyboard(event: ReactPointerEvent<HTMLInputElement>) {
   input.focus()
 }
 
-function collectErrors(profile: AthleteProfile, partial: boolean): Partial<Record<FieldKey, string>> {
+function collectErrors(profile: AthleteProfile, partial: boolean, hideConsent = false): Partial<Record<FieldKey, string>> {
   if (partial) {
-    return profile.consentAccepted ? {} : { consent: FIELD_ERRORS.consent }
+    if (hideConsent || profile.consentAccepted) return {}
+    return { consent: FIELD_ERRORS.consent }
   }
   const errors: Partial<Record<FieldKey, string>> = {}
   if (!profile.nickname.trim()) errors.nickname = FIELD_ERRORS.nickname
@@ -50,12 +51,89 @@ function collectErrors(profile: AthleteProfile, partial: boolean): Partial<Recor
   if (profile.disciplines.length === 0) errors.disciplines = FIELD_ERRORS.disciplines
   if (!profile.maxGrade) errors.maxGrade = FIELD_ERRORS.maxGrade
   if (!profile.gender) errors.gender = FIELD_ERRORS.gender
-  if (!profile.consentAccepted) errors.consent = FIELD_ERRORS.consent
+  if (!hideConsent && !profile.consentAccepted) errors.consent = FIELD_ERRORS.consent
   return errors
 }
 
-function isComplete(profile: AthleteProfile, partial: boolean): boolean {
-  return Object.keys(collectErrors(profile, partial)).length === 0
+function isComplete(profile: AthleteProfile, partial: boolean, hideConsent = false): boolean {
+  return Object.keys(collectErrors(profile, partial, hideConsent)).length === 0
+}
+
+function currentTranslateY(node: HTMLElement) {
+  const value = getComputedStyle(node).transform
+  if (!value || value === 'none') return 0
+  return new DOMMatrix(value).m42
+}
+
+function useLiftFocusedField(formRef: RefObject<HTMLFormElement | null>, enabled: boolean) {
+  useEffect(() => {
+    if (!enabled) return
+    const form = formRef.current
+    if (!form) return
+    const scroller = form.closest('.profile-settings')
+    if (!(scroller instanceof HTMLElement)) return
+
+    let armed = false
+    let token = 0
+
+    const fieldOf = (node: EventTarget | null) => {
+      if (!(node instanceof HTMLElement)) return null
+      const control = node.closest('input.field-control, button.field-control')
+      if (!control || !form.contains(control)) return null
+      const field = control.closest('.field')
+      return field instanceof HTMLElement ? field : null
+    }
+
+    const pin = (field: HTMLElement) => {
+      token += 1
+      const delta = field.getBoundingClientRect().top - scroller.getBoundingClientRect().top
+      const next = currentTranslateY(form) - delta
+      form.style.transform = `translateY(${next}px)`
+    }
+
+    const releaseSoon = () => {
+      const mine = ++token
+      window.setTimeout(() => {
+        if (mine !== token) return
+        if (form.querySelector('.field.is-open')) return
+        if (document.activeElement instanceof HTMLInputElement && fieldOf(document.activeElement)) return
+        form.style.transform = ''
+      }, 80)
+    }
+
+    const onPointerDown = (event: PointerEvent) => {
+      armed = true
+      const field = fieldOf(event.target)
+      if (field) pin(field)
+    }
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'Tab') return
+      armed = true
+    }
+
+    const onFocusIn = (event: FocusEvent) => {
+      if (!armed) return
+      const field = fieldOf(event.target)
+      if (field) pin(field)
+    }
+
+    const onFocusOut = () => {
+      releaseSoon()
+    }
+
+    form.addEventListener('pointerdown', onPointerDown)
+    form.addEventListener('focusin', onFocusIn)
+    form.addEventListener('focusout', onFocusOut)
+    window.addEventListener('keydown', onKeyDown, true)
+    return () => {
+      form.removeEventListener('pointerdown', onPointerDown)
+      form.removeEventListener('focusin', onFocusIn)
+      form.removeEventListener('focusout', onFocusOut)
+      window.removeEventListener('keydown', onKeyDown, true)
+      form.style.transform = ''
+    }
+  }, [enabled, formRef])
 }
 
 function themeMeta(): HTMLMetaElement | null {
@@ -88,6 +166,8 @@ export function ProfileForm({
   autoFocus = false,
   formId,
   hideSubmit = false,
+  hideConsent = false,
+  liftFocused = false,
   onStatus,
   beforeSubmit,
   onSubmit,
@@ -101,6 +181,8 @@ export function ProfileForm({
   autoFocus?: boolean
   formId?: string
   hideSubmit?: boolean
+  hideConsent?: boolean
+  liftFocused?: boolean
   onStatus?: (status: { ready: boolean; saving: boolean }) => void
   beforeSubmit?: () => boolean
   onSubmit: (profile: AthleteProfile) => Promise<void>
@@ -111,8 +193,10 @@ export function ProfileForm({
   const [errors, setErrors] = useState<Partial<Record<FieldKey, string>>>({})
   const [saving, setSaving] = useState(false)
   const [submitError, setSubmitError] = useState<string | null>(null)
-  const ready = isComplete(profile, partial) && armed
+  const formRef = useRef<HTMLFormElement>(null)
+  const ready = isComplete(profile, partial, hideConsent) && armed
   useFormChrome()
+  useLiftFocusedField(formRef, liftFocused)
 
   useEffect(() => {
     onStatus?.({ ready, saving })
@@ -138,7 +222,7 @@ export function ProfileForm({
   async function handleSubmit(event: FormEvent) {
     event.preventDefault()
     if (saving) return
-    const nextErrors = collectErrors(profile, partial)
+    const nextErrors = collectErrors(profile, partial, hideConsent)
     setErrors(nextErrors)
     const accountOk = !beforeSubmit || beforeSubmit()
     if (Object.keys(nextErrors).length > 0 || !accountOk) return
@@ -160,7 +244,7 @@ export function ProfileForm({
   }
 
   return (
-    <form id={formId} className="profile-form stagger" onSubmit={handleSubmit} aria-busy={saving}>
+    <form ref={formRef} id={formId} className="profile-form stagger" onSubmit={handleSubmit} aria-busy={saving}>
       {leading}
       <label className="field">
         <span className="visually-hidden">Логин</span>
@@ -222,11 +306,13 @@ export function ProfileForm({
         onChange={(maxGrade) => patch({ maxGrade })}
       />
       <GenderField value={profile.gender} error={errors.gender} onChange={(gender) => patch({ gender })} />
-      <ConsentField
-        checked={profile.consentAccepted}
-        error={errors.consent}
-        onChange={(consentAccepted) => patch({ consentAccepted })}
-      />
+      {hideConsent ? null : (
+        <ConsentField
+          checked={profile.consentAccepted}
+          error={errors.consent}
+          onChange={(consentAccepted) => patch({ consentAccepted })}
+        />
+      )}
       {submitError && <p role="alert">{submitError}</p>}
       {hideSubmit ? null : (
         <button className={ready ? 'btn btn-light is-ready' : 'btn btn-light'} type="submit" disabled={saving}>
