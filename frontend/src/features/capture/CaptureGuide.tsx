@@ -321,6 +321,11 @@ export function CaptureSource({ onBack, initialFile = null, animateExit = true }
   const closingTimer = useRef(0)
   const galleryRef = useRef<HTMLInputElement>(null)
   const previewRef = useRef<HTMLVideoElement>(null)
+  const [previewNode, setPreviewNode] = useState<HTMLVideoElement | null>(null)
+  const bindPreview = useCallback((node: HTMLVideoElement | null) => {
+    previewRef.current = node
+    setPreviewNode(node)
+  }, [])
   const filmRef = useRef<HTMLDivElement>(null)
   const [selected, setSelected] = useState<CreateAttemptInput | null>(() =>
     initialFile ? { file: initialFile, idempotencyKey: createId() } : null,
@@ -801,7 +806,7 @@ export function CaptureSource({ onBack, initialFile = null, animateExit = true }
   }
 
   useEffect(() => {
-    const video = previewRef.current
+    const video = previewNode
     if (!video || !previewUrl) return
     const assigned = previewUrl
     if (video.dataset.src !== assigned) {
@@ -834,7 +839,7 @@ export function CaptureSource({ onBack, initialFile = null, animateExit = true }
       cancelAnimationFrame(handle)
       video.removeEventListener('play', onPlay)
     }
-  }, [previewUrl])
+  }, [previewNode, previewUrl])
 
   async function upload() {
     if (!selected || inFlight.current) return
@@ -881,7 +886,7 @@ export function CaptureSource({ onBack, initialFile = null, animateExit = true }
               <>
                 {still && !presented ? <img className="flow-stage-still" src={still} alt="" /> : null}
                 <video
-                  ref={previewRef}
+                  ref={bindPreview}
                   muted
                   playsInline
                   autoPlay

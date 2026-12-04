@@ -1,0 +1,479 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Карта сценариев и объёма</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: light-dark(#fff, #141a21);
+      --ink: light-dark(#000, #c2ccd8);
+      --muted: light-dark(#5f5f5f, #9eacbd);
+      --line: light-dark(#d6d6d6, #2d3947);
+      --accent: light-dark(#e30613, #db9299);
+      --ok: light-dark(#1e8e5a, #86c9aa);
+      --token: light-dark(#397c8a, #88c0c8);
+      --map-prototype: color-mix(in srgb, var(--ok) 9%, var(--bg));
+      --map-mvp: color-mix(in srgb, var(--token) 10%, var(--bg));
+      --font: "Segoe UI", system-ui, sans-serif;
+      --mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font: 16px/1.45 var(--font);
+    }
+
+    .page {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 28px 20px 48px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 32px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .path {
+      margin: 6px 0 22px;
+      color: var(--muted);
+      font: 14px/1.4 var(--mono);
+    }
+
+    .board {
+      border: 1px solid var(--line);
+      overflow-x: auto;
+      scroll-padding-inline-start: 82px;
+    }
+
+    .board:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    table {
+      border-collapse: separate;
+      border-spacing: 0;
+      width: 100%;
+      font-size: 14px;
+    }
+
+    th, td {
+      vertical-align: top;
+      text-align: start;
+      padding: 9px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    tr > * + * { border-inline-start: 1px solid var(--line); }
+
+    tbody tr:last-child > * { border-bottom: 0; }
+
+    .axis {
+      position: sticky;
+      inset-inline-start: 0;
+      z-index: 1;
+      width: 1%;
+      white-space: nowrap;
+      background: var(--bg);
+      box-shadow: 1px 0 var(--line);
+      font-weight: 700;
+    }
+
+    .activity,
+    .task {
+      color: var(--ink);
+      font: 700 14px/1.25 var(--font);
+    }
+
+    .activity {
+      vertical-align: bottom;
+      background: color-mix(in srgb, var(--accent) 6%, var(--bg));
+      box-shadow: inset 0 3px var(--accent);
+      padding: 12px;
+    }
+
+    .role {
+      display: block;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    .activity-title {
+      display: block;
+      margin-top: 4px;
+      font-size: 20px;
+    }
+
+    .task {
+      min-width: 156px;
+      background: color-mix(in srgb, var(--ink) 5%, var(--bg));
+    }
+
+    tr[data-stage="prototype"] > * { background: var(--map-prototype); }
+    tr[data-stage="mvp"] > * { background: var(--map-mvp); }
+
+    td.empty {
+      background-image: radial-gradient(var(--line) 0.7px, transparent 0.7px);
+      background-size: 10px 10px;
+    }
+
+    .feature {
+      border: 1px solid var(--line);
+      background: var(--bg);
+    }
+
+    .feature + .feature { margin-top: 7px; }
+
+    .feature summary {
+      display: block;
+      position: relative;
+      padding: 8px 18px 8px 9px;
+      cursor: pointer;
+      list-style: none;
+    }
+
+    .feature summary::-webkit-details-marker { display: none; }
+
+    .feature summary::after {
+      content: "+";
+      position: absolute;
+      top: 7px;
+      right: 5px;
+      color: var(--muted);
+    }
+
+    .feature[open] summary::after { content: "−"; }
+
+    .feature summary:hover,
+    .feature summary:focus-visible {
+      background: color-mix(in srgb, var(--ink) 4%, var(--bg));
+    }
+
+    .meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 2px 6px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .mono { font-family: var(--mono); }
+
+    .feature-title {
+      display: block;
+      margin: 4px 0 6px;
+      font-weight: 700;
+      line-height: 1.25;
+    }
+
+    .status {
+      display: inline-block;
+      padding: 0 5px;
+      background: color-mix(in srgb, var(--ink) 7%, var(--bg));
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .feature[data-status="working"] .status {
+      background: color-mix(in srgb, var(--ok) 23%, var(--bg));
+    }
+
+    .feature-body {
+      border-top: 1px solid var(--line);
+      padding: 7px 9px 9px;
+    }
+
+    .feature-body p { margin: 0; font-size: 12px; }
+
+    .label {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .label + p { margin-top: 2px; }
+
+    .deps {
+      margin-top: 8px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .deps a { color: inherit; }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <h1>Карта сценариев и объёма</h1>
+    <p class="path">docs/prototype/usm.yaml</p>
+
+    <div class="board" role="region" aria-label="Карта действий, задач и релизов" tabindex="0">
+      <table>
+        <colgroup span="1"></colgroup>
+        <colgroup span="1"></colgroup>
+        <colgroup span="2"></colgroup>
+        <colgroup span="3"></colgroup>
+        <colgroup span="1"></colgroup>
+        <colgroup span="2"></colgroup>
+        <colgroup span="1"></colgroup>
+        <thead>
+          <tr>
+            <th class="axis" scope="col" rowspan="2">Этап</th>
+            <th class="activity" scope="colgroup" colspan="1" id="activity-A-01">
+              <span class="role">Посетитель</span>
+              <span class="activity-title">Открыть сервис</span>
+            </th>
+            <th class="activity" scope="colgroup" colspan="2" id="activity-A-02">
+              <span class="role">Скалолаз</span>
+              <span class="activity-title">Войти в приложение</span>
+            </th>
+            <th class="activity" scope="colgroup" colspan="3" id="activity-A-03">
+              <span class="role">Скалолаз</span>
+              <span class="activity-title">Разобрать попытку</span>
+            </th>
+            <th class="activity" scope="colgroup" colspan="1" id="activity-A-04">
+              <span class="role">Скалолаз</span>
+              <span class="activity-title">Вернуться к своим пролазам</span>
+            </th>
+            <th class="activity" scope="colgroup" colspan="2" id="activity-A-05">
+              <span class="role">Скалолаз</span>
+              <span class="activity-title">Уточнить и сравнить свои попытки</span>
+            </th>
+            <th class="activity" scope="colgroup" colspan="1" id="activity-A-06">
+              <span class="role">Скалолаз</span>
+              <span class="activity-title">Сравнить себя с другими</span>
+            </th>
+          </tr>
+          <tr>
+            <th class="task" scope="col">Открыть лендинг</th>
+            <th class="task" scope="col">Войти</th>
+            <th class="task" scope="col">Снять попытку</th>
+            <th class="task" scope="col">Увидеть зацепки трассы</th>
+            <th class="task" scope="col">Понять причину отказа</th>
+            <th class="task" scope="col">Открыть подсказку</th>
+            <th class="task" scope="col">Открыть историю</th>
+            <th class="task" scope="col">Сравнить две попытки</th>
+            <th class="task" scope="col">Подтвердить трассу</th>
+            <th class="task" scope="col">Доработки по итогам бета-теста MVP</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr data-stage="prototype">
+            <th class="axis" scope="row">Прототип</th>
+            <td>
+              <details class="feature" id="feature-US-05" data-status="working">
+                <summary>
+                  <span class="meta"><span class="mono">US-05</span><span>Could have</span></span>
+                  <span class="feature-title">Лендинг на домене</span>
+                  <span class="status">Работает</span>
+                </summary>
+                <div class="feature-body">
+                  <p class="label">Что проверить</p>
+                  <p>По адресу https://www.betaclimb.ru/ открывается лендинг. Адрес /app?source=home после «Продолжить» открывает анкету «Расскажи о себе».</p>
+                </div>
+              </details>
+            </td>
+            <td>
+              <details class="feature" id="feature-US-14" data-status="working">
+                <summary>
+                  <span class="meta"><span class="mono">US-14</span><span>Must have</span></span>
+                  <span class="feature-title">Войти</span>
+                  <span class="status">Работает</span>
+                </summary>
+                <div class="feature-body">
+                  <p class="label">Что проверить</p>
+                  <p>Без сохранённого профиля открывается страница «Расскажи о себе». После заполнения анкеты и кнопки «Полезли!» профиль сохраняется, открывается приветствие, и загрузка попытки доступна.</p>
+                </div>
+              </details>
+            </td>
+            <td>
+              <details class="feature" id="feature-US-01" data-status="working">
+                <summary>
+                  <span class="meta"><span class="mono">US-01</span><span>Must have</span></span>
+                  <span class="feature-title">Снять попытку</span>
+                  <span class="status">Работает</span>
+                </summary>
+                <div class="feature-body">
+                  <p class="label">Что проверить</p>
+                  <p>Ролик короче 60 секунд и не тяжелее лимита загрузки принимается, а в истории появляется попытка.</p>
+                  <p class="deps">Зависит от <a class="mono" href="#feature-US-14">US-14</a></p>
+                </div>
+              </details>
+            </td>
+            <td>
+              <details class="feature" id="feature-US-02" data-status="working">
+                <summary>
+                  <span class="meta"><span class="mono">US-02</span><span>Must have</span></span>
+                  <span class="feature-title">Увидеть зацепки трассы</span>
+                  <span class="status">Работает</span>
+                </summary>
+                <div class="feature-body">
+                  <p class="label">Что проверить</p>
+                  <p>В готовом разборе кнопка карты показывает контуры зацепок цвета трассы, если обработка их отдала.</p>
+                  <p class="deps">Зависит от <a class="mono" href="#feature-US-01">US-01</a></p>
+                </div>
+              </details>
+            </td>
+            <td>
+              <details class="feature" id="feature-US-12" data-status="working">
+                <summary>
+                  <span class="meta"><span class="mono">US-12</span><span>Must have</span></span>
+                  <span class="feature-title">Понять причину отказа</span>
+                  <span class="status">Работает</span>
+                </summary>
+                <div class="feature-body">
+                  <p class="label">Что проверить</p>
+                  <p>Если запись нельзя разобрать или наблюдения ненадёжны, попытка называет конкретную причину и не подменяет её выдуманным советом.</p>
+                  <p class="deps">Зависит от <a class="mono" href="#feature-US-02">US-02</a></p>
+                </div>
+              </details>
+            </td>
+            <td>
+              <details class="feature" id="feature-US-04" data-status="working">
+                <summary>
+                  <span class="meta"><span class="mono">US-04</span><span>Should have</span></span>
+                  <span class="feature-title">Получить одну рекомендацию</span>
+                  <span class="status">Работает</span>
+                </summary>
+                <div class="feature-body">
+                  <p class="label">Что проверить</p>
+                  <p>Выбор подсказки с таймкодом переводит плеер к соответствующему интервалу ролика.</p>
+                  <p class="deps">Зависит от <a class="mono" href="#feature-US-02">US-02</a></p>
+                </div>
+              </details>
+            </td>
+            <td>
+              <details class="feature" id="feature-US-03" data-status="working">
+                <summary>
+                  <span class="meta"><span class="mono">US-03</span><span>Should have</span></span>
+                  <span class="feature-title">История пролазов</span>
+                  <span class="status">Работает</span>
+                </summary>
+                <div class="feature-body">
+                  <p class="label">Что проверить</p>
+                  <p>Загруженная попытка остаётся в истории профиля и снова открывает статус или готовый разбор.</p>
+                  <p class="deps">Зависит от <a class="mono" href="#feature-US-01">US-01</a></p>
+                </div>
+              </details>
+            </td>
+            <td class="empty"></td>
+            <td class="empty"></td>
+            <td class="empty"></td>
+          </tr>
+          <tr data-stage="mvp">
+            <th class="axis" scope="row">MVP</th>
+            <td class="empty"></td>
+            <td>
+              <details class="feature" id="feature-US-15" data-status="planned">
+                <summary>
+                  <span class="meta"><span class="mono">US-15</span><span>Must have</span></span>
+                  <span class="feature-title">Войти через сторонний сервис</span>
+                  <span class="status">Запланировано</span>
+                </summary>
+                <div class="feature-body">
+                  <p class="label">Что проверить</p>
+                  <p>На сборке MVP скалолаз входит через Google, Яндекс, почту и пароль или другой сервис того же назначения. Подтверждение учётной записи открывает связанный профиль Beta Climb, и загрузка попытки доступна. Повторный вход тем же способом открывает тот же профиль.</p>
+                  <p class="deps">Зависит от <a class="mono" href="#feature-US-14">US-14</a></p>
+                </div>
+              </details>
+            </td>
+            <td class="empty"></td>
+            <td class="empty"></td>
+            <td class="empty"></td>
+            <td class="empty"></td>
+            <td class="empty"></td>
+            <td>
+              <details class="feature" id="feature-US-07" data-status="planned">
+                <summary>
+                  <span class="meta"><span class="mono">US-07</span><span>Should have</span></span>
+                  <span class="feature-title">Сравнить две попытки</span>
+                  <span class="status">Запланировано</span>
+                </summary>
+                <div class="feature-body">
+                  <p class="label">Что проверить</p>
+                  <p>Для двух попыток одной трассы экран сравнения показывает наблюдаемое различие. На сборке прототипа у попытки без такой пары остаётся заглушка «не с чем сравнить».</p>
+                  <p class="deps">Зависит от <a class="mono" href="#feature-US-02">US-02</a>, <a class="mono" href="#feature-US-03">US-03</a></p>
+                </div>
+              </details>
+            </td>
+            <td>
+              <details class="feature" id="feature-US-08" data-status="planned">
+                <summary>
+                  <span class="meta"><span class="mono">US-08</span><span>Should have</span></span>
+                  <span class="feature-title">Подтверждение и ручное выделение трассы</span>
+                  <span class="status">Запланировано</span>
+                </summary>
+                <div class="feature-body">
+                  <p class="label">Что проверить</p>
+                  <p>Если трасса определена неверно, скалолаз подтверждает её или выделяет зацепки вручную, и дальнейший разбор использует этот выбор.</p>
+                  <p class="deps">Зависит от <a class="mono" href="#feature-US-02">US-02</a></p>
+                </div>
+              </details>
+            </td>
+            <td class="empty"></td>
+          </tr>
+          <tr data-stage="mup">
+            <th class="axis" scope="row">MUP</th>
+            <td class="empty"></td>
+            <td class="empty"></td>
+            <td class="empty"></td>
+            <td class="empty"></td>
+            <td class="empty"></td>
+            <td class="empty"></td>
+            <td class="empty"></td>
+            <td>
+              <details class="feature" id="feature-US-09" data-status="planned">
+                <summary>
+                  <span class="meta"><span class="mono">US-09</span><span>Could have</span></span>
+                  <span class="feature-title">Рейтинг</span>
+                  <span class="status">Запланировано</span>
+                </summary>
+                <div class="feature-body">
+                  <p class="label">Что проверить</p>
+                  <p>Скалолаз видит своё место в рейтинге. На сборке прототипа этого экрана нет.</p>
+                </div>
+              </details>
+              <details class="feature" id="feature-US-10" data-status="planned">
+                <summary>
+                  <span class="meta"><span class="mono">US-10</span><span>Could have</span></span>
+                  <span class="feature-title">Сравнение с пролазами друзей</span>
+                  <span class="status">Запланировано</span>
+                </summary>
+                <div class="feature-body">
+                  <p class="label">Что проверить</p>
+                  <p>Скалолаз ставит свой пролаз рядом с пролазом друга. На сборке прототипа этого сравнения нет.</p>
+                  <p class="deps">Зависит от <a class="mono" href="#feature-US-07">US-07</a></p>
+                </div>
+              </details>
+            </td>
+            <td class="empty"></td>
+            <td>
+              <details class="feature" id="feature-US-11" data-status="planned">
+                <summary>
+                  <span class="meta"><span class="mono">US-11</span><span>Could have</span></span>
+                  <span class="feature-title">Доработки по итогам бета-теста MVP</span>
+                  <span class="status">Запланировано</span>
+                </summary>
+                <div class="feature-body">
+                  <p class="label">Что проверить</p>
+                  <p>Предложение пользователя, собранное на стадии MVP, попадает в объём MUP отдельной историей. До бета-теста конкретная функция не обещана.</p>
+                </div>
+              </details>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </main>
+</body>
+</html>
