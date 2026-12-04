@@ -197,7 +197,7 @@ class FeedbackTests(unittest.IsolatedAsyncioTestCase):
     async def test_network_failure_is_propagated(self):
         class Offline:
             async def complete(self, messages):
-                raise LLMError("Eliza request failed", retryable=True)
+                raise LLMError("DeepSeek request failed", retryable=True)
 
         with self.assertRaises(LLMError) as raised:
             await build_feedback(TIMELINE, {}, Offline())

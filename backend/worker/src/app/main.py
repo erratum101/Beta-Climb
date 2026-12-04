@@ -14,6 +14,7 @@ from app.settings import Settings, load_settings
 from database.manager import DBManager
 from infrastructure.chat import ChatCompletionsClient, ChatSettings
 from infrastructure.files import FileArtifactStore
+from infrastructure.model_weights import ensure_weights
 from infrastructure.s3 import S3ArtifactStore, S3Settings
 from service.llm import ChatClient, ChatMessage, LLMError
 from service.storage import ArtifactStore
@@ -70,6 +71,7 @@ async def run_service() -> None:
     logging.getLogger("httpx").setLevel(logging.WARNING)
     
     settings = load_settings()
+    await asyncio.to_thread(ensure_weights, settings.models_dir)
 
     async with httpx.AsyncClient() as http:
         db = DBManager(settings.db, settings.queue)

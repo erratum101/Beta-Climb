@@ -37,43 +37,8 @@ COPY --from=worker-constraints /constraints.txt /tmp/constraints.txt
 RUN pip install --no-cache-dir --no-deps --constraint /tmp/constraints.txt \
         --index-url https://download.pytorch.org/whl/cpu torch torchvision
 
-RUN python - <<'PY'
-import hashlib
-import urllib.request
-from pathlib import Path
-
-files = [
-    (
-        "holds.pt",
-        "https://huggingface.co/samolego/yolo-holds/resolve/d8783875ee4012c4c2813aa335abeb716cc53eb0/model.pt",
-        "79199357232266bf6ceb248a83058b6f115188debc1e368a1d3801ad1c47d9ac",
-    ),
-    (
-        "mobile_sam.pt",
-        "https://github.com/ultralytics/assets/releases/download/v8.3.0/mobile_sam.pt",
-        "6dbb90523a35330fedd7f1d3dfc66f995213d81b29a5ca8108dbcdd4e37d6c2f",
-    ),
-    (
-        "pose_landmarker_heavy.task",
-        "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_heavy/float16/1/pose_landmarker_heavy.task",
-        "64437af838a65d18e5ba7a0d39b465540069bc8aae8308de3e318aad31fcbc7b",
-    ),
-]
-root = Path("/models")
-root.mkdir(parents=True, exist_ok=True)
-for name, url, digest in files:
-    destination = root / name
-    request = urllib.request.Request(url, headers={"User-Agent": "betaclimb-worker"})
-    with urllib.request.urlopen(request, timeout=180) as response, destination.open("wb") as output:
-        while True:
-            chunk = response.read(1024 * 1024)
-            if not chunk:
-                break
-            output.write(chunk)
-    actual = hashlib.sha256(destination.read_bytes()).hexdigest()
-    if actual != digest:
-        raise SystemExit(f"{name} sha256 {actual} != {digest}")
-PY
+COPY backend/worker/src/infrastructure/model_weights.py /tmp/model_weights.py
+RUN python /tmp/model_weights.py /models
 
 WORKDIR /tmp/worker
 COPY backend/worker/pyproject.toml ./

@@ -356,6 +356,19 @@ html:has(.flow-edit):has(.flow-analysis) {
   overflow-wrap: break-word;
 }
 
+.flow-limitations {
+  margin: 0 22px;
+  max-height: 28dvh;
+  overflow: auto;
+  color: var(--text);
+  font-size: 15px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.flow-limitations h2 { margin: 0; font-size: 1em; }
+.flow-limitations ul { margin: 4px 0 0; padding-inline-start: 1.3em; }
+
 .flow-analysis .flow-trimbar .flow-film {
   margin: 0;
 }

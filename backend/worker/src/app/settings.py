@@ -25,7 +25,7 @@ from tasks.settings import (
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_nested_delimiter="__", extra="ignore", hide_input_in_errors=True)
 
-    models_dir: Path = Path("frontend/ratpoc/assets/models")
+    models_dir: Path = Path(__file__).resolve().parents[2] / "models"
     concurrency: int = Field(default=1, ge=1)  # stages running in this process at the same time
 
     db: DBSettings = Field(default_factory=DBSettings)

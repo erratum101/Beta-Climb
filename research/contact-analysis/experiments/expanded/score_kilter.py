@@ -97,7 +97,7 @@ if __name__ == "__main__":
     parser.add_argument("--fetch", action="store_true", help="Fetch missing source videos and evaluation files")
     parser.add_argument("--run-worker", action="store_true", help="Run all seven worker stages on each source video")
     parser.add_argument("--worker-src", type=Path, default=ROOT / "backend/worker/src")
-    parser.add_argument("--models", type=Path, default=ROOT / "frontend/ratpoc/assets/models")
+    parser.add_argument("--models", type=Path, default=ROOT / "backend/worker/models")
     args = parser.parse_args()
     selection = read(args.selection)
     clips = {}

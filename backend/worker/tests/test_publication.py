@@ -25,7 +25,7 @@ from tasks.video_stage_task import RejectedVideo
 def make_context() -> AppContext:
     db = AsyncMock(spec=DBManager)
     settings = Settings(
-        llm=ChatSettings(oauth_token=SecretStr("test-token")),
+        llm=ChatSettings(api_key=SecretStr("test-token")),
     )
     return AppContext(settings=settings, db_manager=db, storage=Mock(spec=ArtifactStore), llm=Mock(),
                       stage_slots=asyncio.Semaphore(1))
