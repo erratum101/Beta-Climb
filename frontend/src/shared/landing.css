@@ -2394,7 +2394,15 @@ html:not(.is-night) .screen.landing:not(.is-desktop) .landing-nav-bar {
   z-index: 40;
   background: var(--accent);
   color: #e8e8e8;
-  transition: opacity 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+  transition:
+    background-color var(--theme-fade) var(--ease-in-out),
+    color var(--theme-fade) var(--ease-in-out),
+    opacity 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+html.is-night .site-intro {
+  background: var(--bg);
+  color: var(--heading);
 }
 
 .site-intro.is-exit {

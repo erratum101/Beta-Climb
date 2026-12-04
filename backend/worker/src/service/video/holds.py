@@ -1,5 +1,6 @@
 """Поиск и сегментация зацепок на опорном изображении скалодрома"""
 
+import logging
 from pathlib import Path
 
 import cv2
@@ -9,6 +10,8 @@ from cv2.typing import MatLike
 from .camera import CameraReference
 from .media import capture, read_frame, video_info, weight
 from .models import HOLD_COLORS, CameraState, DetectedHold, DetectionMap, SegmentedHold, WallMap
+
+logger = logging.getLogger(__name__)
 
 
 def background_frame(cap: cv2.VideoCapture, indices: list[int]) -> MatLike:
@@ -36,7 +39,11 @@ def detect_holds(source: Path, models_dir: Path) -> DetectionMap:
         samples = np.unique(np.linspace(0, info.frame_count - 1, 11).round().astype(int))
         
         for index in samples[1:]:
-            if reference.assess(read_frame(cap, int(index))).state == CameraState.ALIGNED:
+            try:
+                sample = read_frame(cap, int(index))
+            except RuntimeError:
+                continue
+            if reference.assess(sample).state == CameraState.ALIGNED:
                 indices.append(int(index))
         
         frame = background_frame(cap, indices)
@@ -49,6 +56,9 @@ def detect_holds(source: Path, models_dir: Path) -> DetectionMap:
             device="cpu",
             verbose=False,
         )[0].boxes
+        
+        if objects is None or len(objects) == 0:
+            return DetectionMap(video=info, detections=[], background_frames=indices)
         
         boxes, scores = objects.xyxy.cpu(), objects.conf.cpu()
     
@@ -71,7 +81,9 @@ def color_sample(frame_hsv: MatLike, polygon: np.ndarray) -> tuple[str, float]:
     mask = np.zeros(crop.shape[:2], dtype=np.uint8)
     cv2.fillPoly(mask, [polygon - [x, y]], 1)
     pixels = crop[mask.astype(bool)]
-    hue, saturation, value = pixels.T
+    if pixels.size == 0:
+        return "unknown", 0.0
+    hue, saturation, value = pixels.reshape(-1, 3).T
     
     # Шкала оттенков OpenCV от 0 до 179. У ахроматических и разноцветных зацепок цвет остаётся неизвестным
     labels = np.digitize(hue, [6, 18, 36, 84, 100, 131, 155, 172])
@@ -99,6 +111,8 @@ def _segmented_hold(
     
     color, agreement = color_sample(frame_hsv, contour.round().astype(np.int32))
     center = cv2.moments(contour)
+    if center["m00"] <= 0:
+        return None
     cx = center["m10"] / center["m00"] / dimensions[0]
     cy = center["m01"] / center["m00"] / dimensions[1]
     box = np.clip(np.array(detection.bbox_px) / np.tile(dimensions, 2), 0, 1)
@@ -115,17 +129,43 @@ def _segmented_hold(
     )
 
 
+def _box_contour(detection: DetectedHold) -> np.ndarray:
+    x1, y1, x2, y2 = detection.bbox_px
+    return np.float32([[x1, y1], [x2, y1], [x2, y2], [x1, y2]])
+
+
+def _mask_contours(segmenter, batch: list[DetectedHold]) -> list[np.ndarray | None]:
+    """Маска на каждую рамку. Если модель вернула другой набор, рамка остаётся прямоугольником."""
+    try:
+        result = segmenter(bboxes=[list(item.bbox_px) for item in batch])[0]
+    except Exception as exc:
+        logger.warning("hold segmentation failed for %d boxes: %s", len(batch), type(exc).__name__)
+        return [None] * len(batch)
+    masks = None if result.masks is None else result.masks.xy
+    if masks is not None and len(masks) == len(batch):
+        return list(masks)
+    if len(batch) == 1:
+        return [masks[0]] if masks is not None and len(masks) else [None]
+    contours = []
+    for item in batch:
+        contours.extend(_mask_contours(segmenter, [item]))
+    return contours
+
+
 def segment_holds(source: Path, detection: DetectionMap, models_dir: Path) -> WallMap:
     import torch
     from ultralytics.models.sam import Predictor
 
-    torch.set_num_threads(4)
+    if not detection.detections:
+        return WallMap(video=detection.video, holds=[])
+
+    torch.set_num_threads(1)
     segmenter = Predictor(
         overrides={
             "model": str(weight(models_dir, "mobile_sam.pt")),
             "task": "segment",
             "mode": "predict",
-            "imgsz": 1024,
+            "imgsz": 640,
             "device": "cpu",
             "verbose": False,
             "save": False,
@@ -145,21 +185,21 @@ def segment_holds(source: Path, detection: DetectionMap, models_dir: Path) -> Wa
                 frame = read_frame(cap, index)
             
             frame_hsv = cv2.cvtColor(frame, cv2.COLOR_BGR2HSV)
-            segmenter.set_image(frame)
+            try:
+                segmenter.set_image(frame)
+            except Exception as exc:
+                logger.warning("hold image embedding failed: %s", type(exc).__name__)
+                segmenter = None
             selected = [item for item in detection.detections if item.frame == index]
             
-            for offset in range(0, len(selected), 16):
-                batch = selected[offset:offset + 16]
-                result = segmenter(bboxes=[item.bbox_px for item in batch])[0]
-                
-                if result.masks is None or len(result.masks.xy) != len(batch):
-                    raise RuntimeError("SAM did not produce the requested masks")
-                
-                for item, contour in zip(batch, result.masks.xy, strict=True):
+            for offset in range(0, len(selected), 4):
+                batch = selected[offset:offset + 4]
+                contours = _mask_contours(segmenter, batch) if segmenter is not None else [None] * len(batch)
+                for item, contour in zip(batch, contours, strict=True):
                     hold = _segmented_hold(
                         hold_id=f"h{len(holds) + 1}",
                         detection=item,
-                        contour=contour,
+                        contour=contour if contour is not None and len(contour) >= 3 else _box_contour(item),
                         dimensions=dimensions,
                         frame_hsv=frame_hsv,
                     )
@@ -167,6 +207,7 @@ def segment_holds(source: Path, detection: DetectionMap, models_dir: Path) -> Wa
                     if hold is not None:
                         holds.append(hold)
             
-            segmenter.reset_image()
+            if segmenter is not None:
+                segmenter.reset_image()
     
     return WallMap(video=detection.video, holds=holds)

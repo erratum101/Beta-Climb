@@ -30,7 +30,14 @@ class CameraReference:
             return unknown
         
         pairs = cv2.BFMatcher(cv2.NORM_HAMMING).knnMatch(self.descriptors, descriptors, k=2)
-        matches = [first for first, second in pairs if first.distance < 0.75 * second.distance]
+        # У части точек находится только один сосед. Распаковка пары тогда обрывает весь этап зацепок.
+        matches = []
+        for pair in pairs:
+            if len(pair) < 2:
+                continue
+            first, second = pair
+            if first.distance < 0.75 * second.distance:
+                matches.append(first)
         
         if len(matches) < 12:
             return unknown

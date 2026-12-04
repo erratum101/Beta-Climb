@@ -2,6 +2,7 @@
 
 import asyncio
 import json
+import logging
 import sys
 from abc import ABC, abstractmethod
 from pathlib import Path
@@ -13,6 +14,9 @@ from service.models import VersionedArtifact
 from tasks.artifacts import StageInputs, save_analysis
 from tasks.settings import VideoStageTaskSettings
 from tasks.stage_task import StageRun, StageTask
+
+
+logger = logging.getLogger(__name__)
 
 
 class RejectedVideo(Exception):
@@ -47,28 +51,36 @@ class VideoStageTask(StageTask, ABC):
             await asyncio.to_thread(self._context.storage.download, self._video_key(run), source)
 
         # Native inference can block or terminate the interpreter. Isolate it from polling and lease renewal.
-        process = await asyncio.create_subprocess_exec(
-            sys.executable,
-            "-m",
-            "tasks.video_process",
-            type(self).__module__,
-            type(self).__name__,
-            str(source),
-            str(run.output),
-            str(self._context.settings.models_dir),
-            json.dumps({stage: str(path) for stage, path in run.inputs.items()}),
-        )
+        error_log = run.folder / "stage.log"
+        log = error_log.open("wb")
         try:
-            async with asyncio.timeout(self._settings.timeout):
-                code = await process.wait()
+            process = await asyncio.create_subprocess_exec(
+                sys.executable,
+                "-m",
+                "tasks.video_process",
+                type(self).__module__,
+                type(self).__name__,
+                str(source),
+                str(run.output),
+                str(self._context.settings.models_dir),
+                json.dumps({stage: str(path) for stage, path in run.inputs.items()}),
+                stderr=log,
+            )
+            try:
+                async with asyncio.timeout(self._settings.timeout):
+                    code = await process.wait()
+            finally:
+                if process.returncode is None:
+                    process.kill()
+                    await process.wait()
         finally:
-            if process.returncode is None:
-                process.kill()
-                await process.wait()
+            log.close()
         if code == 2:
             # The subprocess writes only a user-facing reason for a supported rejection here.
             raise RejectedVideo(run.output.with_suffix(".reason").read_text())
         if code != 0:
+            detail = error_log.read_text(errors="replace")[-1500:] if error_log.is_file() else ""
+            logger.error("stage=%s video=%s exit=%s %s", self.stage, run.task.video_id, code, detail)
             raise RuntimeError("video stage failed")
 
     async def _handle_error(self, task: Task, error: Exception) -> None:

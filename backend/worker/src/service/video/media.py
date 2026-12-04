@@ -199,6 +199,9 @@ def prepare_video(
     # 1801-й кадр при 30 к/с — признак, что исходник длиннее минуты.
     if encoded_duration > MAX_ATTEMPT_SEC + 0.02:
         raise VideoRejected(TOO_LONG)
+    # Следующие этапы ходят по номеру кадра. Фрагментированный mp4 для этого не годится.
+    if not _indexed_for_opencv(output) and not _repack_indexed(output):
+        raise VideoRejected("Не удалось прочитать кадры видео.")
 
     import cv2
 
@@ -318,6 +321,51 @@ def _transcode(command: list[str], output: Path) -> dict | None:
     if "+empty_moov" in command:
         return _remux(output) or info
     return info
+
+
+def _indexed_for_opencv(path: Path) -> bool:
+    """OpenCV может открыть ролик и перейти к последнему кадру."""
+    import cv2
+
+    cap = cv2.VideoCapture(str(path))
+    try:
+        if not cap.isOpened():
+            return False
+        count = int(cap.get(cv2.CAP_PROP_FRAME_COUNT) or 0)
+        fps = cap.get(cv2.CAP_PROP_FPS)
+        # Номер последнего кадра у OpenCV часто завышен, поэтому проверяем середину ролика.
+        if count < 1 or not math.isfinite(fps) or fps <= 0 or not cap.read()[0]:
+            return False
+        if count < 8:
+            return True
+        cap.set(cv2.CAP_PROP_POS_FRAMES, count // 2)
+        return bool(cap.read()[0])
+    finally:
+        cap.release()
+
+
+def _repack_indexed(output: Path) -> bool:
+    """Собирает обычный mp4, по которому следующие этапы могут перейти к любому кадру."""
+    temp = output.with_suffix(".seek.mp4")
+    temp.unlink(missing_ok=True)
+    command = [
+        "ffmpeg", "-nostdin", "-hide_banner", "-v", "error", "-y",
+        *CONTAINERS, "-i", str(output),
+        "-map", "0:v:0", "-an",
+        "-c:v", "libx264", "-preset", "veryfast", "-crf", "18",
+        "-pix_fmt", "yuv420p", "-movflags", "+faststart", "-f", "mp4", str(temp),
+    ]
+    try:
+        result = subprocess.run(command, capture_output=True, timeout=240)
+    except subprocess.TimeoutExpired:
+        temp.unlink(missing_ok=True)
+        return False
+    if result.returncode or not _indexed_for_opencv(temp):
+        logger.warning("prepare_video seekable repack failed: %s", result.stderr.decode(errors="replace")[-500:])
+        temp.unlink(missing_ok=True)
+        return False
+    temp.replace(output)
+    return True
 
 
 def _remux(output: Path) -> dict | None:
@@ -475,9 +523,14 @@ def video_info(cap: cv2.VideoCapture) -> DecodedVideoInfo:
     import cv2
 
     fps = cap.get(cv2.CAP_PROP_FPS)
-    count = int(cap.get(cv2.CAP_PROP_FRAME_COUNT))
+    count = int(cap.get(cv2.CAP_PROP_FRAME_COUNT) or 0)
+    # Нормализованный ролик всегда 30 к/с. Нулевой счётчик бывает у фрагментированного mp4.
+    if not math.isfinite(fps) or fps <= 0:
+        fps = 30.0
+    if count < 1:
+        count = _count_frames(cap)
     
-    if not math.isfinite(fps) or fps <= 0 or count < 1:
+    if count < 1:
         raise RuntimeError("Invalid normalized video metadata")
     
     return DecodedVideoInfo(
@@ -492,13 +545,33 @@ def video_info(cap: cv2.VideoCapture) -> DecodedVideoInfo:
 def read_frame(cap: cv2.VideoCapture, index: int) -> MatLike:
     import cv2
 
+    if index < 0:
+        raise RuntimeError(f"Could not decode normalized frame {index}")
     cap.set(cv2.CAP_PROP_POS_FRAMES, index)
     ok, frame = cap.read()
-    
-    if not ok:
-        raise RuntimeError(f"Could not decode normalized frame {index}")
+    # Переход по номеру кадра на части файлов не срабатывает, хотя последовательное чтение работает.
+    if not ok or int(cap.get(cv2.CAP_PROP_POS_FRAMES) or 0) < index:
+        cap.set(cv2.CAP_PROP_POS_FRAMES, 0)
+        frame = None
+        for _ in range(index + 1):
+            ok, frame = cap.read()
+            if not ok:
+                raise RuntimeError(f"Could not decode normalized frame {index}")
     
     return frame
+
+
+def _count_frames(cap: cv2.VideoCapture) -> int:
+    """Считает кадры чтением, не больше длины одной попытки."""
+    import cv2
+
+    position = cap.get(cv2.CAP_PROP_POS_FRAMES)
+    cap.set(cv2.CAP_PROP_POS_FRAMES, 0)
+    count = 0
+    while count < 1801 and cap.grab():
+        count += 1
+    cap.set(cv2.CAP_PROP_POS_FRAMES, position)
+    return count
 
 
 def weight(models_dir: Path, name: str) -> Path:

@@ -12,7 +12,8 @@ from service.analysis.episodes import find_episodes
 from service.analysis.models import ContactEvent, ContactObservations, ContactTrack
 from service.analysis.route import infer_route
 from service.video.camera import CameraReference
-from service.video.media import NORMALIZE, TOO_LONG, VideoRejected, attempt_span, transcode_command
+from service.video.holds import _mask_contours, color_sample
+from service.video.media import NORMALIZE, TOO_LONG, VideoRejected, attempt_span, capture, read_frame, transcode_command, video_info
 from service.video.models import (
     CameraAssessment,
     CameraState,
@@ -165,6 +166,43 @@ class VideoAnalysisTests(unittest.TestCase):
             self.assertFalse(events[0]["usableForAdvice"])
             self.assertTrue(any(e["type"] == "movementWindow" and e["usableForAdvice"] for e in events))
             self.assertEqual(len({e["id"] for e in events}), len(events))
+
+    def test_sparse_camera_matches_do_not_abort_hold_detection(self):
+        frame = np.zeros((80, 80, 3), dtype=np.uint8)
+        frame[10:14, 10:14] = 255
+        reference = CameraReference(frame)
+        self.assertEqual(reference.assess(frame).state, CameraState.UNVERIFIED)
+
+    def test_hold_mask_mismatch_keeps_a_box_for_every_detection(self):
+        class Segmenter:
+            def __call__(self, bboxes):
+                masks = type("Masks", (), {"xy": []})()
+                return [type("Result", (), {"masks": masks})()]
+
+        from service.video.models import DetectedHold
+
+        batch = [DetectedHold(bbox=(1, 2, 9, 8), confidence=0.8, frame=0)]
+        contours = _mask_contours(Segmenter(), batch)
+        self.assertEqual(contours, [None])
+        hsv = np.zeros((16, 16, 3), dtype=np.uint8)
+        self.assertEqual(color_sample(hsv, np.int32([[0, 0], [0, 0], [0, 0]])), ("unknown", 0.0))
+
+    def test_prepared_video_can_be_read_past_the_first_frame(self):
+        with tempfile.TemporaryDirectory() as root:
+            tmp = Path(root)
+            source, output = tmp / "source.mp4", tmp / "prepared.mp4"
+            subprocess.run(
+                ["ffmpeg", "-nostdin", "-v", "error", "-y", "-f", "lavfi", "-i",
+                 "testsrc=size=96x64:rate=30:duration=0.4", "-c:v", "libx264",
+                 "-pix_fmt", "yuv420p", str(source)],
+                check=True,
+            )
+            PrepareVideoTask.run(source, {}, output, tmp)
+            with capture(output) as cap:
+                info = video_info(cap)
+                frame = read_frame(cap, info.frame_count // 2)
+            self.assertEqual(len(frame.shape), 3)
+            self.assertGreater(info.frame_count, 1)
 
     def test_camera_quality_distinguishes_motion_and_missing_texture(self):
         frame = np.random.default_rng(2026).integers(0, 256, (300, 400, 3), dtype=np.uint8)
