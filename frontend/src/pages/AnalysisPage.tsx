@@ -3,7 +3,7 @@ import { Navigate, useNavigate, useParams } from 'react-router-dom'
 import { syncDocumentChrome } from '../app/session'
 import { AttemptStage } from '../features/analysis/AttemptStage'
 import { routeHolds } from '../features/analysis/routeOverlay'
-import { attemptMediaUrl, climbApi, type AnalysisMoment, type Attempt } from '../shared/api'
+import { climbApi, type AnalysisMoment, type Attempt } from '../shared/api'
 import '../features/analysis/review.css'
 
 const STRIP_FRAMES = 8
@@ -42,6 +42,40 @@ function seekVideo(video: HTMLVideoElement, time: number) {
   })
 }
 
+function paintedTime(at: number, origin: number, end: number) {
+  const limit = Math.max(origin, end - 0.001)
+  const time = Math.min(Math.max(origin, at), limit)
+  // The opening timestamp often stays blank until the decoder paints the next frame.
+  if (time <= origin + 0.001) return Math.min(origin + 1 / 30, limit)
+  return time
+}
+
+function knownDuration(video: HTMLVideoElement) {
+  const span = video.duration
+  if (Number.isFinite(span) && span > 0 && span < 1e6) return span
+  return 0
+}
+
+async function kickDecode(video: HTMLVideoElement) {
+  video.muted = true
+  video.defaultMuted = true
+  video.playsInline = true
+  let settle = false
+  const playback = video.play()
+  playback.then(() => { if (settle) video.pause() }).catch(() => undefined)
+  try {
+    await Promise.race([
+      playback,
+      new Promise<void>((resolve) => { window.setTimeout(resolve, 1500) }),
+    ])
+    await waitForPaint(video)
+  } catch {
+    /* a muted autoplay can still be blocked; seeking may decode the frame */
+  }
+  settle = true
+  video.pause()
+}
+
 function frameBlob(video: HTMLVideoElement): Promise<string | 'blocked' | null> {
   if (video.videoWidth < 2 || video.videoHeight < 2) return Promise.resolve(null)
   const canvas = document.createElement('canvas')
@@ -58,53 +92,35 @@ function frameBlob(video: HTMLVideoElement): Promise<string | 'blocked' | null> 
   return new Promise((resolve) => canvas.toBlob((blob) => resolve(blob ? URL.createObjectURL(blob) : null), 'image/jpeg', 0.72))
 }
 
-async function captureFilm(src: string, origin: number, span: number, alive: () => boolean, onFrame: (url: string) => void) {
-  const host = document.createElement('div')
-  host.style.cssText = 'position:fixed;left:0;top:0;width:1px;height:1px;overflow:hidden;opacity:0.02;pointer-events:none'
-  const video = document.createElement('video')
-  video.muted = true
-  video.defaultMuted = true
-  video.playsInline = true
-  video.preload = 'auto'
-  video.setAttribute('playsinline', '')
-  video.style.cssText = 'width:320px;height:180px'
-  if (new URL(src, window.location.href).origin !== window.location.origin) video.crossOrigin = 'anonymous'
-  host.appendChild(video)
-  document.body.appendChild(host)
-  try {
-    await new Promise<void>((resolve, reject) => {
-      const timer = window.setTimeout(() => reject(new Error('film')), 8000)
-      const ready = () => {
-        if (video.videoWidth < 2) return
-        window.clearTimeout(timer)
-        resolve()
-      }
-      video.onloadeddata = ready
-      video.onerror = () => {
-        window.clearTimeout(timer)
-        reject(new Error('film'))
-      }
-      video.src = src
-    })
-    if (!alive()) return false
-    for (let index = 0; index < STRIP_FRAMES; index += 1) {
-      if (!alive()) return false
-      const local = span * (index / Math.max(1, STRIP_FRAMES - 1))
-      const at = origin + Math.min(local, Math.max(0, span - 0.05))
-      await seekVideo(video, at)
-      if (!alive()) return false
-      const frame = await frameBlob(video)
-      if (frame === 'blocked') return false
-      if (frame) onFrame(frame)
-    }
-    return true
-  } catch {
-    return false
-  } finally {
-    video.removeAttribute('src')
-    video.load()
-    host.remove()
+function releaseUrls(urls: string[]) {
+  new Set(urls).forEach((url) => URL.revokeObjectURL(url))
+}
+
+async function shootStrip(video: HTMLVideoElement, origin: number, span: number, live: () => boolean) {
+  const end = origin + span
+  const frames: string[] = []
+  const fail = (blocked = false) => {
+    releaseUrls(frames)
+    return blocked ? 'blocked' as const : []
   }
+  for (let index = 0; index < STRIP_FRAMES; index += 1) {
+    if (!live()) return fail()
+    const local = span * (index / Math.max(1, STRIP_FRAMES - 1))
+    const at = origin + Math.min(local, Math.max(0, span - 0.05))
+    await seekVideo(video, paintedTime(at, origin, end))
+    if (!live()) return fail()
+    let frame = await frameBlob(video)
+    if (frame === null) {
+      await seekVideo(video, paintedTime(at, origin, end))
+      if (!live()) return fail()
+      frame = await frameBlob(video)
+    }
+    if (frame === 'blocked') return fail(true)
+    if (!frame) continue
+    frames.push(frame)
+  }
+  if (!live() || frames.length === 0) return fail()
+  return Array.from({ length: STRIP_FRAMES }, (_, index) => frames[Math.min(index, frames.length - 1)])
 }
 
 export function AnalysisPage() {
@@ -147,20 +163,30 @@ function Analysis({ attempt }: { attempt: Attempt }) {
   const initial = moments.find((moment) => moment.primary) ?? moments[0]
   const [selectedId, setSelectedId] = useState(initial?.id)
   const selected = moments.find((moment) => moment.id === selectedId)
-  const [time, setTime] = useState(initial?.timeSec ?? 0)
+  const [time, setTime] = useState(0)
   const [frames, setFrames] = useState<string[]>([])
-  const [showVideoFrames, setShowVideoFrames] = useState(false)
+  const [still, setStill] = useState('')
+  const [presented, setPresented] = useState(false)
+  const [reviewReady, setReviewReady] = useState(false)
+  const [liftCover, setLiftCover] = useState(false)
+  const [loadError, setLoadError] = useState('')
   const [showRoute, setShowRoute] = useState(false)
   const [mediaReady, setMediaReady] = useState(false)
   const route = routeHolds(attempt)
   const canShowRoute = route.holds.length > 0
   const videoRef = useRef<HTMLVideoElement>(null)
-  const seekTarget = useRef(time)
+  const seekTarget = useRef(0)
   const episodeEnd = useRef<number | null>(null)
-  const routeTime = useRef(time)
+  const routeTime = useRef(0)
+  const frameUrls = useRef<string[]>([])
+  const stillUrl = useRef('')
+  const prepareGen = useRef(0)
+  const preparing = useRef(false)
+  const reviewReadyRef = useRef(false)
   const duration = attempt.durationSec && attempt.durationSec > 0
     ? attempt.durationSec
     : Math.max(1, ...moments.map((moment) => moment.endSec))
+  const [filmSpan, setFilmSpan] = useState(duration)
 
   const origin = attempt.trimStartSec ?? 0
 
@@ -180,7 +206,10 @@ function Analysis({ attempt }: { attempt: Attempt }) {
     episodeEnd.current = moment.endSec
     seek(moment.timeSec)
     const player = videoRef.current
-    if (player) void player.play().catch(() => { episodeEnd.current = null })
+    if (player) {
+      player.muted = false
+      void player.play().catch(() => { episodeEnd.current = null })
+    }
   }
 
   function playbackTime(seconds: number) {
@@ -221,7 +250,6 @@ function Analysis({ attempt }: { attempt: Attempt }) {
 
   const advice = selected?.action || selected?.title
   const adviceIndex = selected ? moments.findIndex((moment) => moment.id === selected.id) + 1 : 0
-  const mediaSrc = attempt.mediaUrl || attemptMediaUrl(attempt.id)
 
   useEffect(() => {
     const root = document.documentElement
@@ -233,31 +261,134 @@ function Analysis({ attempt }: { attempt: Attempt }) {
     }
   }, [])
 
-  useEffect(() => {
-    if (!mediaSrc || duration <= 0) return
-    let alive = true
-    const urls: string[] = []
-    setFrames([])
-    setShowVideoFrames(false)
-    void captureFilm(mediaSrc, origin, duration, () => alive, (url) => {
-      if (!alive) {
-        URL.revokeObjectURL(url)
+  function clipSpan(video: HTMLVideoElement) {
+    if (attempt.trimEndSec != null && attempt.trimEndSec > origin) return attempt.trimEndSec - origin
+    if (attempt.durationSec && attempt.durationSec > 0) return attempt.durationSec
+    const full = knownDuration(video)
+    if (full > origin + 0.05) return full - origin
+    return duration > 0 ? duration : 0
+  }
+
+  function rememberStill(url: string) {
+    if (stillUrl.current && stillUrl.current !== url) URL.revokeObjectURL(stillUrl.current)
+    stillUrl.current = url
+    setStill(url)
+  }
+
+  function rememberFrames(urls: string[]) {
+    const previous = frameUrls.current
+    frameUrls.current = urls
+    setFrames(urls)
+    previous.forEach((url) => {
+      if (!urls.includes(url)) URL.revokeObjectURL(url)
+    })
+  }
+
+  async function prepareReview(video: HTMLVideoElement) {
+    if (reviewReadyRef.current || preparing.current) return
+    preparing.current = true
+    const gen = ++prepareGen.current
+    const live = () => gen === prepareGen.current && video.isConnected
+    setLiftCover(false)
+    setLoadError('')
+    try {
+      await kickDecode(video)
+      if (!live()) return
+      let span = clipSpan(video)
+      if (span <= 0) {
+        await new Promise<void>((resolve) => {
+          const timer = window.setTimeout(finish, 1200)
+          function finish() {
+            window.clearTimeout(timer)
+            video.removeEventListener('durationchange', finish)
+            resolve()
+          }
+          video.addEventListener('durationchange', finish)
+        })
+        span = clipSpan(video)
+      }
+      if (!live()) return
+      if (span <= 0) {
+        setLoadError('Не удалось прочитать видео.')
         return
       }
-      urls.push(url)
-      setFrames(urls.slice())
-    }).then((painted) => {
-      if (alive && !painted && urls.length === 0) setShowVideoFrames(true)
-    })
-    return () => {
-      alive = false
-      urls.forEach((url) => URL.revokeObjectURL(url))
+      const end = origin + span
+      await seekVideo(video, paintedTime(origin, origin, end))
+      if (!live()) return
+      const poster = await frameBlob(video)
+      if (typeof poster === 'string' && live()) rememberStill(poster)
+      let shot = await shootStrip(video, origin, span, live)
+      if (!live()) {
+        if (Array.isArray(shot)) releaseUrls(shot)
+        return
+      }
+      if (shot === 'blocked' || shot.length === 0) {
+        // iOS skips frames while an opaque loader covers the preview.
+        setLiftCover(true)
+        await new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())))
+        if (!live()) return
+        await kickDecode(video)
+        if (!live()) return
+        shot = await shootStrip(video, origin, span, live)
+        if (live()) setLiftCover(false)
+      }
+      if (!live()) {
+        if (Array.isArray(shot)) releaseUrls(shot)
+        return
+      }
+      if (!Array.isArray(shot) || shot.length < STRIP_FRAMES) {
+        if (Array.isArray(shot)) releaseUrls(shot)
+        video.pause()
+        setLoadError('Не удалось прочитать видео.')
+        return
+      }
+      video.pause()
+      await seekVideo(video, paintedTime(origin, origin, end))
+      if (!live()) {
+        releaseUrls(shot)
+        return
+      }
+      if (!video.paused) video.pause()
+      const local = Math.max(0, (Number.isFinite(video.currentTime) ? video.currentTime : origin) - origin)
+      seekTarget.current = local
+      setTime(local)
+      setFilmSpan(span)
+      rememberFrames(shot)
+      setPresented(video.videoWidth >= 2 && video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA)
+      reviewReadyRef.current = true
+      setReviewReady(true)
+    } catch {
+      if (live()) setLoadError('Не удалось прочитать видео.')
+    } finally {
+      if (gen === prepareGen.current) preparing.current = false
     }
-  }, [mediaSrc, origin, duration])
+  }
 
-  const markLeft = selected && duration > 0 ? (selected.startSec / duration) * 100 : 0
-  const markWidth = selected && duration > 0
-    ? Math.max(1.5, ((selected.endSec - selected.startSec) / duration) * 100)
+  useEffect(() => {
+    const video = videoRef.current
+    if (!video) return
+    const fail = () => {
+      if (reviewReadyRef.current) return
+      prepareGen.current += 1
+      preparing.current = false
+      setLiftCover(false)
+      setLoadError('Не удалось прочитать видео.')
+    }
+    if (video.error) fail()
+    video.addEventListener('error', fail)
+    return () => video.removeEventListener('error', fail)
+  }, [])
+
+  useEffect(() => () => {
+    prepareGen.current += 1
+    releaseUrls(frameUrls.current)
+    frameUrls.current = []
+    if (stillUrl.current) URL.revokeObjectURL(stillUrl.current)
+  }, [])
+
+  const markLeft = selected && filmSpan > 0 ? (selected.startSec / filmSpan) * 100 : 0
+  const markWidth = selected && filmSpan > 0
+    ? Math.max(1.5, ((selected.endSec - selected.startSec) / filmSpan) * 100)
     : 0
 
   return (
@@ -272,17 +403,26 @@ function Analysis({ attempt }: { attempt: Attempt }) {
             <span className="flow-route-mark" aria-hidden="true" />
           </button>
         )}
+        {reviewReady ? (
         <button type="button" className="flow-close" aria-label="Закрыть" onClick={() => navigate('/climbs')}>
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden="true">
             <path d="M6 6l12 12M18 6L6 18" />
           </svg>
         </button>
+        ) : null}
         <AttemptStage attempt={attempt} videoRef={videoRef} episodeEnd={episodeEnd} time={time}
-          fit="cover" showRoute={showRoute} onTime={playbackTime} onResume={() => setShowRoute(false)} onScrub={scrub}
+          fit="cover" showRoute={showRoute} muted playbackEnabled={reviewReady}
+          still={presented ? '' : still}
+          onTime={(seconds) => { if (reviewReadyRef.current) playbackTime(seconds) }}
+          onResume={() => setShowRoute(false)} onScrub={scrub}
           onMediaReady={(ready) => {
             setMediaReady(ready)
-            if (ready) seek(seekTarget.current)
-            else setShowRoute(false)
+            if (!ready) {
+              setShowRoute(false)
+              return
+            }
+            const video = videoRef.current
+            if (video) void prepareReview(video)
           }}>
           {null}
         </AttemptStage>
@@ -291,45 +431,54 @@ function Analysis({ attempt }: { attempt: Attempt }) {
         {advice ? `${adviceIndex}. ${advice}` : 'На этой записи не удалось выделить совет.'}
       </p>
       <div className="flow-trimbar">
-        <button type="button" className="flow-round" aria-label="Предыдущий совет" disabled={!moments.length} onClick={() => stepMoment(-1)}>
+        <button type="button" className="flow-round" aria-label="Предыдущий совет" disabled={!reviewReady || !moments.length} onClick={() => stepMoment(-1)}>
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden="true">
             <path d="M14 6l-6 6 6 6" />
           </svg>
         </button>
         <div className="flow-film">
-          {frames.length > 0 ? (
-            <div className="flow-film-frames" aria-hidden="true">
-              {frames.map((src) => <img key={src} src={src} alt="" />)}
-            </div>
-          ) : showVideoFrames && mediaSrc ? (
-            <div className="flow-film-frames" aria-hidden="true">
-              {Array.from({ length: STRIP_FRAMES }, (_, index) => {
-                const local = duration * (index / Math.max(1, STRIP_FRAMES - 1))
-                const at = origin + Math.min(local, Math.max(0, duration - 0.05))
-                return <video key={at} src={`${mediaSrc.split('#')[0]}#t=${at.toFixed(3)}`} muted playsInline preload="auto" />
-              })}
-            </div>
-          ) : null}
-          {selected && duration > 0 ? (
+          <div className="flow-film-frames" aria-hidden="true">
+            {frames.length > 0
+              ? frames.map((src, index) => <img key={`${src}-${index}`} src={src} alt="" />)
+              : Array.from({ length: STRIP_FRAMES }, (_, index) => <span key={index} />)}
+          </div>
+          {selected && filmSpan > 0 ? (
             <div className="flow-film-window" style={{ left: `${markLeft}%`, width: `${markWidth}%` }} />
           ) : null}
-          <div className="flow-film-playhead" style={{ left: `${duration > 0 ? Math.min(100, (time / duration) * 100) : 0}%` }} />
+          <div className="flow-film-playhead" style={{ left: `${filmSpan > 0 ? Math.min(100, (time / filmSpan) * 100) : 0}%` }} />
           <input
             type="range"
             min={0}
-            max={duration}
+            max={filmSpan}
             step={0.1}
-            value={Math.min(time, duration)}
+            value={Math.min(time, filmSpan)}
+            disabled={!reviewReady}
             aria-label="Позиция видео"
             onChange={(event) => scrub(event.currentTarget.valueAsNumber)}
           />
         </div>
-        <button type="button" className="flow-round" aria-label="Следующий совет" disabled={!moments.length} onClick={() => stepMoment(1)}>
+        <button type="button" className="flow-round" aria-label="Следующий совет" disabled={!reviewReady || !moments.length} onClick={() => stepMoment(1)}>
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden="true">
             <path d="M10 6l6 6-6 6" />
           </svg>
         </button>
       </div>
+      {reviewReady ? null : (
+        <div className={liftCover ? 'flow-edit-cover is-clear' : 'flow-edit-cover'} role="status" aria-live="polite">
+          <button type="button" className="flow-close" aria-label="Закрыть" onClick={() => navigate('/climbs')}>
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden="true">
+              <path d="M6 6l12 12M18 6L6 18" />
+            </svg>
+          </button>
+          {loadError ? <p role="alert">{loadError}</p> : <span className="flow-edit-spinner" aria-label="Загружаем кадры" />}
+          {loadError ? (
+            <button type="button" className="btn btn-light" onClick={() => {
+              const video = videoRef.current
+              if (video) void prepareReview(video)
+            }}>Попробовать снова</button>
+          ) : null}
+        </div>
+      )}
     </main>
   )
 }

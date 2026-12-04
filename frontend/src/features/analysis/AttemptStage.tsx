@@ -21,6 +21,9 @@ interface AttemptStageProps {
   onScrub: (seconds: number) => void
   fit?: 'cover' | 'contain'
   showRoute?: boolean
+  muted?: boolean
+  playbackEnabled?: boolean
+  still?: string
   children: ReactNode
 }
 
@@ -31,7 +34,7 @@ function holdShape(hold: RouteHold, width: number, height: number) {
   return <polygon key={hold.id} className="review-route-hold" points={points} />
 }
 
-export function AttemptStage({ attempt, videoRef, episodeEnd, time, onTime, onMediaReady, onResume, onScrub, fit = 'contain', showRoute = false, children }: AttemptStageProps) {
+export function AttemptStage({ attempt, videoRef, episodeEnd, time, onTime, onMediaReady, onResume, onScrub, fit = 'contain', showRoute = false, muted = false, playbackEnabled = true, still = '', children }: AttemptStageProps) {
   const { workspaceRef, buttonRef, expanded, toggleFullscreen } = useReviewFullscreen()
   const [size, setSize] = useState({ width: 0, height: 0 })
   const [duration, setDuration] = useState(attempt.durationSec)
@@ -79,9 +82,15 @@ export function AttemptStage({ attempt, videoRef, episodeEnd, time, onTime, onMe
 
   function togglePlayback() {
     const video = videoRef.current
-    if (!video) return
+    if (!video || !playbackEnabled) return
     if (!video.paused) video.pause()
-    else void video.play().catch(() => setPlaying(false))
+    else {
+      video.muted = false
+      void video.play().catch(() => {
+        video.muted = true
+        return video.play()
+      }).catch(() => setPlaying(false))
+    }
   }
 
   return (
@@ -91,13 +100,11 @@ export function AttemptStage({ attempt, videoRef, episodeEnd, time, onTime, onMe
       <div className="review-media">
         <div className="review-picture">
           <video ref={videoRef} src={attempt.mediaUrl || attemptMediaUrl(attempt.id)}
-            playsInline preload="metadata" aria-label={attempt.fileName}
+            muted={muted} playsInline preload="auto" aria-label={attempt.fileName}
             onLoadedMetadata={({ currentTarget: video }) => {
               setSize({ width: video.videoWidth, height: video.videoHeight })
-              if (trimEnd != null) {
-                setDuration(Math.max(0.1, trimEnd - origin))
-                if (video.currentTime < origin) video.currentTime = origin
-              } else if (Number.isFinite(video.duration)) setDuration(video.duration)
+              if (trimEnd != null) setDuration(Math.max(0.1, trimEnd - origin))
+              else if (Number.isFinite(video.duration)) setDuration(video.duration)
               setError(false)
               onMediaReady(true)
             }}
@@ -120,6 +127,7 @@ export function AttemptStage({ attempt, videoRef, episodeEnd, time, onTime, onMe
               onMediaReady(false)
             }}
             onError={() => { setPlaying(false); setError(true); onMediaReady(false) }} />
+          {still ? <img className="flow-stage-still" src={still} alt="" /> : null}
           {ready && showRoute && route.holds.length > 0 && (
             <svg className="review-masks review-route-map" viewBox={`0 0 ${size.width} ${size.height}`}
               preserveAspectRatio={fit === 'cover' ? 'xMidYMid slice' : 'xMidYMid meet'}

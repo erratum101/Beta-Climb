@@ -254,6 +254,15 @@ html.is-night .review-screen {
   flex-direction: column;
 }
 
+.flow-analysis .review-workspace {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
+  padding: 0;
+  height: 100%;
+}
+
 .flow-analysis .review-workspace,
 .flow-analysis .review-media,
 .flow-analysis .review-picture {
@@ -264,6 +273,12 @@ html.is-night .review-screen {
   background: transparent;
 }
 
+.flow-analysis .review-workspace .review-media,
+.flow-analysis .review-workspace .review-picture {
+  width: 100%;
+  height: 100%;
+}
+
 .flow-analysis .review-picture video { object-fit: cover; }
 .flow-analysis .review-controls { display: none; }
 
@@ -271,7 +286,7 @@ html.is-night .review-screen {
   position: absolute;
   top: calc(10px + env(safe-area-inset-top));
   right: 12px;
-  z-index: 3;
+  z-index: 7;
   display: grid;
   place-items: center;
   width: 54px;
@@ -285,6 +300,11 @@ html.is-night .review-screen {
 .flow-analysis .flow-route-toggle {
   right: auto;
   left: 12px;
+  z-index: 3;
+}
+
+.flow-analysis .flow-edit-cover .flow-close {
+  pointer-events: auto;
 }
 
 .flow-analysis .flow-route-toggle:disabled { opacity: 0.45; }
