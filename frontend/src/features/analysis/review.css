@@ -290,11 +290,11 @@ html.is-night .review-screen {
 .flow-analysis .flow-route-toggle:disabled { opacity: 0.45; }
 
 .flow-route-mark {
-  width: 30px;
-  height: 30px;
+  width: 32px;
+  height: 32px;
   background: currentColor;
-  -webkit-mask: url("/logo.svg") center / contain no-repeat;
-  mask: url("/logo.svg") center / contain no-repeat;
+  -webkit-mask: url("/male-climbing-icon.svg") center / contain no-repeat;
+  mask: url("/male-climbing-icon.svg") center / contain no-repeat;
 }
 
 .flow-analysis .flow-route-toggle[aria-pressed='false']::after {
