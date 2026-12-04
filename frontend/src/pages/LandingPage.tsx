@@ -23,14 +23,17 @@ const INSTALL_PAGES = {
       {
         title: 'Нажмите меню ⋮ справа вверху',
         text: 'Три точки в углу Chrome открывают действия со страницей.',
+        shot: 'androidMenu',
       },
       {
         title: 'Выберите «Добавить на главный экран» или «Установить приложение»',
         text: 'Chrome может назвать пункт по-разному. Оба варианта ставят иконку Beta Climb.',
+        shot: 'androidInstall',
       },
       {
         title: 'Подтвердите — иконка появится на экране',
         text: 'Нажмите «Добавить» или «Установить». С иконки сразу откроется приложение.',
+        shot: 'androidAdd',
       },
     ],
     ios: [
@@ -64,14 +67,17 @@ const INSTALL_PAGES = {
       {
         title: 'Tap the ⋮ menu at the top right',
         text: 'The three dots in the corner of Chrome open actions for this page.',
+        shot: 'androidMenu',
       },
       {
         title: 'Choose “Add to Home screen” or “Install app”',
         text: 'Chrome may name the item differently. Both put the Beta Climb icon on your screen.',
+        shot: 'androidInstall',
       },
       {
         title: 'Confirm — the icon appears on your screen',
         text: 'Tap Add or Install. The icon opens the app right away.',
+        shot: 'androidAdd',
       },
     ],
     ios: [
@@ -100,13 +106,13 @@ const INSTALL_PAGES = {
 
 type GuideId = keyof (typeof INSTALL_PAGES)['ru']
 type InstallPage = (typeof INSTALL_PAGES)['ru'][GuideId][number] | (typeof INSTALL_PAGES)['en'][GuideId][number]
-type AppleShot = 'share' | 'menu' | 'add'
+type InstallShot = 'share' | 'menu' | 'add' | 'androidMenu' | 'androidInstall' | 'androidAdd'
 
-function pageShot(page: InstallPage): AppleShot | null {
+function pageShot(page: InstallPage): InstallShot | null {
   return 'shot' in page ? page.shot : null
 }
 
-function AppleStepShot({ kind }: { kind: AppleShot }) {
+function InstallStepShot({ kind }: { kind: InstallShot }) {
   if (kind === 'share') {
     return (
       <figure className="apple-step-shot is-share">
@@ -119,6 +125,27 @@ function AppleStepShot({ kind }: { kind: AppleShot }) {
       <figure className="apple-step-shot is-menu">
         <img className="is-light" src="/add%20to%20home%20screen%20light.webp" alt="" />
         <img className="is-dark" src="/add%20to%20home%20screen%20darck.webp" alt="" />
+      </figure>
+    )
+  }
+  if (kind === 'androidMenu') {
+    return (
+      <figure className="apple-step-shot is-android-menu">
+        <img src="/three%20dots.png" alt="" />
+      </figure>
+    )
+  }
+  if (kind === 'androidInstall') {
+    return (
+      <figure className="apple-step-shot is-android-install">
+        <img src="/install%20android%20png.png" alt="" />
+      </figure>
+    )
+  }
+  if (kind === 'androidAdd') {
+    return (
+      <figure className="apple-step-shot is-android-add">
+        <img src="/add%20to%20home%20screen%20%20android.png" alt="" />
       </figure>
     )
   }
@@ -561,7 +588,7 @@ function InstallStep({
       aria-labelledby={anchor ? 'install-title' : undefined}
     >
       <div className={pageClass}>
-        {shot && shotLeft ? <AppleStepShot kind={shot} /> : null}
+        {shot && shotLeft ? <InstallStepShot kind={shot} /> : null}
         <div className="install-page-copy">
           <LandingFloat
             as="h3"
@@ -580,7 +607,7 @@ function InstallStep({
             {page.text}
           </LandingFloat>
         </div>
-        {shot && !shotLeft ? <AppleStepShot kind={shot} /> : null}
+        {shot && !shotLeft ? <InstallStepShot kind={shot} /> : null}
         {showQr ? <SiteQr /> : null}
       </div>
     </article>

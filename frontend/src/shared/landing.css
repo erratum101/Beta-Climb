@@ -1307,6 +1307,10 @@ html:not(.is-night) .screen.landing:not(.is-desktop).is-lowered:not(.is-closing)
   object-fit: contain;
 }
 
+.apple-step-shot.is-android-menu img {
+  width: clamp(84px, 12vw, 132px);
+}
+
 html.is-night .apple-step-shot img.is-light,
 html:not(.is-night) .apple-step-shot img.is-dark {
   display: none;
