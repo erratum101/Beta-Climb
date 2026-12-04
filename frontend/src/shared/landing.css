@@ -66,6 +66,7 @@ html.is-landing #root {
 
 html.is-landing {
   --landing-overhang: 200px;
+  overflow-anchor: none;
 }
 
 /* Safari paints the strip under its bottom bar with the colour of the root
@@ -75,9 +76,16 @@ html.is-landing {
   transition: background-color var(--theme-fade) var(--ease-in-out);
 }
 
+/* Don't use overflow:hidden here. It throws away the opening scroll, so the
+   video would jump after the loader starts to leave. The loader covers the
+   screen; touch-action keeps a finger from moving the page underneath. */
 html.is-landing:has(.landing.is-intro),
 html.is-landing:has(.landing.is-intro) body {
-  overflow: hidden;
+  touch-action: none;
+}
+
+html.is-landing:has(.landing.is-intro) .site-intro {
+  touch-action: manipulation;
 }
 
 
@@ -1316,16 +1324,21 @@ html:not(.is-night) .apple-step-shot img.is-dark {
   position: absolute;
   inset: 0;
   z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   width: 100%;
   height: 100%;
   margin: 0;
   pointer-events: none;
 }
 
+/* The flight box changes shape. The phone inside it keeps the frame's own ratio. */
 .install-shot-morph .is-morph-phone .how-phone-stage {
-  width: 100%;
-  height: 100%;
-  aspect-ratio: auto;
+  flex: none;
+  max-width: 100%;
+  max-height: 100%;
+  aspect-ratio: 332 / 677;
   filter: none;
 }
 
@@ -1342,7 +1355,7 @@ html:not(.is-night) .apple-step-shot img.is-dark {
   -webkit-backface-visibility: hidden;
 }
 
-.install-shot-morph img {
+.install-shot-morph > img {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -2909,8 +2922,7 @@ html.is-night .how-copy h2 em {
 .how-phone-stage {
   position: relative;
   width: 100%;
-  aspect-ratio: 1287 / 2372;
-  filter: drop-shadow(0 24px 40px rgba(0, 0, 0, 0.32));
+  aspect-ratio: 332 / 677;
 }
 
 .how-phone-frame,
@@ -2930,12 +2942,12 @@ html.is-night .how-copy h2 em {
 
 .how-phone-shot {
   z-index: 0;
-  left: 15.8516%;
-  top: 5.7336%;
-  width: 68.3761%;
-  height: 81.7454%;
+  left: calc(18 / 332 * 100%);
+  top: calc(17 / 677 * 100%);
+  width: calc(295 / 332 * 100%);
+  height: calc(643 / 677 * 100%);
   object-fit: cover;
-  border-radius: 6.82% / 3.09%;
+  border-radius: calc(46 / 295 * 100%) / calc(46 / 643 * 100%);
 }
 
 @media (max-width: 759px) {

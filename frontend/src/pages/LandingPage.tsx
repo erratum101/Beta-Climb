@@ -874,6 +874,15 @@ function landingOverhang() {
   return parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--landing-overhang')) || 0
 }
 
+/** One scroller only. Writing both the document and the body makes iOS jump the other way. */
+function scrollLandingPage(top: number) {
+  const scroller = document.scrollingElement ?? document.documentElement
+  if (scroller.scrollHeight < top + window.innerHeight) return false
+  if (Math.abs(scroller.scrollTop - top) <= 1) return true
+  scroller.scrollTop = top
+  return Math.abs(scroller.scrollTop - top) <= 1
+}
+
 /** On phones the document scrolls so Safari can show the page through its toolbars.
     The same overhang sits below the last page, under Safari's bottom bar. */
 function landingView(el: HTMLElement, page: boolean) {
@@ -885,8 +894,11 @@ function landingView(el: HTMLElement, page: boolean) {
     target: (page ? window : el) as EventTarget,
     top: () => (page ? window.scrollY : el.scrollTop),
     setTop: (value: number) => {
-      if (page) window.scrollTo({ top: value, behavior: 'instant' })
-      else el.scrollTop = value
+      if (!page) {
+        el.scrollTop = value
+        return
+      }
+      scrollLandingPage(value)
     },
     height,
     max: () => (page ? document.documentElement.scrollHeight - overhang : el.scrollHeight) - height(),
@@ -935,6 +947,9 @@ function visibleShot(figure: HTMLElement) {
   return [...figure.querySelectorAll('img')].find((img) => getComputedStyle(img).display !== 'none') ?? null
 }
 
+/** Natural size of the how-it-works phone frame. */
+const PHONE_FRAME_RATIO = 332 / 677
+
 function elementBox(node: HTMLElement): ShotBox | null {
   const box = node.getBoundingClientRect()
   if (box.width < 2 || box.height < 2) return null
@@ -944,11 +959,12 @@ function elementBox(node: HTMLElement): ShotBox | null {
 /**
  * While a page turn moves between two install screenshots, one copy leaves the
  * settled slot of the old picture, arcs to the settled slot of the new one,
- * and crossfades into it. The last picture arcs into the how-it-works phone
- * slot and becomes that phone on the way. The real phone stays hidden until
- * the flight lands, so it is not already sitting there. The picture tips a few
- * degrees downhill, then stands back up. The scroll position is already eased
- * by the page turn.
+ * and crossfades into it. The last picture uses that same flight both ways
+ * with the how-it-works phone: the whole phone, frame and screen together,
+ * is the other picture. The real phone stays hidden until the flight lands,
+ * so it is not already sitting there. The picture tips a few degrees
+ * downhill, then stands back up. The scroll position is already eased by the
+ * page turn.
  */
 function InstallShotMorph({
   scrollRef,
@@ -1142,7 +1158,22 @@ function InstallShotMorph({
             phoneCopy = copy
           }
         }
-        if (phoneCopy) phoneCopy.style.opacity = String(fade)
+        if (phoneCopy) {
+          phoneCopy.style.opacity = String(fade)
+          fromImg.style.opacity = String(1 - fade)
+          const stage = phoneCopy.querySelector<HTMLElement>('.how-phone-stage')
+          if (stage) {
+            const fitted =
+              w / h > PHONE_FRAME_RATIO
+                ? { width: h * PHONE_FRAME_RATIO, height: h }
+                : { width: w, height: w / PHONE_FRAME_RATIO }
+            stage.style.width = `${fitted.width}px`
+            stage.style.height = `${fitted.height}px`
+          }
+          phoneCopy.querySelectorAll<HTMLElement>('.how-phone-shot').forEach((shot, index) => {
+            shot.style.opacity = index === 0 ? '1' : '0'
+          })
+        }
         phone.classList.add('is-shot-ghost')
         ghosts.add(phone)
       } else {
@@ -1216,14 +1247,16 @@ export function LandingPage({ mode }: { mode: 'mobile' | 'desktop' }) {
   useLayoutEffect(() => {
     if (mode !== 'mobile') return
     const root = document.documentElement
+    const previousRestoration = history.scrollRestoration
+    history.scrollRestoration = 'manual'
     root.classList.add('is-landing')
-    window.scrollTo(0, landingOverhang())
     if (!root.classList.contains('is-landing-menu')) {
       document.querySelectorAll('meta[name="theme-color"], meta[name="color-scheme"]').forEach((node) => node.remove())
     }
     syncStatusChrome()
     return () => {
       root.classList.remove('is-landing')
+      history.scrollRestoration = previousRestoration
       window.scrollTo(0, 0)
       document.querySelectorAll('meta[name="theme-color"], meta[name="color-scheme"]').forEach((node) => node.remove())
       syncStatusChrome()
@@ -1237,6 +1270,30 @@ export function LandingPage({ mode }: { mode: 'mobile' | 'desktop' }) {
   const glideRef = useRef<(top: number) => void>(() => {})
   const [intro, setIntro] = useState(shouldPlayIntro)
   const [shown, setShown] = useState(() => !shouldPlayIntro())
+
+  // Park on the overhang before the loader leaves, and keep that spot while it
+  // still covers the screen. A settle during load used to pull the page back
+  // down, so the headline landed at the bottom every other visit.
+  useLayoutEffect(() => {
+    if (mode !== 'mobile') return
+    const place = () => {
+      const top = landingOverhang()
+      if (top <= 0) return false
+      scrollPinRef.current = top
+      return scrollLandingPage(top)
+    }
+    if (intro && !shown) scrollLockRef.current = Number.POSITIVE_INFINITY
+    else if (scrollLockRef.current === Number.POSITIVE_INFINITY) scrollLockRef.current = 0
+    place()
+    if (!intro || shown) return
+    let raf = 0
+    const tick = () => {
+      place()
+      raf = requestAnimationFrame(tick)
+    }
+    raf = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(raf)
+  }, [mode, intro, shown])
   const [videoReady, setVideoReady] = useState(false)
   const [active, setActive] = useState<SectionId>('home')
   const [guidePlatform, setGuidePlatform] = useState<GuideId>(readPhonePlatform)
@@ -1416,6 +1473,13 @@ export function LandingPage({ mode }: { mode: 'mobile' | 'desktop' }) {
       const aligned = Math.abs(y - here) <= 8
 
       if (delta > 0) {
+        // Opened above the hero: the first move lands on the headline, it does
+        // not skip ahead to the next screen.
+        if (y < here - 2) {
+          snapTo(here)
+          spendGesture()
+          return true
+        }
         if (next == null || here >= max - 2 || next - y <= 2) return false
         snapTo(next)
         spendGesture()
