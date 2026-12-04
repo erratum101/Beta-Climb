@@ -3,33 +3,36 @@ import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from
 const STEPS = {
   ru: [
     {
-      title: 'Сними попытку',
-      text: 'Поставь камеру неподвижно и сними трассу целиком. Один человек, чёткая картинка, цвета зацепов различимы.',
+      title: 'Установите приложение',
+      text: 'Добавьте Beta Climb на главный экран из браузера. С иконки сразу откроется приложение.',
     },
     {
-      title: 'Получи разбор',
+      title: 'Запишите видео',
+      text: 'Поставьте камеру неподвижно и снимите трассу целиком. Один человек, чёткая картинка, цвета зацепов различимы.',
+    },
+    {
+      title: 'Получи рекомендации',
       text: 'Beta Climb находит зацепки, следит за руками, ногами и корпусом и отмечает моменты, где пролаз можно сделать лучше.',
-    },
-    {
-      title: 'Сравни пролазы',
-      text: 'Поставь две попытки рядом и смотри, что изменилось: темп, позиция и место, где сорвался.',
     },
   ],
   en: [
     {
-      title: 'Record the attempt',
+      title: 'Install the app',
+      text: 'Add Beta Climb to your home screen from the browser. The icon opens the app right away.',
+    },
+    {
+      title: 'Record a video',
       text: 'Keep the camera still and frame the whole route. One climber, a clear picture, holds you can tell apart.',
     },
     {
-      title: 'Get the breakdown',
+      title: 'Get recommendations',
       text: 'Beta Climb finds the holds, follows hands, feet and body, and marks the moments you can climb better.',
-    },
-    {
-      title: 'Compare attempts',
-      text: 'Put two tries side by side and see what changed: pace, position, and where you came off.',
     },
   ],
 } as const
+
+const PHONE_FRAME = '/iPhone%2014%20Pro%20Max.png'
+const PHONE_SCREENS = ['/home.png', '/vid_record.png', '/analres.png'] as const
 
 function stepOpen(progress: number, index: number) {
   return 1 - Math.min(1, Math.abs(progress - index))
@@ -150,70 +153,6 @@ function HowSlide({
   )
 }
 
-function RecordScreen({ russian }: { russian: boolean }) {
-  return (
-    <div className="how-screen is-record">
-      <span className="how-screen-chip">{russian ? 'Трасса' : 'Route'}</span>
-      <span className="how-hold is-a" />
-      <span className="how-hold is-b" />
-      <span className="how-hold is-c" />
-      <span className="how-hold is-d" />
-      <span className="how-rec">
-        <span />
-        {russian ? 'Запись' : 'Record'}
-      </span>
-    </div>
-  )
-}
-
-function ReviewScreen({ russian }: { russian: boolean }) {
-  const rows = russian
-    ? [
-        ['Зацепки', '12'],
-        ['Корпус', '0:08'],
-        ['Срыв', '0:14'],
-      ]
-    : [
-        ['Holds', '12'],
-        ['Body', '0:08'],
-        ['Slip', '0:14'],
-      ]
-  return (
-    <div className="how-screen is-review">
-      <p>{russian ? 'Разбор' : 'Breakdown'}</p>
-      <ul>
-        {rows.map(([label, value]) => (
-          <li key={label}>
-            <span />
-            <strong>{label}</strong>
-            <em>{value}</em>
-          </li>
-        ))}
-      </ul>
-      <span className="how-timeline" />
-    </div>
-  )
-}
-
-function CompareScreen({ russian }: { russian: boolean }) {
-  return (
-    <div className="how-screen is-compare">
-      <p>{russian ? 'Сравнение' : 'Compare'}</p>
-      <div>
-        <span>1</span>
-        <strong>18.4</strong>
-        <em>{russian ? 'сек' : 'sec'}</em>
-      </div>
-      <div className="is-better">
-        <span>2</span>
-        <strong>14.2</strong>
-        <em>{russian ? 'сек' : 'sec'}</em>
-      </div>
-      <small>{russian ? 'на 4.2 сек быстрее' : '4.2 sec faster'}</small>
-    </div>
-  )
-}
-
 export function HowWorks({
   russian,
   pageScroll,
@@ -299,19 +238,17 @@ export function HowWorks({
           />
         </div>
         <div className="how-phone" aria-hidden="true">
-          <div className="how-phone-bezel">
-            <span className="how-phone-notch" />
-            <div className="how-phone-glass">
-              <div style={{ opacity: stepOpen(progress, 0) }}>
-                <RecordScreen russian={russian} />
-              </div>
-              <div style={{ opacity: stepOpen(progress, 1) }}>
-                <ReviewScreen russian={russian} />
-              </div>
-              <div style={{ opacity: stepOpen(progress, 2) }}>
-                <CompareScreen russian={russian} />
-              </div>
-            </div>
+          <div className="how-phone-stage">
+            {PHONE_SCREENS.map((src, index) => (
+              <img
+                key={src}
+                className="how-phone-shot"
+                src={src}
+                alt=""
+                style={{ opacity: stepOpen(progress, index) }}
+              />
+            ))}
+            <img className="how-phone-frame" src={PHONE_FRAME} alt="" />
           </div>
         </div>
       </div>

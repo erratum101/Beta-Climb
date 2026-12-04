@@ -243,10 +243,19 @@ html.is-night .review-screen {
 }
 
 .flow-analysis {
+  --flow-status: max(54px, env(safe-area-inset-top, 0px));
   position: relative;
   height: 100%;
   min-height: 0;
   overflow: hidden;
+}
+
+.flow-analysis.flow-edit {
+  padding-top: var(--flow-status);
+}
+
+html:has(.flow-edit):has(.flow-analysis) {
+  --chrome: var(--bg-secondary);
 }
 
 .flow-analysis .flow-stage {
@@ -279,12 +288,18 @@ html.is-night .review-screen {
   height: 100%;
 }
 
-.flow-analysis .review-picture video { object-fit: cover; }
+.flow-analysis .flow-stage video,
+.flow-analysis .flow-stage-still,
+.flow-analysis .review-picture video { object-fit: contain; }
 .flow-analysis .review-controls { display: none; }
+
+.flow-analysis .flow-edit-cover {
+  top: var(--flow-status);
+}
 
 .flow-analysis .flow-close {
   position: absolute;
-  top: calc(10px + env(safe-area-inset-top));
+  top: 10px;
   right: 12px;
   z-index: 7;
   display: grid;
@@ -333,25 +348,57 @@ html.is-night .review-screen {
 
 .flow-advice {
   margin: 0 22px;
-  text-align: center;
+  text-align: left;
   font-size: 17px;
   font-weight: 700;
   line-height: 1.35;
   letter-spacing: -0.02em;
-  display: -webkit-box;
-  -webkit-line-clamp: 3;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
+  overflow-wrap: break-word;
 }
 
 .flow-analysis .flow-trimbar .flow-film {
   margin: 0;
 }
 
+.flow-analysis .flow-film-mark {
+  position: absolute;
+  z-index: 4;
+  top: 50%;
+  width: 28px;
+  height: 28px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--accent);
+  color: #fff;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  transform: translate(-50%, -50%);
+  cursor: pointer;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+}
+
 .flow-analysis .flow-film-window {
   right: auto;
+  z-index: 1;
   min-width: 8px;
   background: color-mix(in srgb, var(--accent) 28%, transparent);
+}
+
+.flow-analysis .flow-film-mark.is-on {
+  z-index: 5;
+  background: #fff;
+  color: var(--accent);
+}
+
+.flow-analysis .flow-film-mark:disabled {
+  cursor: default;
 }
 
 .flow-analysis .flow-film input {

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Navigate, useNavigate, useParams } from 'react-router-dom'
 import { syncDocumentChrome } from '../app/session'
 import { AttemptStage } from '../features/analysis/AttemptStage'
@@ -7,6 +7,65 @@ import { climbApi, type AnalysisMoment, type Attempt } from '../shared/api'
 import '../features/analysis/review.css'
 
 const STRIP_FRAMES = 8
+const ADVICE_SIZE = 17
+const ADVICE_LINE = 1.35
+const ADVICE_MIN_SIZE = 11
+
+function fitAdviceSize(el: HTMLElement) {
+  const main = el.closest('.flow-analysis') as HTMLElement | null
+  const trim = main?.querySelector(':scope > .flow-trimbar') as HTMLElement | null
+  const reserved = (trim?.offsetHeight ?? 56) + 18 * 3 + 8
+  const minStage = main ? Math.max(160, Math.round(main.clientHeight * 0.46)) : 0
+  const maxHeight = main
+    ? Math.max(ADVICE_SIZE * ADVICE_LINE * 3, main.clientHeight - reserved - minStage)
+    : Number.POSITIVE_INFINITY
+
+  const measure = (size: number) => {
+    el.style.fontSize = `${size}px`
+    return el.scrollHeight
+  }
+
+  const baseHeight = measure(ADVICE_SIZE)
+  if (baseHeight <= ADVICE_SIZE * ADVICE_LINE * 3 + 2) return ADVICE_SIZE
+
+  const baseLines = Math.max(4, Math.round(baseHeight / (ADVICE_SIZE * ADVICE_LINE)))
+  let size = Math.max(ADVICE_MIN_SIZE, ADVICE_SIZE - (baseLines - 3))
+  let height = measure(size)
+  while (size > 9 && height > maxHeight + 1) {
+    size -= 1
+    height = measure(size)
+  }
+  return size
+}
+
+function FlowAdvice({ text }: { text: string }) {
+  const ref = useRef<HTMLParagraphElement>(null)
+
+  useLayoutEffect(() => {
+    const el = ref.current
+    if (!el) return
+    const main = el.closest('.flow-analysis')
+    const apply = () => {
+      el.style.fontSize = `${fitAdviceSize(el)}px`
+    }
+    apply()
+    let width = el.clientWidth
+    let mainHeight = main?.clientHeight ?? 0
+    const observer = new ResizeObserver(() => {
+      const nextWidth = el.clientWidth
+      const nextMain = main?.clientHeight ?? 0
+      if (nextWidth === width && nextMain === mainHeight) return
+      width = nextWidth
+      mainHeight = nextMain
+      apply()
+    })
+    observer.observe(el)
+    if (main) observer.observe(main)
+    return () => observer.disconnect()
+  }, [text])
+
+  return <p ref={ref} className="flow-advice">{text}</p>
+}
 
 function waitForPaint(video: HTMLVideoElement) {
   return new Promise<void>((resolve) => {
@@ -411,7 +470,7 @@ function Analysis({ attempt }: { attempt: Attempt }) {
         </button>
         ) : null}
         <AttemptStage attempt={attempt} videoRef={videoRef} episodeEnd={episodeEnd} time={time}
-          fit="cover" showRoute={showRoute} muted playbackEnabled={reviewReady}
+          fit="contain" showRoute={showRoute} muted playbackEnabled={reviewReady}
           still={presented ? '' : still}
           onTime={(seconds) => { if (reviewReadyRef.current) playbackTime(seconds) }}
           onResume={() => setShowRoute(false)} onScrub={scrub}
@@ -427,9 +486,7 @@ function Analysis({ attempt }: { attempt: Attempt }) {
           {null}
         </AttemptStage>
       </div>
-      <p className="flow-advice">
-        {advice ? `${adviceIndex}. ${advice}` : 'На этой записи не удалось выделить совет.'}
-      </p>
+      <FlowAdvice text={advice ? `${adviceIndex}. ${advice}` : 'На этой записи не удалось выделить совет.'} />
       <div className="flow-trimbar">
         <button type="button" className="flow-round" aria-label="Предыдущий совет" disabled={!reviewReady || !moments.length} onClick={() => stepMoment(-1)}>
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden="true">
@@ -445,6 +502,24 @@ function Analysis({ attempt }: { attempt: Attempt }) {
           {selected && filmSpan > 0 ? (
             <div className="flow-film-window" style={{ left: `${markLeft}%`, width: `${markWidth}%` }} />
           ) : null}
+          {filmSpan > 0 ? moments.map((moment, index) => {
+            const at = Math.min(100, Math.max(0, (moment.timeSec / filmSpan) * 100))
+            const on = moment.id === selected?.id
+            return (
+              <button
+                key={moment.id}
+                type="button"
+                className={on ? 'flow-film-mark is-on' : 'flow-film-mark'}
+                style={{ left: `clamp(14px, ${at}%, calc(100% - 14px))` }}
+                aria-label={`${index + 1}. ${moment.action || moment.title}`}
+                aria-current={on ? 'true' : undefined}
+                disabled={!reviewReady}
+                onClick={() => openMoment(moment)}
+              >
+                {index + 1}
+              </button>
+            )
+          }) : null}
           <div className="flow-film-playhead" style={{ left: `${filmSpan > 0 ? Math.min(100, (time / filmSpan) * 100) : 0}%` }} />
           <input
             type="range"

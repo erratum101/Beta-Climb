@@ -1322,10 +1322,11 @@ html:not(.is-night) .apple-step-shot img.is-dark {
   pointer-events: none;
 }
 
-.install-shot-morph .is-morph-phone .how-phone-bezel {
-  box-sizing: border-box;
+.install-shot-morph .is-morph-phone .how-phone-stage {
   width: 100%;
   height: 100%;
+  aspect-ratio: auto;
+  filter: none;
 }
 
 .install-shot-morph {
@@ -2905,214 +2906,36 @@ html.is-night .how-copy h2 em {
   flex: none;
 }
 
-.how-phone-bezel {
+.how-phone-stage {
   position: relative;
-  height: 100%;
-  padding: 8px;
-  border-radius: 36px;
-  background: #1c1c1e;
-  box-shadow: 0 28px 70px rgba(0, 0, 0, 0.28);
+  width: 100%;
+  aspect-ratio: 1287 / 2372;
+  filter: drop-shadow(0 24px 40px rgba(0, 0, 0, 0.32));
 }
 
-.how-phone-notch {
+.how-phone-frame,
+.how-phone-shot {
   position: absolute;
-  z-index: 2;
-  top: 18px;
-  left: 50%;
-  width: 28%;
-  height: 18px;
-  border-radius: 999px;
-  background: #1c1c1e;
-  transform: translateX(-50%);
+  display: block;
 }
 
-.how-phone-glass {
-  position: relative;
-  aspect-ratio: 9 / 19.2;
-  overflow: hidden;
-  border-radius: 28px;
-  background: #141414;
-  container-type: size;
-}
-
-.how-phone-glass > div {
-  position: absolute;
+.how-phone-frame {
   inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  pointer-events: none;
 }
 
-.how-screen {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 240px;
-  height: 512px;
-  overflow: hidden;
-  color: #fff;
-  transform: scale(calc(100cqi / 240px));
-  transform-origin: top left;
-}
-
-.how-screen.is-record {
-  background:
-    radial-gradient(120% 80% at 50% 100%, rgba(253, 113, 21, 0.35), transparent 55%),
-    linear-gradient(180deg, #2a2a2a, #141414 70%);
-}
-
-.how-screen-chip {
-  position: absolute;
-  top: 54px;
-  left: 16px;
-  padding: 6px 10px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.14);
-  font-size: 11px;
-  font-weight: 800;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
-
-.how-hold {
-  position: absolute;
-  border-radius: 45% 55% 50% 50%;
-  background: var(--accent);
-}
-
-.how-hold.is-a { top: 28%; left: 14%; width: 46px; height: 28px; }
-.how-hold.is-b { top: 38%; right: 14%; width: 54px; height: 32px; }
-.how-hold.is-c { top: 50%; left: 22%; width: 36px; height: 22px; background: var(--hold-green); }
-.how-hold.is-d { top: 60%; right: 22%; width: 44px; height: 26px; background: var(--hold-pink); }
-
-.how-rec {
-  position: absolute;
-  left: 50%;
-  bottom: 28px;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 14px 8px 10px;
-  border-radius: 999px;
-  background: #fff;
-  color: #1c1c1e;
-  font-size: 13px;
-  font-weight: 800;
-  transform: translateX(-50%);
-}
-
-.how-rec span {
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-  background: #ef3d3d;
-}
-
-.how-screen.is-review,
-.how-screen.is-compare {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding: 48px 16px 18px;
-  background: #1c1c1e;
-}
-
-.how-screen.is-review p,
-.how-screen.is-compare p {
-  margin: 0;
-  font-size: 18px;
-  font-weight: 800;
-  letter-spacing: -0.03em;
-}
-
-.how-screen.is-review ul {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.how-screen.is-review li {
-  display: grid;
-  grid-template-columns: 10px minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 8px;
-  padding: 10px 12px;
-  border-radius: 16px;
-  background: #2a2a2a;
-  font-size: 13px;
-}
-
-.how-screen.is-review li span {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: var(--accent);
-}
-
-.how-screen.is-review li:nth-child(2) span { background: var(--hold-green); }
-.how-screen.is-review li:nth-child(3) span { background: var(--hold-pink); }
-
-.how-screen.is-review strong,
-.how-screen.is-compare strong {
-  font-weight: 800;
-}
-
-.how-screen.is-review em,
-.how-screen.is-compare em {
-  font-style: normal;
-  font-weight: 700;
-  color: #b5b5b5;
-}
-
-.how-timeline {
-  height: 8px;
-  margin-top: auto;
-  border-radius: 999px;
-  background:
-    linear-gradient(90deg, var(--accent) 0 38%, transparent 38% 42%, #3a3a3a 42% 100%);
-}
-
-.how-screen.is-compare div {
-  display: grid;
-  grid-template-columns: 28px minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 8px;
-  padding: 14px 12px;
-  border-radius: 18px;
-  background: #2a2a2a;
-}
-
-.how-screen.is-compare div > span {
-  display: grid;
-  place-items: center;
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  background: #fff;
-  color: #1c1c1e;
-  font-size: 13px;
-  font-weight: 800;
-}
-
-.how-screen.is-compare strong {
-  font-size: 28px;
-  letter-spacing: -0.04em;
-}
-
-.how-screen.is-compare .is-better {
-  background: var(--accent);
-}
-
-.how-screen.is-compare .is-better em,
-.how-screen.is-compare .is-better strong {
-  color: #fff;
-}
-
-.how-screen.is-compare small {
-  margin-top: auto;
-  font-size: 13px;
-  font-weight: 800;
-  color: var(--accent);
+.how-phone-shot {
+  z-index: 0;
+  left: 15.8516%;
+  top: 5.7336%;
+  width: 68.3761%;
+  height: 81.7454%;
+  object-fit: cover;
+  border-radius: 6.82% / 3.09%;
 }
 
 @media (max-width: 759px) {
@@ -3208,18 +3031,9 @@ html.is-night .how-copy h2 em {
     align-self: center;
   }
 
-  .how-phone-bezel {
+  .how-phone-stage {
     width: auto;
     height: 100%;
-    max-height: 100%;
-    min-height: 0;
-    aspect-ratio: 9 / 19.2;
-  }
-
-  .how-phone-glass {
-    width: 100%;
-    height: 100%;
-    aspect-ratio: auto;
   }
 
   .how-pill-row {
