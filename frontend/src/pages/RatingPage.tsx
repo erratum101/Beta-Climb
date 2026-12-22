@@ -6,8 +6,9 @@ import { authors } from '../features/community/model'
 export function RatingPage() {
   const { profile, attempts } = useSession()
   const completed = attempts.filter((attempt) => attempt.result === 'sent').length
-  const players = [profile?.nickname || 'Вы', ...authors]
-  const scores = [completed * 100 + attempts.length + 420, 860, 740, 620, 510, 430, 360]
+  const fakePlayers = ['Алексей Воронцов', 'Мария Климова', 'Илья Смирнов', 'Ника Орлова', 'Денис Котов', 'Софья Лебедева', 'Роман Беляев', 'Елена Морозова', 'Павел Волков', 'Дарья Соколова', 'Кирилл Фомин', 'Анна Назарова', 'Михаил Егоров', 'Ольга Власова', 'Тимур Захаров', 'Лиза Крылова', 'Степан Титов', 'Вера Макарова', 'Артём Громов', 'Полина Жукова']
+  const players = [profile?.nickname || 'Вы', ...authors, ...fakePlayers]
+  const scores = players.map((_, index) => Math.max(180, 1180 - index * 34))
   return (
     <main className="screen bc">
       <header className="bc-row bc-top"><h1><Trophy /> Рейтинг</h1></header>
