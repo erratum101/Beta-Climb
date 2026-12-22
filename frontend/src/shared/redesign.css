@@ -268,21 +268,19 @@ textarea:focus-visible,
   width: 30%;
   text-align: center;
 }
-.bc-rating-podium-item.place-1 { order: 2; transform: translateY(-18px); }
-.bc-rating-podium-item.place-2 { order: 1; transform: translateY(-7px); }
+.bc-rating-podium-item.place-1 { order: 2; transform: translateY(-28px); }
+.bc-rating-podium-item.place-2 { order: 1; transform: translateY(-14px); }
 .bc-rating-podium-item.place-3 { order: 3; }
 .bc-rating-oval {
   display: grid;
   place-items: center;
   position: relative;
   width: 76px;
-  height: 104px;
+  height: 118px;
   border-radius: 999px;
   background: var(--bc-soft);
   border: 2px solid var(--bc-orange);
 }
-.place-1 .bc-rating-oval { height: 142px; }
-.place-2 .bc-rating-oval { height: 122px; }
 .bc-rating-oval .bc-face { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; border-radius: inherit; }
 .bc-rating-oval b { position: absolute; bottom: 8px; z-index: 1; padding: 2px 8px; border-radius: 999px; background: #181814b8; color: white; font-size: 15px; }
 .bc-rating-list { display: grid; gap: 10px; }
