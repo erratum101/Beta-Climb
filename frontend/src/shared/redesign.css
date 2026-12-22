@@ -19,8 +19,7 @@
   --bc-font: 'Manrope', system-ui, sans-serif;
   --bc-motion: 220ms var(--ease-out);
   --bc-safe: max(12px, env(safe-area-inset-bottom));
-  --bc-nav-bottom: clamp(4px, calc(env(safe-area-inset-bottom, 0px) - 16px), 18px);
-  --bc-nav: calc(56px + var(--bc-nav-bottom));
+  --bc-nav: 56px;
   --bc-width: 560px;
 }
 html.is-night {
@@ -91,7 +90,7 @@ textarea:focus-visible,
 }
 #root .bottom-nav {
   height: var(--bc-nav);
-  padding: 10px 16px var(--bc-nav-bottom);
+  padding: 10px 16px 0;
   background: var(--bc-dark);
   align-items: center;
   color: #fff;
@@ -154,7 +153,7 @@ textarea:focus-visible,
 }
 #root .bottom-nav .nav-actions {
   top: 10px;
-  bottom: var(--bc-nav-bottom);
+  bottom: 0;
 }
 .bc,
 .bc-sheet,
