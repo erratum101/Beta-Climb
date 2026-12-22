@@ -19,7 +19,7 @@
   --bc-font: 'Manrope', system-ui, sans-serif;
   --bc-motion: 220ms var(--ease-out);
   --bc-safe: max(12px, env(safe-area-inset-bottom));
-  --bc-nav: 66px;
+  --bc-nav: 86px;
   --bc-width: 560px;
 }
 html.is-night {
@@ -98,7 +98,7 @@ textarea:focus-visible,
   position: absolute;
   bottom: 0;
   height: var(--bc-nav);
-  padding: 10px 16px;
+  padding: 20px 16px;
   background: var(--bc-dark);
   align-items: center;
   color: #fff;
