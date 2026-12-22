@@ -19,7 +19,8 @@
   --bc-font: 'Manrope', system-ui, sans-serif;
   --bc-motion: 220ms var(--ease-out);
   --bc-safe: max(12px, env(safe-area-inset-bottom));
-  --bc-nav: calc(68px + var(--bc-safe));
+  --bc-nav-bottom: clamp(4px, calc(env(safe-area-inset-bottom, 0px) - 16px), 18px);
+  --bc-nav: calc(56px + var(--bc-nav-bottom));
   --bc-width: 560px;
 }
 html.is-night {
@@ -90,7 +91,7 @@ textarea:focus-visible,
 }
 #root .bottom-nav {
   height: var(--bc-nav);
-  padding: 10px 16px var(--bc-safe);
+  padding: 10px 16px var(--bc-nav-bottom);
   background: var(--bc-dark);
   align-items: center;
   color: #fff;
@@ -153,7 +154,7 @@ textarea:focus-visible,
 }
 #root .bottom-nav .nav-actions {
   top: 10px;
-  bottom: var(--bc-safe);
+  bottom: var(--bc-nav-bottom);
 }
 .bc,
 .bc-sheet,
@@ -419,7 +420,13 @@ textarea:focus-visible,
 .bc-media video {
   display: block;
   width: 100%;
-  aspect-ratio: 1.46;
+  aspect-ratio: 4 / 5;
+}
+.bc-media video:not(:fullscreen) {
+  object-fit: cover;
+}
+.bc-media > a:first-child > img {
+  object-position: 45% center;
 }
 .bc-eye,
 .bc-pin,
