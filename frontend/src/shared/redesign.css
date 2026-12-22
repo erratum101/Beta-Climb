@@ -246,7 +246,7 @@ textarea:focus-visible,
 }
 .bc.screen > .bc-top {
   position: sticky;
-  top: 0;
+  top: calc(-1 * (18px + env(safe-area-inset-top)));
   z-index: 20;
   margin-inline: calc(-1 * var(--bc-pad));
   margin-top: calc(-1 * (18px + env(safe-area-inset-top)));
