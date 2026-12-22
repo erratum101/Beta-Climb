@@ -127,6 +127,10 @@
         root.style.colorScheme = night ? 'dark' : 'light'
         var screenW = Math.min(screen.width, screen.height)
         var screenH = Math.max(screen.width, screen.height)
+        if (/iPhone/.test(navigator.userAgent) &&
+            (navigator.standalone || matchMedia('(display-mode: standalone)').matches)) {
+          root.style.setProperty('--iphone-app-height', screenH + 'px')
+        }
         var screenCorners = {
           '375x812': 44,
           '390x844': 47,

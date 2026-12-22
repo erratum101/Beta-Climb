@@ -46,6 +46,12 @@ body,
 #root {
   height: 100dvh;
 }
+/* In standalone portrait mode iOS can report a shorter dynamic viewport. */
+@media (orientation: portrait) {
+  :is(html, body, #root):has(.app-shell .bottom-nav) {
+    height: var(--iphone-app-height, 100dvh);
+  }
+}
 button:not(:disabled),
 a,
 select,
@@ -89,6 +95,8 @@ textarea:focus-visible,
   background: var(--bc-paper);
 }
 #root .bottom-nav {
+  position: absolute;
+  bottom: 0;
   height: var(--bc-nav);
   padding: 10px 16px 0;
   background: var(--bc-dark);
