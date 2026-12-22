@@ -209,10 +209,9 @@ textarea:focus-visible,
   font-weight: 700;
 }
 .bc.screen {
-  padding: calc(18px + env(safe-area-inset-top)) var(--bc-pad) calc(10px + env(safe-area-inset-bottom));
+  padding: calc(18px + env(safe-area-inset-top)) var(--bc-pad) calc(26px + env(safe-area-inset-bottom));
   gap: var(--bc-gap);
   background: var(--bc-paper);
-  border-radius: 0 0 var(--screen-corner) var(--screen-corner);
 }
 .bc.screen > * {
   flex: none;
@@ -251,8 +250,9 @@ textarea:focus-visible,
   z-index: 20;
   margin-inline: calc(-1 * var(--bc-pad));
   margin-top: calc(-1 * (18px + env(safe-area-inset-top)));
-  padding: calc(24px + env(safe-area-inset-top)) var(--bc-pad) 28px;
+  padding: calc(24px + env(safe-area-inset-top)) var(--bc-pad) 12px;
   background: var(--bc-paper);
+  border-radius: 0 0 var(--screen-corner) var(--screen-corner);
 }
 .bc-grow :is(h1, strong, small),
 .bc-item :is(strong, small) {
