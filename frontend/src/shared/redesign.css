@@ -261,6 +261,8 @@ textarea:focus-visible,
   gap: 12px;
   padding: 18px 0 24px;
 }
+.bc-rating-title { display: grid; place-items: center; padding: 8px 0 0; }
+.bc-rating-title h1 { text-align: center; }
 .bc-rating-podium-item {
   display: grid;
   justify-items: center;

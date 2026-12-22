@@ -1,4 +1,3 @@
-import { Trophy } from 'lucide-react'
 import { useSession } from '../app/session'
 import { Avatar } from '../features/community/Feed'
 import { authors } from '../features/community/model'
@@ -11,7 +10,7 @@ export function RatingPage() {
   const scores = players.map((_, index) => Math.max(180, 1180 - index * 34))
   return (
     <main className="screen bc">
-      <header className="bc-row bc-top"><h1><Trophy /> Рейтинг</h1></header>
+      <header className="bc-rating-title"><h1>Рейтинг</h1></header>
       <section className="bc-rating-podium" aria-label="Топ рейтинга">
         {[1, 0, 2].map((place) => (
           <div className={`bc-rating-podium-item place-${place + 1}`} key={place}>
