@@ -30,7 +30,7 @@ html.is-night {
   --bc-secondary: #b9b9b2;
   --bc-soft: #492a19;
 }
-html:root {
+html:root:not(:has(.screen.landing)) {
   --bg: var(--bc-paper);
   --bg-muted: var(--bc-surface);
   --bg-elevated: var(--bc-surface);

@@ -7,6 +7,11 @@ import '@fontsource/manrope/500.css'
 import '@fontsource/manrope/700.css'
 import '@fontsource/manrope/800.css'
 import './shared/redesign.css'
+import '@fontsource/montserrat-alternates/400.css'
+import '@fontsource/montserrat-alternates/500.css'
+import '@fontsource/montserrat-alternates/600.css'
+import '@fontsource/montserrat-alternates/700.css'
+import '@fontsource/montserrat-alternates/800.css'
 import './shared/landing.css'
 
 captureInstallPrompt()
