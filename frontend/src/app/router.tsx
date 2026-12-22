@@ -24,8 +24,9 @@ import { NewAttemptPage } from '../pages/NewAttemptPage'
 import { ProcessingPage } from '../pages/ProcessingPage'
 import { AnalysisPage } from '../pages/AnalysisPage'
 import { ComparePage } from '../pages/ComparePage'
+import { RatingPage } from '../pages/RatingPage'
 
-const TAB_PATHS = new Set(['/home', '/climbs', '/history', '/profile'])
+const TAB_PATHS = new Set(['/home', '/climbs', '/history', '/profile', '/rating'])
 
 function RequireProfile() {
   const { profile, ready } = useSession()
@@ -161,6 +162,7 @@ export function AppRouter() {
             <Route path="/climbs" element={<ClimbsPage />} />
             <Route path="/history" element={<HistoryPage />} />
             <Route path="/profile" element={<ProfilePage />} />
+            <Route path="/rating" element={<RatingPage />} />
           </Route>
           <Route path="/climbs/:id" element={<WallPage />} />
           <Route path="/attempt/new" element={<NewAttemptPage />} />

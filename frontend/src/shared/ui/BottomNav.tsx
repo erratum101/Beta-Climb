@@ -1,5 +1,5 @@
 import { NavLink } from 'react-router-dom'
-import { CircleDot, House, Route, Sparkles, UserRound } from 'lucide-react'
+import { CircleDot, House, Route, Sparkles, Trophy } from 'lucide-react'
 import type { HomeGuideControls } from '../../features/capture/CaptureGuide'
 
 export function BottomNav({ guide }: { guide: HomeGuideControls }) {
@@ -30,8 +30,8 @@ export function BottomNav({ guide }: { guide: HomeGuideControls }) {
         <NavLink to="/history" aria-label="Прогресс">
           <Sparkles />
         </NavLink>
-        <NavLink to="/profile" aria-label="Профиль">
-          <UserRound />
+        <NavLink to="/rating" aria-label="Рейтинг">
+          <Trophy />
         </NavLink>
       </div>
       <div className="nav-actions" aria-hidden={!swapped} inert={!swapped}>
