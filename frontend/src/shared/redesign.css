@@ -19,7 +19,7 @@
   --bc-font: 'Manrope', system-ui, sans-serif;
   --bc-motion: 220ms var(--ease-out);
   --bc-safe: max(12px, env(safe-area-inset-bottom));
-  --bc-nav: 56px;
+  --bc-nav: 66px;
   --bc-width: 560px;
 }
 html.is-night {
@@ -98,7 +98,7 @@ textarea:focus-visible,
   position: absolute;
   bottom: 0;
   height: var(--bc-nav);
-  padding: 10px 16px 0;
+  padding: 10px 16px;
   background: var(--bc-dark);
   align-items: center;
   color: #fff;
@@ -243,6 +243,15 @@ textarea:focus-visible,
 }
 .bc-top a.bc-row {
   justify-content: flex-start;
+}
+.bc.screen > .bc-top {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  margin-top: calc(-1 * env(safe-area-inset-top));
+  padding-top: env(safe-area-inset-top);
+  padding-bottom: 8px;
+  background: var(--bc-paper);
 }
 .bc-grow :is(h1, strong, small),
 .bc-item :is(strong, small) {
