@@ -1,8 +1,14 @@
 import { useEffect, useMemo, useState } from 'react'
-import { ProfileSaveContext, type ProfileSaveBar } from '../shared/profileSave'
 import { Navigate, Outlet, Route, Routes, useLocation, useOutlet } from 'react-router-dom'
 import { useSession } from './session'
-import { CAPTURE_GUIDE_STEPS, CaptureGuideBody, CaptureSource, HomeGuideContext, useSourceHandoff } from '../features/capture/CaptureGuide'
+import {
+  CAPTURE_GUIDE_STEPS,
+  captureGuideSeen,
+  markCaptureGuideSeen,
+  CaptureGuideBody,
+  CaptureSource,
+  useSourceHandoff,
+} from '../features/capture/CaptureGuide'
 import { BottomNav } from '../shared/ui/BottomNav'
 import { RouteTransition } from '../shared/ui/RouteTransition'
 import { useClientKind } from '../shared/clientKind'
@@ -11,6 +17,7 @@ import { SplashPage, SPLASH_ENTER_KEY } from '../pages/SplashPage'
 import { WelcomePage } from '../pages/WelcomePage'
 import { OnboardingPage, ProfilePage } from '../pages/ProfilePage'
 import { HomePage } from '../pages/HomePage'
+import { WallPage } from '../pages/WallPage'
 import { ClimbsPage } from '../pages/ClimbsPage'
 import { HistoryPage } from '../pages/HistoryPage'
 import { NewAttemptPage } from '../pages/NewAttemptPage'
@@ -22,7 +29,7 @@ const TAB_PATHS = new Set(['/home', '/climbs', '/history', '/profile'])
 
 function RequireProfile() {
   const { profile, ready } = useSession()
-  if (!ready) return null
+  if (!ready) return <div className="bc-loading" role="status" aria-label="Загружаем профиль" />
   if (!profile) return <Navigate to="/onboarding" replace />
   return <Outlet />
 }
@@ -33,8 +40,6 @@ function TabsLayout() {
   const [guideOpen, setGuideOpen] = useState(false)
   const [guideStep, setGuideStep] = useState(0)
   const sourceHandoff = useSourceHandoff()
-  const [profileBar, setProfileBar] = useState<ProfileSaveBar | null>(null)
-  const profileSave = useMemo(() => ({ bar: profileBar, setBar: setProfileBar }), [profileBar])
   const [splashPath, setSplashPath] = useState(() =>
     sessionStorage.getItem(SPLASH_ENTER_KEY) === '1' ? location.pathname : null,
   )
@@ -62,6 +67,10 @@ function TabsLayout() {
       open: guideOpen,
       step: guideStep,
       start() {
+        if (captureGuideSeen()) {
+          sourceHandoff.openSource()
+          return
+        }
         sourceHandoff.reset()
         setGuideStep(0)
         setGuideOpen(true)
@@ -75,6 +84,7 @@ function TabsLayout() {
       },
       next() {
         if (guideStep >= CAPTURE_GUIDE_STEPS.length - 1) {
+          markCaptureGuideSeen()
           sourceHandoff.openSource()
           return
         }
@@ -94,26 +104,24 @@ function TabsLayout() {
     .join(' ')
 
   return (
-    <HomeGuideContext.Provider value={guide}>
-    <ProfileSaveContext.Provider value={profileSave}>
-      <div className={shellClass}>
-        <div className="app-field" inert={sourceHandoff.leaving}>
-          <div className={guide.open ? 'field-stage is-guide' : 'field-stage'}>
-            <RouteTransition transitionKey={location.pathname} animate={!splashEnter} name="pane">
+    <div className={shellClass}>
+      <div className="app-field" inert={sourceHandoff.leaving}>
+        <div className={guide.open ? 'field-stage is-guide' : 'field-stage'}>
+          <RouteTransition transitionKey={location.pathname} animate={!splashEnter} name="pane">
+            <div className="bc-outlet" inert={guide.open}>
               {outlet}
-            </RouteTransition>
-            <div className="home-guide" aria-hidden={!guide.open} inert={!guide.open}>
-              <CaptureGuideBody step={guide.step} />
             </div>
+          </RouteTransition>
+          <div className="home-guide" aria-hidden={!guide.open} inert={!guide.open}>
+            <CaptureGuideBody step={guide.step} />
           </div>
         </div>
-        <div inert={sourceHandoff.leaving}>
-          <BottomNav guide={guide} />
-        </div>
-        {sourceHandoff.source ? <CaptureSource onBack={sourceHandoff.reset} /> : null}
       </div>
-    </ProfileSaveContext.Provider>
-    </HomeGuideContext.Provider>
+      <div inert={sourceHandoff.leaving}>
+        <BottomNav guide={guide} />
+      </div>
+      {sourceHandoff.source ? <CaptureSource onBack={sourceHandoff.reset} /> : null}
+    </div>
   )
 }
 
@@ -154,6 +162,7 @@ export function AppRouter() {
             <Route path="/history" element={<HistoryPage />} />
             <Route path="/profile" element={<ProfilePage />} />
           </Route>
+          <Route path="/climbs/:id" element={<WallPage />} />
           <Route path="/attempt/new" element={<NewAttemptPage />} />
           <Route path="/attempt/:id/processing" element={<ProcessingPage />} />
           <Route path="/attempt/:id" element={<AnalysisPage />} />

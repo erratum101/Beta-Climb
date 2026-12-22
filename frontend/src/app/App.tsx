@@ -3,7 +3,7 @@ import { BrowserRouter, useLocation, useNavigate } from 'react-router-dom'
 import { AppRouter } from './router'
 import { SessionProvider } from './session'
 import { isResumeEntry, readRememberedRoute, rememberRoute } from '../shared/routeMemory'
-import { AppCursor } from '../shared/ui/AppCursor'
+
 
 /** Keeps swipe-back / browser Back from leaving the current in-app screen. */
 function BlockBrowserBack() {
@@ -86,7 +86,7 @@ export function App() {
       <SessionProvider>
         <BlockBrowserBack />
         <RememberRoute />
-        <AppCursor />
+
         <AppRouter />
       </SessionProvider>
     </BrowserRouter>

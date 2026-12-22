@@ -1,5 +1,7 @@
-import { createContext, useCallback, useEffect, useRef, useState, type ChangeEvent, type PointerEvent } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { createId } from '../../shared/createId'
+import { useCallback, useEffect, useRef, useState, type ChangeEvent, type PointerEvent } from 'react'
+import { linkAttempt, useBook } from '../community/model'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { syncDocumentChrome, useSession } from '../../app/session'
 import { attemptHref } from '../../entities/attempt'
 import type { CreateAttemptInput } from '../../shared/api'
@@ -8,16 +10,6 @@ import { RouteTransition } from '../../shared/ui/RouteTransition'
 import { SvgIcon } from '../../shared/ui/SvgIcon'
 
 const GUIDE_KEY = 'beta-climb.capture-guide'
-
-function createId(): string {
-  if (typeof crypto.randomUUID === 'function') return crypto.randomUUID()
-  const bytes = new Uint8Array(16)
-  crypto.getRandomValues(bytes)
-  bytes[6] = (bytes[6] & 0x0f) | 0x40
-  bytes[8] = (bytes[8] & 0x3f) | 0x80
-  const hex = [...bytes].map((byte) => byte.toString(16).padStart(2, '0')).join('')
-  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`
-}
 
 async function captureFrame(file: File, atSec?: number): Promise<{ frame?: Blob; durationSec?: number }> {
   const url = URL.createObjectURL(file)
@@ -88,7 +80,6 @@ export type HomeGuideControls = {
   next: () => void
 }
 
-export const HomeGuideContext = createContext<HomeGuideControls | null>(null)
 
 const STEPS = CAPTURE_GUIDE_STEPS
 
@@ -316,6 +307,10 @@ function seekVideo(video: HTMLVideoElement, time: number, fast = false) {
 export function CaptureSource({ onBack, initialFile = null, animateExit = true }: { onBack: () => void; initialFile?: File | null; animateExit?: boolean }) {
   const navigate = useNavigate()
   const { startAttempt } = useSession()
+  const [params] = useSearchParams()
+  const {catalog} = useBook()
+  const [wall,chooseWall] = useState(params.get('wall') || '')
+  const cameraRef = useRef<HTMLInputElement>(null)
   const [entered, setEntered] = useState(false)
   const [closing, setClosing] = useState(false)
   const closingTimer = useRef(0)
@@ -860,6 +855,7 @@ export function CaptureSource({ onBack, initialFile = null, animateExit = true }
       durationSec: span || captured.durationSec,
       trim: bounds.end > bounds.start ? { start: bounds.start, end: bounds.end } : undefined,
     })
+      if (wall) linkAttempt(attempt.id,wall)
       if (mounted.current) navigate(attemptHref(attempt), { replace: true })
     } catch (reason) {
       if (mounted.current) setError(reason instanceof Error ? reason.message : 'Не удалось загрузить видео.')
@@ -940,6 +936,12 @@ export function CaptureSource({ onBack, initialFile = null, animateExit = true }
                 <div className="flow-film-handle" data-handle="end" role="slider" aria-label="Конец обрезки" aria-valuemin={0} aria-valuemax={clip.duration} aria-valuenow={clip.end} style={{ left: `${clip.duration > 0 ? (clip.end / clip.duration) * 100 : 100}%` }} />
               </div>
               {error ? <p role="alert" className="capture-file-error">{error}</p> : null}
+              <div className="bc-upload">
+                <select aria-label="Трасса" value={wall} onChange={e=>chooseWall(e.target.value)}>
+                  <option value="">Без трассы</option>{catalog.map(w=><option key={w.id} value={w.id}>{w.name} · {w.grade}</option>)}
+                </select>
+                <span>Нажми ✓, чтобы отправить видео на сервер для разбора.</span>
+              </div>
               <div className="flow-trimbar">
                 <button type="button" className="flow-round" aria-label="Отменить" disabled={uploading} onClick={dismissEditor}>
                   <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden="true">
@@ -947,7 +949,7 @@ export function CaptureSource({ onBack, initialFile = null, animateExit = true }
                   </svg>
                 </button>
                 <div className="flow-time-tab" aria-live="polite">{clock(playhead)}</div>
-                <button type="button" className="flow-round" aria-label={uploading ? 'Отправляем' : 'Принять'} disabled={clip.duration <= 0 || uploading} onClick={() => void acceptClip()}>
+                <button type="button" className="flow-round" aria-label={uploading ? 'Отправляем' : 'Отправить на разбор'} disabled={clip.duration <= 0 || uploading} onClick={() => void acceptClip()}>
                   <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden="true">
                     <path d="M5 12.5l4.5 4.5L19 7" />
                   </svg>
@@ -968,17 +970,19 @@ export function CaptureSource({ onBack, initialFile = null, animateExit = true }
       ) : (
         <>
         {error ? <p role="alert" className="capture-file-error">{error}</p> : null}
+        <button className="bc-source-back" onClick={leaveSource}>Назад</button>
         <button type="button" className="capture-source-gallery" onClick={() => galleryRef.current?.click()}>
           <SvgIcon src="/gallery.svg" size={100} />
           <span>Из галереи</span>
         </button>
-        <button type="button" className="capture-source-camera" onClick={() => galleryRef.current?.click()}>
+        <button type="button" className="capture-source-camera" onClick={() => cameraRef.current?.click()}>
           <SvgIcon src="/Camera.svg" size={100} />
-          <span>Загрузить новое видео</span>
+          <span>Снять видео</span>
         </button>
         </>
       )}
       </RouteTransition>
+      <input ref={cameraRef} type="file" accept="video/*" capture="environment" onChange={selectVideo} hidden />
       <input
         ref={galleryRef}
         type="file"

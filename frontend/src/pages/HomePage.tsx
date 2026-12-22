@@ -1,68 +1,130 @@
-import { useContext } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useState } from 'react'
+import { Link, useSearchParams } from 'react-router-dom'
+import { ArrowRight, Plus } from 'lucide-react'
 import { useSession } from '../app/session'
-import { attemptHref, attemptStatusLabel, dayKey, formatSeconds, plural } from '../entities/attempt'
-import { HomeGuideContext } from '../features/capture/CaptureGuide'
-import { sharedNavigate } from '../shared/ui/motion'
-import { SvgIcon } from '../shared/ui/SvgIcon'
-import { Wordmark } from '../shared/ui/Wordmark'
+import { authors, community, routePath, useBook } from '../features/community/model'
+import { useStory, MyStory, StoryEditor } from '../features/community/Story'
+import { Activities, Avatar, Post, Publish } from '../features/community/Feed'
+import { AttemptRow, Inbox, Recommendations, Segment, Sheet } from '../features/community/Kit'
+import { attemptHref } from '../entities/attempt'
 
 export function HomePage() {
-  const navigate = useNavigate()
-  const { profile, attempts } = useSession()
-  const recent = [...attempts].sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, 4)
-  const todayKey = dayKey(new Date().toISOString())
-  const today = attempts.filter((attempt) => dayKey(attempt.createdAt) === todayKey)
+  const { profile } = useSession()
+  const { sorted, flags, posts } = useBook()
+  const [params, change] = useSearchParams()
+  const [tab, setTab] = useState(0)
+  const [story, view] = useState<number>()
+  const personal = useStory()
+  const [compose, setCompose] = useState(false)
+  const saved = params.get('feed') === 'saved'
+  const first = sorted[0]
+  const visible = (id: string) => !saved || flags.includes('save:' + id)
+  const savedPosts = posts.filter((p) => visible(p.id) && sorted.some((a) => a.id === p.attempt))
 
-  const guide = useContext(HomeGuideContext)
-
-  if (attempts.length === 0) {
-    return (
-      <button type="button" className="screen screen-center empty-home" onClick={() => guide?.start()}>
-        <span className="empty-mark">
-          <svg className="empty-plus-icon" viewBox="0 0 55 55" fill="none" aria-hidden="true">
-            <path d="M27.5 5V50M5 27.5H50" stroke="currentColor" strokeWidth="10" strokeLinecap="round" />
-          </svg>
-          <Wordmark />
-          <span className="visually-hidden">Добавить запись</span>
-        </span>
-      </button>
-    )
-  }
-
+  const feed = community
+    .map((_, i) => i)
+    .filter((i) => visible(community[i].id))
+    .sort((a, b) => Number(flags.includes('follow:' + b)) - Number(flags.includes('follow:' + a)))
   return (
-    <div className="screen with-nav">
-      <p className="hello">Привет, {profile?.nickname}</p>
-      {today.length > 0 ? (
-        <p className="summary">
-          {plural(today.length, 'попытка', 'попытки', 'попыток')}
-        </p>
-      ) : (
-        <p className="summary">Сними попытку и получи разбор по моментам</p>
-      )}
-      <div className="list stagger">
-        {recent.map((attempt) => (
-          <button
-            key={attempt.id}
-            type="button"
-            className="list-row"
-            onClick={(event) => sharedNavigate(navigate, attemptHref(attempt), event.currentTarget)}
-          >
-            <span className="thumb-slot attempt-thumb">
-              <SvgIcon src="/Camera.svg" size={24} />
-            </span>
+    <main className="screen bc">
+      <header className="bc-row bc-top">
+        <Link to="/profile" className="bc-row bc-grow">
+          <Avatar />
+          <h1>{profile?.nickname}</h1>
+        </Link>
+        <Inbox />
+      </header>
+      <div className="bc-rail bc-stories">
+        <button onClick={() => setCompose(true)}>
+          <span>
+            <Plus size={25} />
+            <Avatar />
+          </span>
+          История
+        </button>
+        <MyStory data={personal} />
+        {first && (
+          <Link to={attemptHref(first)}>
             <span>
-              <strong>
-                {attempt.fileName}
-              </strong>
-              <em>
-                {attemptStatusLabel(attempt)}
-              </em>
+              {first.thumbnailUrl && <img src={first.thumbnailUrl} alt="" />}
+              <Avatar />
             </span>
-            {attempt.durationSec > 0 ? <small>{formatSeconds(attempt.durationSec)}</small> : null}
+            Мой пролаз
+          </Link>
+        )}
+        {community.map((wall, i) => (
+          <button key={wall.id} onClick={() => view(i)}>
+            <span>
+              <img src={wall.photo} alt="" />
+              <Avatar i={i} />
+            </span>
+            {authors[i].split(' ')[0]}
           </button>
         ))}
       </div>
-    </div>
+      {saved ? (
+        <button className="bc-action" onClick={() => change({})}>
+          Вернуться в ленту
+        </button>
+      ) : (
+        <Segment options={['Для вас', 'Челленджи', 'События']} index={tab} select={setTab} />
+      )}
+      <div className="bc-stream" key={saved ? 'saved' : tab}>
+        {tab !== 0 && !saved ? (
+          <Activities events={tab === 2} />
+        ) : (
+          <>
+            {first && !saved && (
+              <section>
+                <Link className="bc-row bc-section" to="/history">
+                  <h2>Последняя попытка</h2>
+                  <ArrowRight />
+                </Link>
+                <AttemptRow a={first} />
+                {first.primaryAction && <p className="bc-advice">{first.primaryAction}</p>}
+              </section>
+            )}
+            {saved && !savedPosts.length && !feed.length && <p>Пока нет сохранённых публикаций.</p>}
+            {savedPosts.map((p) => (
+              <Post key={p.id} own={p} />
+            ))}
+            {feed.map((i, j) => (
+              <div key={i}>
+                <Post i={i} />
+                {j === 0 && !saved && <Recommendations />}
+              </div>
+            ))}
+            <small>Демо сообщества. Подписки, реакции и записи видны только на этом устройстве.</small>
+          </>
+        )}
+      </div>
+      {compose && (
+        <Publish
+          attempts={sorted}
+          close={() => {
+            setCompose(false)
+            setTab(0)
+            change({})
+          }}
+        >
+          <StoryEditor data={personal} close={() => setCompose(false)} />
+        </Publish>
+      )}
+      {story !== undefined && (
+        <Sheet title={authors[story]} close={() => view(undefined)}>
+          <img className="bc-story-img" src={community[story].photo} alt={community[story].name} />
+          <p>
+            {community[story].gym} · {community[story].grade} · Демо
+          </p>
+          <Link className="bc-action" to={routePath(community[story].id)}>
+            {community[story].name}
+            <ArrowRight />
+          </Link>
+          <button className="bc-muted" onClick={() => view((story + 1) % community.length)}>
+            Следующая история
+          </button>
+        </Sheet>
+      )}
+    </main>
   )
 }

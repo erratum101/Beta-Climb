@@ -22,7 +22,7 @@
     <meta name="twitter:card" content="summary" />
     <meta name="twitter:title" content="Beta Climb" />
     <meta name="twitter:image" content="https://www.betaclimb.ru/icon-512.png" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -31,7 +31,7 @@
     <title>Beta Climb</title>
     <style>
       /* Первый кадр. Те же значения, что --bg в src/shared/theme.css */
-      :root { --bg: #fd7115; --chrome: var(--bg); }
+      :root { --bg: #f7f7f5; --chrome: var(--bg); }
       html.is-night { --bg: #1e1e1e; }
       html, body, #root {
         margin: 0;
@@ -42,7 +42,7 @@
     <script>
       (function () {
         var KEY = 'beta-climb.route'
-        var PATH = /^\/(welcome|onboarding|home|climbs|history|profile|attempt\/new|attempt\/(?!new\/)[^/]+\/processing|attempt\/(?!new$)[^/]+|compare\/[^/]+)$/
+        var PATH = /^\/(welcome|onboarding|home|climbs|climbs\/[^/]+|history|profile|attempt\/new|attempt\/(?!new\/)[^/]+\/processing|attempt\/(?!new$)[^/]+|compare\/[^/]+)$/
 
         function handheld() {
           var ua = navigator.userAgent
@@ -147,41 +147,9 @@
         if (schemeMeta) schemeMeta.remove()
       })()
     </script>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Montserrat+Alternates:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   </head>
   <body>
     <div id="root"></div>
-    <script>
-      (function () {
-        var path = location.pathname
-        if (path !== '/' && path !== '/app') return
-        var video = document.createElement('video')
-        video.id = 'bg-loop'
-        video.muted = true
-        video.defaultMuted = true
-        video.autoplay = true
-        video.loop = true
-        video.playsInline = true
-        video.preload = 'auto'
-        video.setAttribute('muted', '')
-        video.setAttribute('autoplay', '')
-        video.setAttribute('loop', '')
-        video.setAttribute('playsinline', '')
-        video.setAttribute('webkit-playsinline', 'true')
-        video.src = '/bg.mp4'
-        video.style.cssText = 'position:fixed;left:-80px;top:0;width:8px;height:8px;opacity:0;pointer-events:none'
-        document.body.appendChild(video)
-        var start = function () {
-          video.muted = true
-          var task = video.play()
-          if (task) task.catch(function () {})
-        }
-        video.addEventListener('loadeddata', start)
-        start()
-      })()
-    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

@@ -26,7 +26,7 @@ export function WelcomePage() {
         </h1>
       </header>
       <div className="welcome-panel">
-        <img className="welcome-photo" src="/male-onboarding.webp" alt="" />
+        <img className="welcome-photo" src="/climbing/hero.webp" alt="" />
       </div>
       <ol className="welcome-perks">
         {PERKS.map((perk, index) => (
@@ -36,8 +36,8 @@ export function WelcomePage() {
           </li>
         ))}
       </ol>
-      <button type="button" className="btn btn-light" onClick={() => navigate('/climbs', { replace: true })}>
-        Да, хочу!
+      <button type="button" className="btn btn-light" onClick={() => navigate('/home', { replace: true })}>
+        К тренировкам
       </button>
     </div>
   )

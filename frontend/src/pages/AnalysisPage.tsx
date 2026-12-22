@@ -1,7 +1,8 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import { Navigate, useNavigate, useParams } from 'react-router-dom'
 import { syncDocumentChrome } from '../app/session'
-import { AttemptStage } from '../features/analysis/AttemptStage'
+import { StepBack, StepForward, Columns2, Play, Pause } from 'lucide-react'
+import { AttemptStage, videoTime } from '../features/analysis/AttemptStage'
 import { routeHolds } from '../features/analysis/routeOverlay'
 import { climbApi, type AnalysisMoment, type Attempt } from '../shared/api'
 import '../features/analysis/review.css'
@@ -29,7 +30,7 @@ function FlowHint({ text, open, onToggle }: { text: string; open: boolean; onTog
       const limit = stage && stage.clientHeight > 0 ? stage.clientHeight * 0.46 : 280
       const cap = Math.max(0, Math.min(228, limit - 52))
       const next = Math.min(copy.offsetHeight, cap)
-      setBodyHeight((current) => current === next ? current : next)
+      setBodyHeight((current) => (current === next ? current : next))
     }
     measure()
     const observer = new ResizeObserver(measure)
@@ -58,9 +59,18 @@ function FlowHint({ text, open, onToggle }: { text: string; open: boolean; onTog
   return (
     <div className={open ? 'flow-hint is-open' : 'flow-hint'}>
       <div className="flow-hint-sheet">
-        <div className={scrollable ? 'flow-hint-body is-scroll' : 'flow-hint-body'} style={{ height: open ? bodyHeight : 0 }}>
-          {leaving ? <p className="flow-advice is-leaving" key={`leave-${leaving}`}>{leaving}</p> : null}
-          <p className="flow-advice" id={textId} ref={copyRef} key={shown}>{shown}</p>
+        <div
+          className={scrollable ? 'flow-hint-body is-scroll' : 'flow-hint-body'}
+          style={{ height: open ? bodyHeight : 0 }}
+        >
+          {leaving ? (
+            <p className="flow-advice is-leaving" key={`leave-${leaving}`}>
+              {leaving}
+            </p>
+          ) : null}
+          <p className="flow-advice" id={textId} ref={copyRef} key={shown}>
+            {shown}
+          </p>
         </div>
         <button
           type="button"
@@ -69,8 +79,17 @@ function FlowHint({ text, open, onToggle }: { text: string; open: boolean; onTog
           aria-controls={textId}
           onClick={onToggle}
         >
-          <span>Подсказка</span>
-          <svg className="flow-hint-chevron" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden="true">
+          <span>Следующая попытка</span>
+          <svg
+            className="flow-hint-chevron"
+            width="22"
+            height="22"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.4"
+            aria-hidden="true"
+          >
             <path d="M6 14l6-6 6 6" />
           </svg>
         </button>
@@ -133,11 +152,17 @@ async function kickDecode(video: HTMLVideoElement) {
   video.playsInline = true
   let settle = false
   const playback = video.play()
-  playback.then(() => { if (settle) video.pause() }).catch(() => undefined)
+  playback
+    .then(() => {
+      if (settle) video.pause()
+    })
+    .catch(() => undefined)
   try {
     await Promise.race([
       playback,
-      new Promise<void>((resolve) => { window.setTimeout(resolve, 1500) }),
+      new Promise<void>((resolve) => {
+        window.setTimeout(resolve, 1500)
+      }),
     ])
     await waitForPaint(video)
   } catch {
@@ -151,7 +176,7 @@ function frameBlob(video: HTMLVideoElement): Promise<string | 'blocked' | null> 
   if (video.videoWidth < 2 || video.videoHeight < 2) return Promise.resolve(null)
   const canvas = document.createElement('canvas')
   canvas.width = 240
-  canvas.height = Math.max(1, Math.round(240 * video.videoHeight / video.videoWidth))
+  canvas.height = Math.max(1, Math.round((240 * video.videoHeight) / video.videoWidth))
   const context = canvas.getContext('2d', { willReadFrequently: true })
   if (!context) return Promise.resolve(null)
   try {
@@ -160,7 +185,9 @@ function frameBlob(video: HTMLVideoElement): Promise<string | 'blocked' | null> 
   } catch {
     return Promise.resolve('blocked')
   }
-  return new Promise((resolve) => canvas.toBlob((blob) => resolve(blob ? URL.createObjectURL(blob) : null), 'image/jpeg', 0.72))
+  return new Promise((resolve) =>
+    canvas.toBlob((blob) => resolve(blob ? URL.createObjectURL(blob) : null), 'image/jpeg', 0.72),
+  )
 }
 
 function releaseUrls(urls: string[]) {
@@ -172,7 +199,7 @@ async function shootStrip(video: HTMLVideoElement, origin: number, span: number,
   const frames: string[] = []
   const fail = (blocked = false) => {
     releaseUrls(frames)
-    return blocked ? 'blocked' as const : []
+    return blocked ? ('blocked' as const) : []
   }
   for (let index = 0; index < STRIP_FRAMES; index += 1) {
     if (!live()) return fail()
@@ -206,32 +233,44 @@ function AnalysisDetail({ id }: { id: string }) {
   useEffect(() => {
     let active = true
     setError('')
-    void climbApi.getAttempt(id).then((data) => { if (active) setAttempt(data) }).catch((reason) => {
-      if (active) setError(reason instanceof Error ? reason.message : 'Не удалось загрузить разбор.')
-    })
-    return () => { active = false }
+    void climbApi
+      .getAttempt(id)
+      .then((data) => {
+        if (active) setAttempt(data)
+      })
+      .catch((reason) => {
+        if (active) setError(reason instanceof Error ? reason.message : 'Не удалось загрузить разбор.')
+      })
+    return () => {
+      active = false
+    }
   }, [id, retry])
-  if (error) return (
-    <div className="screen screen-center">
-      <p role="alert">{error}</p>
-      <button className="btn btn-light" onClick={() => setRetry((value) => value + 1)}>Попробовать снова</button>
-    </div>
-  )
-  if (attempt === undefined) return (
-    <div className="screen screen-center review-loading" role="status">
-      <span className="review-loading-dot" aria-hidden="true" />
-      Загружаем разбор…
-    </div>
-  )
+  if (error)
+    return (
+      <div className="screen screen-center">
+        <p role="alert">{error}</p>
+        <button className="btn btn-light" onClick={() => setRetry((value) => value + 1)}>
+          Попробовать снова
+        </button>
+      </div>
+    )
+  if (attempt === undefined)
+    return (
+      <div className="screen screen-center review-loading" role="status">
+        <span className="review-loading-dot" aria-hidden="true" />
+        Загружаем разбор…
+      </div>
+    )
   if (attempt === null) return <Navigate to="/climbs" replace />
-  if (attempt.status !== 'ready' && attempt.status !== 'limited') return <Navigate to={`/attempt/${id}/processing`} replace />
+  if (attempt.status !== 'ready' && attempt.status !== 'limited')
+    return <Navigate to={`/attempt/${id}/processing`} replace />
   return <Analysis attempt={attempt} />
 }
 
 function Analysis({ attempt }: { attempt: Attempt }) {
   const navigate = useNavigate()
-  const moments = [...attempt.moments].sort((a, b) => a.startSec - b.startSec)
-  const opening = moments[0]
+  const moments = [...attempt.moments].slice(0, 3).sort((a, b) => a.startSec - b.startSec)
+  const opening = moments.find((m) => m.primary) || moments[0]
   const [selectedId, setSelectedId] = useState(opening?.id)
   const selected = moments.find((moment) => moment.id === selectedId)
   const [time, setTime] = useState(opening?.timeSec ?? 0)
@@ -256,9 +295,10 @@ function Analysis({ attempt }: { attempt: Attempt }) {
   const preparing = useRef(false)
   const reviewReadyRef = useRef(false)
   const hintTimer = useRef(0)
-  const duration = attempt.durationSec && attempt.durationSec > 0
-    ? attempt.durationSec
-    : Math.max(1, ...moments.map((moment) => moment.endSec))
+  const duration =
+    attempt.durationSec && attempt.durationSec > 0
+      ? attempt.durationSec
+      : Math.max(1, ...moments.map((moment) => moment.endSec))
   const [filmSpan, setFilmSpan] = useState(duration)
 
   const origin = attempt.trimStartSec ?? 0
@@ -286,7 +326,9 @@ function Analysis({ attempt }: { attempt: Attempt }) {
     const player = videoRef.current
     if (player) {
       player.muted = false
-      void player.play().catch(() => { episodeEnd.current = null })
+      void player.play().catch(() => {
+        episodeEnd.current = null
+      })
     }
   }
 
@@ -322,13 +364,15 @@ function Analysis({ attempt }: { attempt: Attempt }) {
 
   function stepMoment(direction: -1 | 1) {
     if (!moments.length) return
-    const index = Math.max(0, moments.findIndex((moment) => moment.id === selected?.id))
+    const index = Math.max(
+      0,
+      moments.findIndex((moment) => moment.id === selected?.id),
+    )
     openMoment(moments[(index + direction + moments.length) % moments.length])
   }
 
-  const advice = selected?.action || selected?.title
-  const adviceIndex = selected ? moments.findIndex((moment) => moment.id === selected.id) + 1 : 0
-  const limitations = attempt.status === 'limited' ? attempt.limitations ?? [] : []
+  const advice = selected?.action || attempt.primaryAction || selected?.title
+  const limitations = attempt.status === 'limited' ? (attempt.limitations ?? []) : []
 
   useEffect(() => {
     const root = document.documentElement
@@ -429,9 +473,7 @@ function Analysis({ attempt }: { attempt: Attempt }) {
         return
       }
       video.pause()
-      const openLocal = opening
-        ? Math.min(Math.max(0, opening.timeSec), Math.max(0, span - 0.05))
-        : 0
+      const openLocal = opening ? Math.min(Math.max(0, opening.timeSec), Math.max(0, span - 0.05)) : 0
       await seekVideo(video, paintedTime(origin + openLocal, origin, end))
       if (!live()) {
         releaseUrls(shot)
@@ -475,42 +517,101 @@ function Analysis({ attempt }: { attempt: Attempt }) {
     return () => video.removeEventListener('error', fail)
   }, [])
 
-  useEffect(() => () => {
-    prepareGen.current += 1
-    releaseUrls(frameUrls.current)
-    frameUrls.current = []
-    if (stillUrl.current) URL.revokeObjectURL(stillUrl.current)
-  }, [])
+  useEffect(
+    () => () => {
+      prepareGen.current += 1
+      releaseUrls(frameUrls.current)
+      frameUrls.current = []
+      if (stillUrl.current) URL.revokeObjectURL(stillUrl.current)
+    },
+    [],
+  )
 
+  const [playing, setPlaying] = useState(false)
+  useEffect(() => {
+    const video = videoRef.current
+    if (!video) return
+    const update = () => setPlaying(!video.paused)
+    video.addEventListener('play', update)
+    video.addEventListener('pause', update)
+    return () => {
+      video.removeEventListener('play', update)
+      video.removeEventListener('pause', update)
+    }
+  }, [])
+  const [speed, setSpeed] = useState(1)
+  const frameStep = useRef(1 / 30)
+  useEffect(() => {
+    const video = videoRef.current
+    if (!video || !reviewReady || !video.requestVideoFrameCallback) return
+    let previous: VideoFrameCallbackMetadata | undefined
+    const sample: VideoFrameRequestCallback = (_, frame) => {
+      if (previous) {
+        const delta = (frame.mediaTime - previous.mediaTime) / (frame.presentedFrames - previous.presentedFrames)
+        if (delta > 0.005 && delta < 0.1) frameStep.current = delta
+      }
+      previous = frame
+      handle = video.requestVideoFrameCallback(sample)
+    }
+    let handle = video.requestVideoFrameCallback(sample)
+    return () => video.cancelVideoFrameCallback(handle)
+  }, [reviewReady])
+  function stepFrame(direction: number) {
+    const player = videoRef.current
+    if (!player) return
+    player.pause()
+    scrub(Math.max(0, Math.min(filmSpan, player.currentTime - origin + direction * frameStep.current)))
+  }
   const markLeft = selected && filmSpan > 0 ? (selected.startSec / filmSpan) * 100 : 0
-  const markWidth = selected && filmSpan > 0
-    ? Math.max(1.5, ((selected.endSec - selected.startSec) / filmSpan) * 100)
-    : 0
+  const markWidth =
+    selected && filmSpan > 0 ? Math.max(1.5, ((selected.endSec - selected.startSec) / filmSpan) * 100) : 0
 
   return (
     <main className="flow-analysis flow-edit">
       <div className="flow-stage">
         {canShowRoute && (
-          <button type="button" className="flow-close flow-route-toggle" disabled={!mediaReady}
+          <button
+            type="button"
+            className="flow-close flow-route-toggle"
+            disabled={!mediaReady}
             aria-pressed={showRoute}
             aria-label={showRoute ? 'Скрыть трассу' : 'Показать трассу'}
             title={showRoute ? 'Скрыть трассу' : 'Показать трассу'}
-            onClick={toggleRoute}>
+            onClick={toggleRoute}
+          >
             <span className="flow-route-mark" aria-hidden="true" />
           </button>
         )}
         {reviewReady ? (
-        <button type="button" className="flow-close" aria-label="Закрыть" onClick={() => navigate('/climbs')}>
-          <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden="true">
-            <path d="M6 6l12 12M18 6L6 18" />
-          </svg>
-        </button>
+          <button type="button" className="flow-close" aria-label="Закрыть" onClick={() => navigate('/climbs')}>
+            <svg
+              width="34"
+              height="34"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.4"
+              aria-hidden="true"
+            >
+              <path d="M6 6l12 12M18 6L6 18" />
+            </svg>
+          </button>
         ) : null}
-        <AttemptStage attempt={attempt} videoRef={videoRef} episodeEnd={episodeEnd} time={time}
-          fit="cover" showRoute={showRoute} muted playbackEnabled={reviewReady}
+        <AttemptStage
+          attempt={attempt}
+          videoRef={videoRef}
+          episodeEnd={episodeEnd}
+          time={time}
+          fit="contain"
+          showRoute={showRoute}
+          muted
+          playbackEnabled={reviewReady}
           still={presented ? '' : still}
-          onTime={(seconds) => { if (reviewReadyRef.current) playbackTime(seconds) }}
-          onResume={() => setShowRoute(false)} onScrub={scrub}
+          onTime={(seconds) => {
+            if (reviewReadyRef.current) playbackTime(seconds)
+          }}
+          onResume={() => setShowRoute(false)}
+          onScrub={scrub}
           onMediaReady={(ready) => {
             setMediaReady(ready)
             if (!ready) {
@@ -519,12 +620,13 @@ function Analysis({ attempt }: { attempt: Attempt }) {
             }
             const video = videoRef.current
             if (video) void prepareReview(video)
-          }}>
+          }}
+        >
           {null}
         </AttemptStage>
         {(advice || limitations.length === 0) && (
           <FlowHint
-            text={advice ? `${adviceIndex}. ${advice}` : 'На этой записи не удалось выделить совет.'}
+            text={advice || 'На этой записи не удалось выделить совет.'}
             open={hintOpen}
             onToggle={toggleHint}
           />
@@ -533,12 +635,77 @@ function Analysis({ attempt }: { attempt: Attempt }) {
       {limitations.length > 0 && (
         <section className="flow-limitations" aria-labelledby="analysis-limitations">
           <h2 id="analysis-limitations">Ограничения разбора</h2>
-          <ul>{limitations.map((reason) => <li key={reason}>{reason}</li>)}</ul>
+          <ul>
+            {limitations.map((reason) => (
+              <li key={reason}>{reason}</li>
+            ))}
+          </ul>
         </section>
       )}
+      <div className="bc-playback">
+        <button aria-label="На кадр назад" onClick={() => stepFrame(-1)}>
+          <StepBack />
+        </button>
+        <button aria-label={playing ? 'Пауза' : 'Воспроизвести'} onClick={() => videoRef.current?.click()}>
+          {playing ? <Pause /> : <Play />}
+        </button>
+        <span>{videoTime(time)}</span>
+        <button aria-label="На кадр вперёд" onClick={() => stepFrame(1)}>
+          <StepForward />
+        </button>
+        <select
+          value={speed}
+          aria-label="Скорость"
+          onChange={(e) => {
+            const next = Number(e.target.value)
+            setSpeed(next)
+            if (videoRef.current) videoRef.current.playbackRate = next
+          }}
+        >
+          {[0.25, 0.5, 1, 1.5, 2].map((rate) => (
+            <option key={rate} value={rate}>
+              {rate}×
+            </option>
+          ))}
+        </select>
+        <button onClick={() => navigate('/compare/' + attempt.id)}>
+          <Columns2 size={17} /> Сравнить
+        </button>
+      </div>
+      <div className="bc-timeline">
+        <div>
+          {Array.from({ length: 60 }, (_, i) => (
+            <i
+              key={i}
+              data-hot={moments.some(
+                (m) => m.startSec <= ((i + 1) * filmSpan) / 60 && m.endSec >= (i * filmSpan) / 60,
+              )}
+            />
+          ))}
+        </div>
+        {moments.map((m, i) => (
+          <button key={m.id} aria-pressed={selectedId === m.id} onClick={() => openMoment(m)}>
+            {i + 1} · {videoTime(m.timeSec)}
+          </button>
+        ))}
+      </div>
       <div className="flow-trimbar">
-        <button type="button" className="flow-round" aria-label="Предыдущий совет" disabled={!reviewReady || !moments.length} onClick={() => stepMoment(-1)}>
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden="true">
+        <button
+          type="button"
+          className="flow-round"
+          aria-label="Предыдущий совет"
+          disabled={!reviewReady || !moments.length}
+          onClick={() => stepMoment(-1)}
+        >
+          <svg
+            width="22"
+            height="22"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.4"
+            aria-hidden="true"
+          >
             <path d="M14 6l-6 6 6 6" />
           </svg>
         </button>
@@ -551,25 +718,30 @@ function Analysis({ attempt }: { attempt: Attempt }) {
           {selected && filmSpan > 0 ? (
             <div className="flow-film-window" style={{ left: `${markLeft}%`, width: `${markWidth}%` }} />
           ) : null}
-          {filmSpan > 0 ? moments.map((moment, index) => {
-            const at = Math.min(100, Math.max(0, (moment.timeSec / filmSpan) * 100))
-            const on = moment.id === selected?.id
-            return (
-              <button
-                key={moment.id}
-                type="button"
-                className={on ? 'flow-film-mark is-on' : 'flow-film-mark'}
-                style={{ left: `clamp(14px, ${at}%, calc(100% - 14px))` }}
-                aria-label={`${index + 1}. ${moment.action || moment.title}`}
-                aria-current={on ? 'true' : undefined}
-                disabled={!reviewReady}
-                onClick={() => openMoment(moment)}
-              >
-                {index + 1}
-              </button>
-            )
-          }) : null}
-          <div className="flow-film-playhead" style={{ left: `${filmSpan > 0 ? Math.min(100, (time / filmSpan) * 100) : 0}%` }} />
+          {filmSpan > 0
+            ? moments.map((moment, index) => {
+                const at = Math.min(100, Math.max(0, (moment.timeSec / filmSpan) * 100))
+                const on = moment.id === selected?.id
+                return (
+                  <button
+                    key={moment.id}
+                    type="button"
+                    className={on ? 'flow-film-mark is-on' : 'flow-film-mark'}
+                    style={{ left: `clamp(14px, ${at}%, calc(100% - 14px))` }}
+                    aria-label={`${index + 1}. ${moment.action || moment.title}`}
+                    aria-current={on ? 'true' : undefined}
+                    disabled={!reviewReady}
+                    onClick={() => openMoment(moment)}
+                  >
+                    {index + 1}
+                  </button>
+                )
+              })
+            : null}
+          <div
+            className="flow-film-playhead"
+            style={{ left: `${filmSpan > 0 ? Math.min(100, (time / filmSpan) * 100) : 0}%` }}
+          />
           <input
             type="range"
             min={0}
@@ -581,25 +753,61 @@ function Analysis({ attempt }: { attempt: Attempt }) {
             onChange={(event) => scrub(event.currentTarget.valueAsNumber)}
           />
         </div>
-        <button type="button" className="flow-round" aria-label="Следующий совет" disabled={!reviewReady || !moments.length} onClick={() => stepMoment(1)}>
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden="true">
+        <button
+          type="button"
+          className="flow-round"
+          aria-label="Следующий совет"
+          disabled={!reviewReady || !moments.length}
+          onClick={() => stepMoment(1)}
+        >
+          <svg
+            width="22"
+            height="22"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.4"
+            aria-hidden="true"
+          >
             <path d="M10 6l6 6-6 6" />
           </svg>
         </button>
       </div>
       {reviewReady ? null : (
-        <div className={liftCover ? 'flow-edit-cover is-clear' : 'flow-edit-cover'} role="status" aria-live="polite">
+        <div
+          className={liftCover ? 'flow-edit-cover is-clear' : 'flow-edit-cover'}
+          role="status"
+          aria-live="polite"
+        >
           <button type="button" className="flow-close" aria-label="Закрыть" onClick={() => navigate('/climbs')}>
-            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden="true">
+            <svg
+              width="34"
+              height="34"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.4"
+              aria-hidden="true"
+            >
               <path d="M6 6l12 12M18 6L6 18" />
             </svg>
           </button>
-          {loadError ? <p role="alert">{loadError}</p> : <span className="flow-edit-spinner" aria-label="Загружаем кадры" />}
           {loadError ? (
-            <button type="button" className="btn btn-light" onClick={() => {
-              const video = videoRef.current
-              if (video) void prepareReview(video)
-            }}>Попробовать снова</button>
+            <p role="alert">{loadError}</p>
+          ) : (
+            <span className="flow-edit-spinner" aria-label="Загружаем кадры" />
+          )}
+          {loadError ? (
+            <button
+              type="button"
+              className="btn btn-light"
+              onClick={() => {
+                const video = videoRef.current
+                if (video) void prepareReview(video)
+              }}
+            >
+              Попробовать снова
+            </button>
           ) : null}
         </div>
       )}

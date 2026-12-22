@@ -2,6 +2,7 @@ import { useState } from 'react'
 
 const FAQ = {
   ru: [
+    { q:'Где хранится видео?', a:'После подтверждения видео отправляется на сервер для разбора. Добавление в личную ленту остаётся в этом браузере.' },
     {
       q: 'Это бесплатно?',
       a: 'Beta Climb ставится из браузера и открывается как приложение. Подписку оформлять не нужно.',
@@ -20,10 +21,11 @@ const FAQ = {
     },
     {
       q: 'Можно сравнить две попытки?',
-      a: 'Да. Когда их хотя бы две, поставь рядом и смотри, что изменилось: темп, позиция и место срыва.',
+      a: 'Выбери две попытки в истории одной трассы и совмести кадры, чтобы увидеть разницу в движении.',
     },
   ],
   en: [
+    { q:'Where is my video stored?', a:'When you confirm, the video is sent to the server for review. Your feed entries stay in this browser.' },
     {
       q: 'Is it free?',
       a: 'Beta Climb installs from the browser and opens like an app. There is no subscription to start.',

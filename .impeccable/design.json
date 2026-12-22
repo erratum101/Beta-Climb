@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-22T19:07:13.302Z",
+  "title": "Beta Climb",
+  "extensions": {
+    "shadows": [
+      {
+        "name": "surface",
+        "value": "0 7px 22px #201f1a09",
+        "purpose": "Карточки"
+      },
+      {
+        "name": "action",
+        "value": "0 10px 24px #fd781438",
+        "purpose": "Основное действие"
+      }
+    ],
+    "motion": [
+      {
+        "name": "enter",
+        "value": "220ms cubic-bezier(0.23,1,0.32,1)",
+        "purpose": "Появление контента"
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "app",
+        "value": "560px"
+      },
+      {
+        "name": "mobile",
+        "value": "740px"
+      },
+      {
+        "name": "menu",
+        "value": "860px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Новая попытка",
+      "kind": "button",
+      "html": "<button>Новая попытка</button>",
+      "css": "button{background:linear-gradient(125deg,#fd7115,#ffa600);border:none;color:white;padding:15px 20px;border-radius:60px;font:700 16px Manrope,sans-serif}"
+    }
+  ],
+  "narrative": {
+    "northStar": "Видеоразбор пролаза",
+    "overview": "В ленте первое место занимает фотография пролаза. Поиск и каталог ведут к карточке трассы, а разбор открывается на ключевом движении. На сайте интерактивное фото объясняет механику меток."
+  },
+  "designMdFingerprint": {
+    "algorithm": "sha256",
+    "normalization": "lf-v1",
+    "digest": "0f66d69dddd999440825aa2e838c179e8b9f85447e6a2fbb1be7bf2c587fa437"
+  }
+}

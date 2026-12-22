@@ -5,7 +5,7 @@ export const ROUTE_MEMORY_KEY = 'beta-climb.route'
 
 // Keep in sync with the boot script in index.html.
 const SAVED_PATH =
-  /^\/(welcome|onboarding|home|climbs|history|profile|attempt\/new|attempt\/(?!new\/)[^/]+\/processing|attempt\/(?!new$)[^/]+|compare\/[^/]+)$/
+  /^\/(welcome|onboarding|home|climbs|climbs\/[^/]+|history|profile|attempt\/new|attempt\/(?!new\/)[^/]+\/processing|attempt\/(?!new$)[^/]+|compare\/[^/]+)$/
 
 export function rememberedHref(pathname: string, search = '', hash = ''): string | null {
   if (!SAVED_PATH.test(pathname)) return null
@@ -38,7 +38,7 @@ export function readRememberedRoute(): string | null {
   }
 }
 
-/** Launch addresses that would otherwise play the splash and drop the user on /climbs. */
+/** Launch addresses that would otherwise play the splash and drop the user on /home. */
 export function isResumeEntry(pathname: string): boolean {
   if (pathname !== '/' && pathname !== '/app') return false
   const kind = readClientKind()
