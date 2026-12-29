@@ -68,6 +68,7 @@ class SegmentedHold(ArtifactModel):
 class WallMap(VersionedArtifact):
     video: VideoInfo
     holds: list[SegmentedHold]
+    confirmed: bool = False
 
     @field_validator("holds")
     @classmethod

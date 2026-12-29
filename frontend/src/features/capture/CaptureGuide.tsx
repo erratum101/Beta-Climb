@@ -1,67 +1,30 @@
+import { usePreviousStep } from '../../app/SwipeBack'
 import { createId } from '../../shared/createId'
-import { useCallback, useEffect, useRef, useState, type ChangeEvent, type PointerEvent } from 'react'
-import { linkAttempt, useBook } from '../community/model'
-import { useNavigate, useSearchParams } from 'react-router-dom'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ChangeEvent, type PointerEvent } from 'react'
+import { updateBook } from '../community/model'
+import { RouteReview } from './RouteReview'
+import { RecordingCamera } from './RecordingCamera'
+import { requestMotionAccess } from './phoneMotion'
+import { VideoProgress } from '../../shared/ui/VideoProgress'
+import { ActionWithError } from '../../shared/ui/ActionWithError'
+import type { ConfirmedRoute } from '../../shared/api/types'
+import type { VideoCheck, WallPreview } from './wallPreview'
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { syncDocumentChrome, useSession } from '../../app/session'
 import { attemptHref } from '../../entities/attempt'
 import type { CreateAttemptInput } from '../../shared/api'
+import { DraftUnavailable, prepareDraft, uploadSizeLimit } from '../../shared/api/climbApi'
+import { clearClipSession, saveClipSession, type ClipSession } from './clipSession'
 import { SCREEN_HANDOFF_MS, prefersReducedMotion } from '../../shared/ui/motion'
 import { RouteTransition } from '../../shared/ui/RouteTransition'
 import { SvgIcon } from '../../shared/ui/SvgIcon'
 
 const GUIDE_KEY = 'beta-climb.capture-guide'
 
-async function captureFrame(file: File, atSec?: number): Promise<{ frame?: Blob; durationSec?: number }> {
-  const url = URL.createObjectURL(file)
-  const video = document.createElement('video')
-  video.preload = 'auto'
-  video.muted = true
-  video.playsInline = true
-  video.src = url
-  video.style.cssText = 'position:fixed;left:-9999px;width:1px;height:1px;opacity:0'
-  document.body.appendChild(video)
-  try {
-    await new Promise<void>((resolve, reject) => {
-      const timer = window.setTimeout(() => reject(new Error('frame')), 2500)
-      video.onloadeddata = () => {
-        window.clearTimeout(timer)
-        resolve()
-      }
-      video.onerror = () => {
-        window.clearTimeout(timer)
-        reject(new Error('frame'))
-      }
-      video.load()
-    })
-    const durationSec = Number.isFinite(video.duration) ? video.duration : 0
-    const target = openingTime(atSec ?? 0, durationSec)
-    if (target > 0.001) {
-      await new Promise<void>((resolve) => {
-        const timer = window.setTimeout(resolve, 1500)
-        video.onseeked = () => {
-          window.clearTimeout(timer)
-          resolve()
-        }
-        video.currentTime = target
-      })
-    }
-    const width = video.videoWidth || 640
-    const height = video.videoHeight || 360
-    const scale = width > 960 ? 960 / width : 1
-    const canvas = document.createElement('canvas')
-    canvas.width = Math.max(1, Math.round(width * scale))
-    canvas.height = Math.max(1, Math.round(height * scale))
-    const context = canvas.getContext('2d')
-    if (!context) return { durationSec }
-    context.drawImage(video, 0, 0, canvas.width, canvas.height)
-    const frame = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.82))
-    return frame ? { frame, durationSec } : { durationSec }
-  } catch {
-    return {}
-  } finally {
-    video.remove()
-    URL.revokeObjectURL(url)
-  }
+function fileError(file: File) {
+  if (!file.size) return 'Файл пуст. Выбери другое видео.'
+  if (file.type && !file.type.startsWith('video/') && file.type !== 'application/octet-stream') return 'Выбери видео попытки.'
+  return ''
 }
 
 export const CAPTURE_GUIDE_STEPS = [
@@ -133,9 +96,9 @@ export function clearStagedVideo() {
   stagedVideo = null
 }
 
-export function useSourceHandoff() {
-  const [leaving, setLeaving] = useState(false)
-  const [source, setSource] = useState(false)
+export function useSourceHandoff(resume = false) {
+  const [leaving, setLeaving] = useState(resume)
+  const [source, setSource] = useState(resume)
 
   useEffect(() => {
     if (!leaving || source) return
@@ -169,22 +132,6 @@ function clock(seconds: number) {
   const minutes = Math.floor((whole % 3600) / 60)
   const secs = whole % 60
   return [hours, minutes, secs].map((part) => String(part).padStart(2, '0')).join(':')
-}
-
-function grabPoster(video: HTMLVideoElement): Promise<Blob | null> {
-  if (video.videoWidth < 2 || video.videoHeight < 2) return Promise.resolve(null)
-  const canvas = document.createElement('canvas')
-  const scale = video.videoWidth > 960 ? 960 / video.videoWidth : 1
-  canvas.width = Math.max(1, Math.round(video.videoWidth * scale))
-  canvas.height = Math.max(1, Math.round(video.videoHeight * scale))
-  const context = canvas.getContext('2d')
-  if (!context) return Promise.resolve(null)
-  try {
-    context.drawImage(video, 0, 0, canvas.width, canvas.height)
-  } catch {
-    return Promise.resolve(null)
-  }
-  return new Promise((resolve) => canvas.toBlob((blob) => resolve(blob), 'image/jpeg', 0.82))
 }
 
 function knownDuration(video: HTMLVideoElement) {
@@ -254,7 +201,7 @@ async function resolveDuration(video: HTMLVideoElement) {
 const STRIP_FRAMES = 8
 
 function stillUrl(video: HTMLVideoElement, width: number): Promise<string | null> {
-  if (video.videoWidth < 2 || video.videoHeight < 2) return Promise.resolve(null)
+  if (video.readyState < 2 || video.seeking || video.videoWidth < 2 || video.videoHeight < 2) return Promise.resolve(null)
   const canvas = document.createElement('canvas')
   canvas.width = width
   canvas.height = Math.max(1, Math.round(width * video.videoHeight / video.videoWidth))
@@ -304,13 +251,20 @@ function seekVideo(video: HTMLVideoElement, time: number, fast = false) {
 }
 
 
-export function CaptureSource({ onBack, initialFile = null, animateExit = true }: { onBack: () => void; initialFile?: File | null; animateExit?: boolean }) {
+export function CaptureSource({ onBack, initialFile = null, animateExit = true, resume }: {
+  onBack: () => void
+  initialFile?: File | null
+  animateExit?: boolean
+  resume?: ClipSession | null
+}) {
   const navigate = useNavigate()
+  const { pathname, search } = useLocation()
   const { startAttempt } = useSession()
   const [params] = useSearchParams()
-  const {catalog} = useBook()
-  const [wall,chooseWall] = useState(params.get('wall') || '')
+  const [review, setReview] = useState<WallPreview>()
+  const [recognizing, setRecognizing] = useState(false)
   const cameraRef = useRef<HTMLInputElement>(null)
+  const [camera, setCamera] = useState<Promise<boolean> | null>(null)
   const [entered, setEntered] = useState(false)
   const [closing, setClosing] = useState(false)
   const closingTimer = useRef(0)
@@ -323,21 +277,21 @@ export function CaptureSource({ onBack, initialFile = null, animateExit = true }
   }, [])
   const filmRef = useRef<HTMLDivElement>(null)
   const [selected, setSelected] = useState<CreateAttemptInput | null>(() =>
-    initialFile ? { file: initialFile, idempotencyKey: createId() } : null,
+    initialFile && !fileError(initialFile) ? { file: initialFile, idempotencyKey: createId() } :
+      resume ? { draftId: resume.draftId, idempotencyKey: resume.idempotencyKey } : null,
   )
+  const restoring = resume && selected?.draftId === resume.draftId ? resume : null
+  const sampleSheet = useRef<Blob | null>(null)
   const [previewUrl, setPreviewUrl] = useState('')
   const [strip, setStrip] = useState<string[]>([])
   const stripUrls = useRef<string[]>([])
   // iOS decodes frames only in the visible preview, so the film is shot from it while the user is idle.
   const stripRun = useRef<{ aborted: boolean } | null>(null)
-  const [frameBlob, setFrameBlob] = useState<Blob | null>(null)
-  const openingBlob = useRef<Blob | null>(null)
   const [playhead, setPlayhead] = useState(0)
   const [clip, setClip] = useState({ start: 0, end: 0, duration: 0 })
   const [still, setStill] = useState('')
   const stillRef = useRef('')
-  const frameSeenRef = useRef(false)
-  const captureGen = useRef(0)
+  const [showOpeningFrame, setShowOpeningFrame] = useState(false)
   const clipRef = useRef(clip)
   clipRef.current = clip
   const dragRef = useRef<'start' | 'end' | 'play' | null>(null)
@@ -347,27 +301,91 @@ export function CaptureSource({ onBack, initialFile = null, animateExit = true }
   const prepareGen = useRef(0)
   const editorReadyRef = useRef(false)
   const [editorReady, setEditorReady] = useState(false)
-  const [liftCover, setLiftCover] = useState(false)
-  const [presented, setPresented] = useState(false)
+  const checkedVideo = useRef<VideoCheck | null>(null)
+  const [samples, setSamples] = useState<string[]>([])
+  const [checkedFrames, setCheckedFrames] = useState(0)
+  const [checkComplete, setCheckComplete] = useState(false)
   const [uploading, setUploading] = useState(false)
-  const [error, setError] = useState('')
+  const [uploadProgress, setUploadProgress] = useState(0)
+  const [uploadComplete, setUploadComplete] = useState(false)
+  const [error, setError] = useState(() => initialFile ? fileError(initialFile) : '')
   const inFlight = useRef(false)
+  const draft = useRef<{ key: string; id: string } | null>(null)
+  const draftExpiry = useRef(0)
+  const [preparing, setPreparing] = useState(false)
+  const [retry, setRetry] = useState(0)
+  const progressPresentation = useRef<(() => void) | null>(null)
   const mounted = useRef(true)
-  const sourceRef = useRef<HTMLDivElement>(null)
-  const backSwipe = useRef<{ x: number; y: number; tracking: boolean } | null>(null)
+  const [pickingAgain, setPickingAgain] = useState(false)
+  usePreviousStep(!camera && (!selected || pickingAgain) && animateExit, onBack)
+  usePreviousStep(!!selected && !review && !uploading && !pickingAgain, () => {
+    previewRef.current?.pause()
+    clearClipSession()
+    setPickingAgain(true)
+  })
+
+  const persistClip = useCallback(() => {
+    if (!selected || !editorReady || pickingAgain || uploading) return
+    const prepared = draft.current
+    const check = checkedVideo.current
+    if (!prepared || !check || prepared.key !== selected.idempotencyKey) return
+    const { start, end } = clipRef.current
+    saveClipSession({
+      draftId: prepared.id, idempotencyKey: prepared.key, expiresAt: draftExpiry.current,
+      href: pathname + search, start, end, position: playheadRef.current, backgroundIndex: check.backgroundIndex,
+    })
+  }, [selected, editorReady, pickingAgain, uploading, pathname, search])
+
+  useLayoutEffect(() => {
+    persistClip()
+    window.addEventListener('pagehide', persistClip)
+    document.addEventListener('visibilitychange', persistClip)
+    return () => {
+      window.removeEventListener('pagehide', persistClip)
+      document.removeEventListener('visibilitychange', persistClip)
+    }
+  }, [persistClip])
 
   useEffect(() => {
     const id = requestAnimationFrame(() => setEntered(true))
     mounted.current = true
     return () => {
       mounted.current = false
+      progressPresentation.current?.()
       cancelAnimationFrame(id)
       if (closingTimer.current) window.clearTimeout(closingTimer.current)
     }
   }, [])
 
+  const finishProgressPresentation = useCallback(() => progressPresentation.current?.(), [])
+
+  function waitForProgressPresentation() {
+    if (prefersReducedMotion()) return Promise.resolve()
+    progressPresentation.current?.()
+    return new Promise<void>(resolve => {
+      // Safety fallback if the progress view is no longer mounted.
+      const timer = window.setTimeout(finish, 3000)
+      function finish() {
+        window.clearTimeout(timer)
+        if (progressPresentation.current === finish) progressPresentation.current = null
+        resolve()
+      }
+      progressPresentation.current = finish
+    })
+  }
+
+  useEffect(() => {
+    if (camera || (selected && !pickingAgain)) return
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key === 'Escape' && !event.defaultPrevented) leaveSource()
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [camera, selected, pickingAgain, onBack, animateExit])
+
   function leaveSource() {
     if (closingTimer.current) return
+    if (selected) clearClipSession()
     if (!animateExit || prefersReducedMotion()) {
       onBack()
       return
@@ -390,19 +408,49 @@ export function CaptureSource({ onBack, initialFile = null, animateExit = true }
     }
   }, [selected])
 
-  const previewHeld = useRef('')
-
   useEffect(() => {
     if (!selected) return
-    const url = URL.createObjectURL(selected.file)
-    if (previewHeld.current) URL.revokeObjectURL(previewHeld.current)
-    previewHeld.current = url
-    setPreviewUrl(url)
-  }, [selected])
-
-  useEffect(() => () => {
-    if (previewHeld.current) URL.revokeObjectURL(previewHeld.current)
-  }, [])
+    const controller = new AbortController()
+    let active = true
+    const limitController = new AbortController()
+    const timer = window.setTimeout(() => limitController.abort(), 6000)
+    let url = ''
+    setPreviewUrl('')
+    setPreparing(false)
+    // Older servers only enforce the default limit on the multipart request.
+    const sizeLimit = selected.draftId ? Promise.resolve(-1) : uploadSizeLimit(limitController.signal).catch(() => 250 * 1024 ** 2)
+    void sizeLimit.then(async limit => {
+      clearTimeout(timer)
+      if (!active) return
+      if (limit >= 0 && selected.file && selected.file.size > limit) {
+        setError('Файл больше ' + Number((limit / 1024 ** 2).toFixed(2)) + ' МБ. Выбери видео меньшего размера.')
+        setSelected(null)
+        return
+      }
+      const draftId = draft.current?.key === selected.idempotencyKey ? draft.current.id : selected.draftId
+      const input = draftId ? { idempotencyKey: selected.idempotencyKey, draftId } : selected
+      const { video, sheet, expiresAt } = await prepareDraft(input, controller.signal, id => {
+        draft.current = { key: selected.idempotencyKey, id }
+        setPreparing(true)
+      })
+      if (!active) return
+      draftExpiry.current = expiresAt
+      sampleSheet.current = sheet
+      url = URL.createObjectURL(video)
+      setPreviewUrl(url)
+    }).catch(reason => {
+      if (active && reason instanceof DraftUnavailable && selected.draftId) dismissEditor()
+      if (active) setError(reason instanceof Error ? reason.message : 'Не удалось подготовить видео.')
+    })
+    return () => {
+      active = false
+      clearTimeout(timer)
+      sampleSheet.current = null
+      limitController.abort()
+      controller.abort()
+      if (url) URL.revokeObjectURL(url)
+    }
+  }, [selected, retry])
 
   useEffect(() => () => {
     if (stillRef.current) URL.revokeObjectURL(stillRef.current)
@@ -458,17 +506,16 @@ export function CaptureSource({ onBack, initialFile = null, animateExit = true }
       if (stripRun.current === run) stripRun.current = null
       return
     }
-    stripRun.current = null
-    if (frames.length === 0) return
-    const filled = Array.from({ length: STRIP_FRAMES }, (_, index) => frames[Math.min(index, frames.length - 1)])
-    new Set(stripUrls.current).forEach((url) => URL.revokeObjectURL(url))
-    stripUrls.current = filled
-    setStrip(filled)
+    if (frames.length) {
+      const filled = Array.from({ length: STRIP_FRAMES }, (_, index) => frames[Math.min(index, frames.length - 1)])
+      new Set(stripUrls.current).forEach((url) => URL.revokeObjectURL(url))
+      stripUrls.current = filled
+      setStrip(filled)
+    }
+    // Restoring the preview is still a background seek, even if no thumbnails decoded.
     video.pause()
-    await seekVideo(video, openingTime(clipRef.current.start, span))
-    if (stripRun.current || !video.isConnected) return
-    const time = Number.isFinite(video.currentTime) ? video.currentTime : clipRef.current.start
-    placePlayhead(time)
+    await seekVideo(video, openingTime(playheadRef.current, span))
+    if (stripRun.current === run) stripRun.current = null
   }
 
   function rememberStill(url: string) {
@@ -477,68 +524,61 @@ export function CaptureSource({ onBack, initialFile = null, animateExit = true }
     setStill(url)
   }
 
-  function captureStill(video: HTMLVideoElement) {
-    if (stripRun.current || frameSeenRef.current || video.videoWidth < 2 || video.videoHeight < 2) return
-    const gen = ++captureGen.current
-    requestAnimationFrame(() => {
-      if (gen !== captureGen.current || stripRun.current || frameSeenRef.current || !video.isConnected) return
-      if (video.videoWidth < 2 || video.videoHeight < 2) return
-      const canvas = document.createElement('canvas')
-      const width = 960
-      canvas.width = width
-      canvas.height = Math.max(1, Math.round(width * video.videoHeight / video.videoWidth))
-      const context = canvas.getContext('2d')
-      if (!context) return
-      try {
-        context.drawImage(video, 0, 0, canvas.width, canvas.height)
-      } catch {
-        return
-      }
-      canvas.toBlob((blob) => {
-        if (!blob || !mounted.current || gen !== captureGen.current || frameSeenRef.current) return
-        rememberStill(URL.createObjectURL(blob))
-      }, 'image/jpeg', 0.74)
-    })
-  }
-
   function selectVideo(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0]
     event.target.value = ''
-    if (!file) return
-    if (file.type && !file.type.startsWith('video/') && file.type !== 'application/octet-stream') {
-      setError('Выбери видео попытки.')
+    if (file) acceptVideo(file)
+  }
+
+  function acceptVideo(file: File) {
+    setCamera(null)
+    const problem = fileError(file)
+    if (problem) {
+      if (selected) dismissEditor()
+      setError(problem)
       return
     }
+    clearClipSession()
     setError('')
     prepareGen.current += 1
+    finishProgressPresentation()
+    inFlight.current = false
     clearStrip()
-    openingBlob.current = null
-    setFrameBlob(null)
+    setReview(undefined)
     placePlayhead(0)
     const reset = { start: 0, end: 0, duration: 0 }
     clipRef.current = reset
     setClip(reset)
-    frameSeenRef.current = false
     markReady(false)
-    setLiftCover(false)
-    setPresented(false)
+    checkedVideo.current = null
+    setSamples([])
+    setCheckedFrames(0)
+    setCheckComplete(false)
+    setShowOpeningFrame(false)
     rememberStill('')
+    setRecognizing(false)
+    setPickingAgain(false)
     setSelected({ file, idempotencyKey: createId() })
   }
 
   function dismissEditor() {
+    clearClipSession()
     prepareGen.current += 1
+    finishProgressPresentation()
+    inFlight.current = false
     clearStrip()
-    openingBlob.current = null
-    setFrameBlob(null)
+    setReview(undefined)
+    setRecognizing(false)
     placePlayhead(0)
     const reset = { start: 0, end: 0, duration: 0 }
     clipRef.current = reset
     setClip(reset)
-    frameSeenRef.current = false
     markReady(false)
-    setLiftCover(false)
-    setPresented(false)
+    checkedVideo.current = null
+    setSamples([])
+    setCheckedFrames(0)
+    setCheckComplete(false)
+    setShowOpeningFrame(false)
     rememberStill('')
     setSelected(null)
     setError('')
@@ -581,6 +621,7 @@ export function CaptureSource({ onBack, initialFile = null, animateExit = true }
     const time = timeFromX(clientX)
     const minGap = Math.min(0.5, current.duration / 10)
     if (mode === 'start') {
+      setError('')
       const start = Math.max(0, Math.min(time, current.end - minGap))
       const next = { ...current, start }
       clipRef.current = next
@@ -598,7 +639,7 @@ export function CaptureSource({ onBack, initialFile = null, animateExit = true }
   }
 
   function onFilmPointerDown(event: PointerEvent<HTMLDivElement>) {
-    if (!editorReadyRef.current || clipRef.current.duration <= 0) return
+    if (inFlight.current || !editorReadyRef.current || clipRef.current.duration <= 0) return
     stopStrip()
     previewRef.current?.pause()
     const handle = (event.target as HTMLElement).dataset.handle
@@ -623,6 +664,7 @@ export function CaptureSource({ onBack, initialFile = null, animateExit = true }
   function endDrag() {
     if (!dragRef.current) return
     dragRef.current = null
+    persistClip()
     if (seekFrame.current) {
       cancelAnimationFrame(seekFrame.current)
       seekFrame.current = 0
@@ -634,72 +676,43 @@ export function CaptureSource({ onBack, initialFile = null, animateExit = true }
     }
   }
 
-  function onBackSwipeDown(event: PointerEvent<HTMLDivElement>) {
-    if (selected || event.clientX > 48) return
-    backSwipe.current = { x: event.clientX, y: event.clientY, tracking: true }
-    try {
-      event.currentTarget.setPointerCapture(event.pointerId)
-    } catch {
-      /* pointer is already gone */
-    }
-    event.preventDefault()
-  }
-
-  function onBackSwipeMove(event: PointerEvent<HTMLDivElement>) {
-    const swipe = backSwipe.current
-    const node = sourceRef.current
-    if (!swipe?.tracking || !node) return
-    const dx = event.clientX - swipe.x
-    const dy = event.clientY - swipe.y
-    if (Math.abs(dy) > 64 && Math.abs(dy) > Math.abs(dx)) {
-      swipe.tracking = false
-      node.style.transform = ''
-      return
-    }
-    if (dx > 0) node.style.transform = `translateX(${Math.min(dx, 140)}px)`
-  }
-
-  function onBackSwipeEnd(event: PointerEvent<HTMLDivElement>) {
-    const swipe = backSwipe.current
-    backSwipe.current = null
-    const node = sourceRef.current
-    if (node) node.style.transform = ''
-    if (!swipe?.tracking || selected) return
-    const dx = event.clientX - swipe.x
-    const dy = event.clientY - swipe.y
-    if (dx >= 72 && dx > Math.abs(dy)) leaveSource()
-  }
-
-  function rememberOpening(blob: Blob) {
-    openingBlob.current = blob
-    setFrameBlob(blob)
-  }
-
   async function acceptClip() {
     const video = previewRef.current
-    if (!video || inFlight.current) return
-    setUploading(true)
+    const { start, end } = clipRef.current
+    const check = checkedVideo.current
+    if (!video || !check || check.rejection || inFlight.current || end - start > 60 || end - start <= .05) return
+    const gen = ++prepareGen.current
+    const live = () => mounted.current && gen === prepareGen.current && video.isConnected
+    inFlight.current = true
+    setRecognizing(true)
     setError('')
     stopStrip()
     video.pause()
     try {
-      let blob = openingBlob.current
-      if (!blob) {
-        const at = openingTime(0, clipRef.current.duration || video.duration || 0)
-        await seekVideo(video, at)
-        blob = await grabPoster(video)
-        if (blob) rememberOpening(blob)
-      }
-      await upload()
+      const { recognizeClip } = await import('./wallPreview')
+      const result = await recognizeClip(video, start, end, live, check, setReview)
+      if (live()) setReview(result)
     } catch (reason) {
-      if (mounted.current) setError(reason instanceof Error ? reason.message : 'Не удалось загрузить видео.')
+      if (live()) setError(reason instanceof Error ? reason.message : 'Не удалось разметить первый кадр.')
     } finally {
-      if (mounted.current && !inFlight.current) setUploading(false)
+      if (live()) {
+        seekPreview(start)
+        setRecognizing(false)
+      }
+      if (gen === prepareGen.current) inFlight.current = false
     }
   }
 
+  function finishMapping() {
+    if (!recognizing) return
+    prepareGen.current++
+    inFlight.current = false
+    setRecognizing(false)
+    seekPreview(clipRef.current.start)
+  }
+
   function syncPlayhead(video: HTMLVideoElement) {
-    if (dragRef.current || stripRun.current || !editorReadyRef.current) return
+    if (inFlight.current || dragRef.current || stripRun.current || !editorReadyRef.current) return
     const target = seekTarget.current
     let time = video.currentTime
     if (!Number.isFinite(time)) time = 0
@@ -721,17 +734,15 @@ export function CaptureSource({ onBack, initialFile = null, animateExit = true }
     const gen = ++prepareGen.current
     const live = () => gen === prepareGen.current && mounted.current && video.isConnected
     markReady(false)
-    setLiftCover(false)
+    setError('')
+    checkedVideo.current = null
+    setSamples([])
+    setCheckedFrames(0)
+    setCheckComplete(false)
     try {
       video.muted = true
       video.playsInline = true
-      try {
-        await video.play()
-        await waitForPaint(video)
-      } catch {
-        /* a muted autoplay can still be blocked; seeking may decode the frame */
-      }
-      if (!live()) return
+      video.pause()
       let duration = await resolveDuration(video)
       if (!video.paused) video.pause()
       if (!live()) return
@@ -740,56 +751,58 @@ export function CaptureSource({ onBack, initialFile = null, animateExit = true }
         if (live()) setError('Не удалось прочитать видео.')
         return
       }
-      const nextClip = { start: 0, end: duration, duration }
+      const start = restoring && restoring.start < duration ? restoring.start : 0
+      const end = restoring ? Math.min(duration, restoring.end) : duration
+      const position = restoring ? Math.min(end, Math.max(start, restoring.position)) : start
+      const nextClip = { start, end, duration }
       clipRef.current = nextClip
       setClip(nextClip)
-      await seekVideo(video, openingTime(0, duration))
-      if (!live()) return
-      const blob = await grabPoster(video)
-      if (!live()) return
-      if (blob) {
-        rememberOpening(blob)
-        rememberStill(URL.createObjectURL(blob))
-      }
-      if (!video.paused) video.pause()
-      await shootStrip(video, duration)
-      if (!live()) return
-      if (stripUrls.current.length === 0) {
-        // iOS skips frames while the loader covers the preview. Capture again with it visible.
-        setLiftCover(true)
-        await new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())))
+      const { checkClimbingVideo } = await import('./wallPreview')
+      const sheet = sampleSheet.current
+      if (!sheet) throw new Error('Не удалось загрузить контрольные кадры. Выбери видео заново.')
+      const check = await checkClimbingVideo(sheet, video.videoWidth, video.videoHeight, live, images => {
         if (!live()) return
-        try {
-          await video.play()
-          await waitForPaint(video)
-        } catch {
-          /* the gesture already expired */
-        }
-        if (!video.paused) video.pause()
-        if (!live()) return
-        await shootStrip(video, duration)
-        if (live()) setLiftCover(false)
-      }
+        setSamples(images)
+        setStrip(Array.from({ length: STRIP_FRAMES }, (_, i) => images[Math.round(i * 2 / (STRIP_FRAMES - 1))]))
+      }, count => {
+        if (live()) setCheckedFrames(count)
+      }, restoring?.backgroundIndex)
       if (!live()) return
-      if (stripUrls.current.length === 0) {
-        setError('Не удалось прочитать видео.')
+      checkedVideo.current = check
+      if (check.rejection) {
+        setError(check.rejection)
         return
       }
-      if (!stillRef.current) {
-        const again = await grabPoster(video)
-        if (again && live()) {
-          rememberOpening(again)
-          rememberStill(URL.createObjectURL(again))
-        }
+      let poster = null
+      if (position > 0) {
+        await seekVideo(video, openingTime(position, duration))
+        if (!live()) return
+        poster = await stillUrl(video, 960)
       }
-      video.pause()
-      const time = Number.isFinite(video.currentTime) ? video.currentTime : nextClip.start
+      if (!poster && live()) {
+        const blob = await new Promise<Blob | null>(resolve => check.first.frame.toBlob(resolve, 'image/jpeg', .88))
+        if (blob) poster = URL.createObjectURL(blob)
+      }
+      if (!live()) {
+        if (poster) URL.revokeObjectURL(poster)
+        return
+      }
+      if (poster) rememberStill(poster)
+      if (!video.paused) video.pause()
       seekTarget.current = null
-      placePlayhead(time)
-      setPresented(video.videoWidth >= 2 && video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA)
+      placePlayhead(position)
+      setShowOpeningFrame(true)
+      setCheckComplete(true)
+      if (!restoring) await waitForProgressPresentation()
+      if (!live()) return
+      void shootStrip(video, duration)
       markReady(true)
     } catch (reason) {
-      if (live()) setError(reason instanceof Error ? reason.message : 'Не удалось открыть видео.')
+      if (!live()) return
+      console.error('Video check failed', reason)
+      setError(reason instanceof Error && reason.message.startsWith('Не удалось')
+        ? reason.message
+        : 'Не удалось запустить распознавание видео. Обнови страницу и повтори попытку.')
     }
   }
 
@@ -810,7 +823,6 @@ export function CaptureSource({ onBack, initialFile = null, animateExit = true }
       video.muted = true
       video.playsInline = true
       video.src = assigned
-      void video.play().catch(() => undefined)
     }
     let handle = 0
     let last = 0
@@ -824,7 +836,6 @@ export function CaptureSource({ onBack, initialFile = null, animateExit = true }
     }
     const onPlay = () => {
       if (!editorReadyRef.current) return
-      frameSeenRef.current = true
       cancelAnimationFrame(handle)
       last = 0
       handle = requestAnimationFrame(tick)
@@ -836,60 +847,71 @@ export function CaptureSource({ onBack, initialFile = null, animateExit = true }
     }
   }, [previewNode, previewUrl])
 
-  async function upload() {
-    if (!selected || inFlight.current) return
+  async function upload(confirmedRoute: ConfirmedRoute, wallId: string) {
+    if (!selected || !review || inFlight.current) return
     inFlight.current = true
+    setUploadProgress(0)
+    setUploadComplete(false)
     setUploading(true)
     setError('')
+    let handedOff = false
     try {
-    const bounds = clipRef.current
-    const span = bounds.end > bounds.start ? bounds.end - bounds.start : bounds.duration
-    if (Number.isFinite(span) && span > 60) throw new Error('Одна попытка — не длиннее 60 секунд. Сдвинь края ролика.')
-    const cover = openingBlob.current ?? frameBlob
-    const captured = cover
-      ? { frame: cover, durationSec: span || undefined }
-      : await captureFrame(selected.file, bounds.start)
-    const attempt = await startAttempt({
-      ...selected,
-      ...captured,
-      durationSec: span || captured.durationSec,
-      trim: bounds.end > bounds.start ? { start: bounds.start, end: bounds.end } : undefined,
-    })
-      if (wall) linkAttempt(attempt.id,wall)
-      if (mounted.current) navigate(attemptHref(attempt), { replace: true })
+      const { start, end } = clipRef.current
+      if (draft.current?.key !== selected.idempotencyKey) throw new Error('Выбери видео заново.')
+      const attempt = await startAttempt({
+        idempotencyKey: selected.idempotencyKey, draftId: draft.current.id, confirmedRoute,
+        frame: review.image, durationSec: end - start, trim: { start, end },
+        onUploadProgress: percent => { if (mounted.current) setUploadProgress(percent) },
+      })
+      clearClipSession()
+      updateBook(book => ({
+        ...book,
+        links: { ...book.links, [attempt.id]: wallId || attempt.id },
+        walls: wallId || book.walls.some(w => w.id === attempt.id) ? book.walls : [{
+          id: attempt.id, name: confirmedRoute.name, grade: confirmedRoute.grade,
+          gym: 'Без места', color: '', terrain: '', angle: '',
+          discipline: { bouldering: 'Боулдеринг', lead: 'Трудность', speed: 'Скорость' }[attempt.discipline],
+        }, ...book.walls],
+      }))
+      if (mounted.current) {
+        setUploadProgress(100)
+        setUploadComplete(true)
+        // Let the final checkmark settle before the route transition.
+        await waitForProgressPresentation()
+        if (mounted.current) {
+          navigate(attemptHref(attempt), { replace: true })
+          handedOff = true
+        }
+      }
     } catch (reason) {
       if (mounted.current) setError(reason instanceof Error ? reason.message : 'Не удалось загрузить видео.')
     } finally {
       inFlight.current = false
-      if (mounted.current) setUploading(false)
+      if (mounted.current && !handedOff) setUploading(false)
     }
   }
 
   return (
     <div
-      ref={sourceRef}
       className={['capture-source', entered ? 'is-in' : '', closing ? 'is-closing' : ''].filter(Boolean).join(' ')}
-      onPointerDown={onBackSwipeDown}
-      onPointerMove={onBackSwipeMove}
-      onPointerUp={onBackSwipeEnd}
-      onPointerCancel={onBackSwipeEnd}
     >
       <RouteTransition transitionKey={selected ? 'edit' : 'pick'} name="pane">
-      {selected ? (
-        <div className="flow-edit">
+      {selected && (
+        // Keep the video connected while first-contact detection reads frames on the next step.
+        <div className="flow-edit" inert={!!review} style={pickingAgain || (review && !recognizing) ? { display: 'none' } : undefined}>
           <div className="flow-stage">
             {previewUrl ? (
               <>
-                {still && !presented ? <img className="flow-stage-still" src={still} alt="" /> : null}
+                {showOpeningFrame && <img className="flow-stage-still" src={still || samples[0]} alt="" />}
                 <video
                   ref={bindPreview}
+                  poster={still || undefined}
                   muted
                   playsInline
-                  autoPlay
                   preload="auto"
                   onClick={() => {
                     const video = previewRef.current
-                    if (!video || !editorReadyRef.current) return
+                    if (inFlight.current || !video || !editorReadyRef.current) return
                     if (stopStrip()) video.currentTime = playheadRef.current
                     if (video.paused) {
                       const bounds = clipRef.current
@@ -901,16 +923,28 @@ export function CaptureSource({ onBack, initialFile = null, animateExit = true }
                       }).catch(() => undefined)
                     } else video.pause()
                   }}
+                  onError={() => setError('Не удалось прочитать видео. Попробуй запись в MP4 или MOV.')}
                   onLoadedMetadata={onPreviewMetadata}
-                  onDurationChange={onPreviewMetadata}
-                  onTimeUpdate={(event) => syncPlayhead(event.currentTarget)}
+                  onPlaying={() => setShowOpeningFrame(false)}
+                  onTimeUpdate={(event) => {
+                    syncPlayhead(event.currentTarget)
+                    if (!stripRun.current && !dragRef.current && !inFlight.current) persistClip()
+                  }}
                   onSeeked={(event) => {
-                    captureStill(event.currentTarget)
-                    if (!event.currentTarget.paused) syncPlayhead(event.currentTarget)
+                    const video = event.currentTarget
+                    if (!video.paused) syncPlayhead(video)
+                    else if (editorReadyRef.current && !stripRun.current && !inFlight.current && video.readyState >= 2) {
+                      setShowOpeningFrame(false)
+                    }
                   }}
                 />
               </>
             ) : null}
+            {editorReady && <p className="clip-check" role={error ? 'alert' : 'status'}>
+                {error || (recognizing ? 'Размечаем первый кадр и ищем первое касание…'
+                  : clip.end - clip.start > 60 ? 'Сократи фрагмент до 60 секунд.'
+                  : 'Выбери участок видео и подтверди его.')}
+              </p>}
           </div>
           {editorReady ? (
             <>
@@ -935,13 +969,6 @@ export function CaptureSource({ onBack, initialFile = null, animateExit = true }
                 <div className="flow-film-handle" data-handle="start" role="slider" aria-label="Начало обрезки" aria-valuemin={0} aria-valuemax={clip.duration} aria-valuenow={clip.start} style={{ left: `${clip.duration > 0 ? (clip.start / clip.duration) * 100 : 0}%` }} />
                 <div className="flow-film-handle" data-handle="end" role="slider" aria-label="Конец обрезки" aria-valuemin={0} aria-valuemax={clip.duration} aria-valuenow={clip.end} style={{ left: `${clip.duration > 0 ? (clip.end / clip.duration) * 100 : 100}%` }} />
               </div>
-              {error ? <p role="alert" className="capture-file-error">{error}</p> : null}
-              <div className="bc-upload">
-                <select aria-label="Трасса" value={wall} onChange={e=>chooseWall(e.target.value)}>
-                  <option value="">Без трассы</option>{catalog.map(w=><option key={w.id} value={w.id}>{w.name} · {w.grade}</option>)}
-                </select>
-                <span>Нажми ✓, чтобы отправить видео на сервер для разбора.</span>
-              </div>
               <div className="flow-trimbar">
                 <button type="button" className="flow-round" aria-label="Отменить" disabled={uploading} onClick={dismissEditor}>
                   <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden="true">
@@ -949,39 +976,85 @@ export function CaptureSource({ onBack, initialFile = null, animateExit = true }
                   </svg>
                 </button>
                 <div className="flow-time-tab" aria-live="polite">{clock(playhead)}</div>
-                <button type="button" className="flow-round" aria-label={uploading ? 'Отправляем' : 'Отправить на разбор'} disabled={clip.duration <= 0 || uploading} onClick={() => void acceptClip()}>
+                <button type="button" className="flow-round" aria-label="Подтвердить видео" disabled={clip.end - clip.start <= .05 || clip.end - clip.start > 60 || uploading || recognizing} onClick={() => void acceptClip()}>
                   <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden="true">
                     <path d="M5 12.5l4.5 4.5L19 7" />
                   </svg>
                 </button>
               </div>
             </>
+          ) : !error ? (
+              <VideoProgress overlay title={restoring ? 'Открываем видео' : checkComplete ? 'Видео проверено' : previewUrl ? 'Проверяем видео'
+              : preparing ? 'Готовим видео' : 'Загружаем видео'}
+              description={restoring ? 'Восстанавливаем выбранный фрагмент' : checkComplete ? 'Можно выбрать нужный фрагмент' : previewUrl ? 'Ищем стену, зацепки и скалолаза'
+                : preparing ? 'Преобразуем запись в MP4' : 'Отправляем запись на сервер'}
+              progress={checkComplete ? 100 : previewUrl ? 35 + samples.length * 10 + checkedFrames * 10 : preparing ? 20 : 0}
+              steps={restoring ? ['Получаем запись', 'Открываем фрагмент'] : ['Загружаем видео', 'Преобразуем в MP4', 'Извлекаем кадры', 'Проверяем кадры']}
+              completed={checkComplete ? 4 : samples.length === 3 ? 3 : previewUrl ? 2 : preparing ? 1 : 0}
+              note="Не закрывайте приложение"
+              onComplete={finishProgressPresentation} />
           ) : (
-            <div className={liftCover ? 'flow-edit-cover is-clear' : 'flow-edit-cover'} role="status" aria-live="polite">
+            <div className="flow-edit-cover" role="status" aria-live="polite">
               <button type="button" className="flow-close" aria-label="Отменить" onClick={dismissEditor}>
                 <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden="true">
                   <path d="M6 6l12 12M18 6L6 18" />
                 </svg>
               </button>
-              {error ? <p role="alert">{error}</p> : <span className="flow-edit-spinner" aria-label="Загружаем кадры" />}
+              <div className="video-check">
+                <span className="video-check-step">Шаг 1 из 3</span>
+                <h2>{checkedVideo.current?.rejection ? 'Видео не подходит' : 'Проверка прервалась'}</h2>
+                <div className="video-samples">
+                  {['Начало', 'Середина', 'Конец'].map((label, index) => (
+                    <figure key={label}>
+                      {samples[index] && <img src={samples[index]} alt="" />}
+                      <figcaption>{label}</figcaption>
+                    </figure>
+                  ))}
+                </div>
+                <div className="video-check-actions">
+                  <ActionWithError error={error}>
+                    <button type="button" className="btn btn-orange" onClick={() => galleryRef.current?.click()}>
+                      Выбрать другое видео
+                    </button>
+                  </ActionWithError>
+                  {!checkedVideo.current && <button type="button" className="check-retry"
+                    onClick={() => {
+                      if (previewRef.current && !previewRef.current.error) void prepareEditor(previewRef.current)
+                      else { setError(''); setRetry(value => value + 1) }
+                    }}>
+                    Повторить проверку
+                  </button>}
+                </div>
+              </div>
             </div>
           )}
         </div>
-      ) : (
+      )}
+      {!camera && (!selected || pickingAgain) && (
         <>
         {error ? <p role="alert" className="capture-file-error">{error}</p> : null}
-        <button className="bc-source-back" onClick={leaveSource}>Назад</button>
+        {selected && <button className="bc-source-back resume-clip" onClick={() => setPickingAgain(false)}>К видео</button>}
         <button type="button" className="capture-source-gallery" onClick={() => galleryRef.current?.click()}>
           <SvgIcon src="/gallery.svg" size={100} />
           <span>Из галереи</span>
         </button>
-        <button type="button" className="capture-source-camera" onClick={() => cameraRef.current?.click()}>
+        <button type="button" className="capture-source-camera" onClick={() => setCamera(requestMotionAccess())}>
           <SvgIcon src="/Camera.svg" size={100} />
           <span>Снять видео</span>
         </button>
         </>
       )}
+      {review && <RouteReview preview={review}
+        recognizing={recognizing} editNow={finishMapping}
+        initialWall={params.get('wall') ?? ''} busy={uploading} uploadProgress={uploadProgress} uploadComplete={uploadComplete} onUploadPresented={finishProgressPresentation} error={error}
+        close={() => { finishMapping(); setReview(undefined); setError('') }}
+        confirm={(route, id) => void upload(route, id)} />}
       </RouteTransition>
+      {camera && <RecordingCamera motionAccess={camera} close={() => setCamera(null)}
+        onRecorded={acceptVideo} useNative={() => {
+          setCamera(null)
+          cameraRef.current?.click()
+        }} />}
       <input ref={cameraRef} type="file" accept="video/*" capture="environment" onChange={selectVideo} hidden />
       <input
         ref={galleryRef}
@@ -1031,6 +1104,7 @@ export function CaptureGuide({ onLeave }: { onDone: () => void; onLeave: () => v
   const [step, setStep] = useState(0)
   const last = step === STEPS.length - 1
   const handoff = useSourceHandoff()
+  usePreviousStep(step > 0 && !handoff.source, () => setStep(step - 1))
   const shellClass = ['app-shell', handoff.leaving ? 'is-leaving' : ''].filter(Boolean).join(' ')
 
   return (
@@ -1046,7 +1120,7 @@ export function CaptureGuide({ onLeave }: { onDone: () => void; onLeave: () => v
           type="button"
           className="btn capture-guide-next"
           onClick={() => {
-            if (last) handoff.openSource()
+            if (last) { markCaptureGuideSeen(); handoff.openSource() }
             else setStep(step + 1)
           }}
         >

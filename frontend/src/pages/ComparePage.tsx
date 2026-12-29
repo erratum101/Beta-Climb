@@ -1,9 +1,10 @@
 import { useRef, useState } from 'react'
 import { Link, Navigate, useParams } from 'react-router-dom'
-import { ChevronLeft, Crosshair } from 'lucide-react'
+import { Crosshair } from 'lucide-react'
 import { attemptMediaUrl, type Attempt } from '../shared/api'
-import { Segment } from '../features/community/Kit'
-import { useBook } from '../features/community/model'
+import { RouteField } from '../features/climbs/RoutePicker'
+import { BackLink, Segment } from '../features/community/Kit'
+import { linkAttempt, useBook } from '../features/community/model'
 import { videoTime } from '../features/analysis/AttemptStage'
 
 function Comparison({ before, after }: { before: Attempt; after: Attempt }) {
@@ -112,9 +113,7 @@ export function ComparePage() {
   return (
     <main className="screen bc">
       <header className="bc-row">
-        <Link className="bc-round" aria-label="Назад" to={'/attempt/' + id}>
-          <ChevronLeft />
-        </Link>
+        <BackLink fallback={'/attempt/' + id} />
         <h1 className="bc-grow">Сравнение</h1>
       </header>
       {other ? (
@@ -134,9 +133,10 @@ export function ComparePage() {
       ) : (
         <>
           <p>Для сравнения привяжи две попытки к одной трассе в её истории.</p>
-          <Link className="bc-action" to="/climbs">
-            Выбрать трассу
-          </Link>
+          <RouteField value={links[current.id] || ''} choose={wall => linkAttempt(current.id, wall)} />
+          {links[current.id] && <Link className="bc-action" to={'/climbs/' + links[current.id]}>
+            Добавить вторую попытку
+          </Link>}
         </>
       )}
     </main>

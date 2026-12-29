@@ -33,7 +33,7 @@ public class AttemptRepository {
 
 
     public List<StoredAttempt> list(String owner, UUID profileId) {
-        return jdbc.sql(SELECT + " WHERE owner_key = ? AND profile_id = ? ORDER BY created_at DESC, id DESC")
+        return jdbc.sql(SELECT + " WHERE owner_key = ? AND profile_id = ? AND NOT (result_data @> '{ \"draft\": true }') ORDER BY created_at DESC, id DESC")
                 .params(owner, profileId)
                 .query(this::map)
                 .list();
@@ -114,6 +114,57 @@ public class AttemptRepository {
         }
 
         return findRequest(owner, requestId).orElseThrow();
+    }
+
+    @Transactional
+    public Optional<StoredAttempt> confirm(
+            String owner,
+            UUID profileId,
+            UUID id,
+            String metadata
+    ) {
+        int changed = jdbc.sql("""
+                UPDATE videos SET result_data = (result_data - 'draft') || CAST(? AS jsonb)
+                WHERE owner_key = ? AND profile_id = ? AND id = ? AND status = 'processing'
+                  AND result_data @> '{"draft": true}' AND result_data->>'playbackKey' IS NOT NULL
+                """)
+                .params(metadata, owner, profileId, id)
+                .update();
+
+        if (changed == 1) {
+            int queued = jdbc.sql("""
+                    UPDATE tasks SET status = 'pending', tries = 0, result_key = NULL, error = NULL,
+                        next_attempt_at = now(), updated_at = now(), lease_token = NULL, lease_until = NULL
+                    WHERE video_id = ? AND type = 'prepare_video' AND status = 'succeeded'
+                    """)
+                    .param(id)
+                    .update();
+
+            if (queued != 1) throw new IllegalStateException("Prepared draft has no completed task");
+        }
+
+        // A lost response can be retried, but the confirmed selection cannot be changed.
+        return jdbc.sql(SELECT + """
+                 WHERE owner_key = ? AND profile_id = ? AND id = ? AND result_data @> CAST(? AS jsonb)
+                   AND result_data->'confirmedRoute' = CAST(? AS jsonb)->'confirmedRoute'
+                """)
+                .params(owner, profileId, id, metadata, metadata)
+                .query(this::map)
+                .optional();
+    }
+
+    @Transactional
+    public List<StoredAttempt> expireDrafts() {
+        return jdbc.sql("""
+                DELETE FROM videos WHERE id IN (
+                    SELECT id FROM videos WHERE result_data @> '{"draft": true}'
+                    AND created_at < timezone('UTC', now()) - interval '24 hours'
+                    LIMIT 50 FOR UPDATE SKIP LOCKED
+                )
+                RETURNING *, result_data AS result
+                """)
+                .query(this::map)
+                .list();
     }
 
     @Transactional

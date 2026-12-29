@@ -2,11 +2,18 @@ import type { Discipline, ExperienceId, GradeBandId } from '../shared/api'
 
 export const EXPERIENCE_OPTIONS: { value: ExperienceId; label: string }[] = [
   { value: 'lt1m', label: 'Меньше месяца' },
-  { value: 'm1to3', label: '1–3 месяца' },
-  { value: 'm3to6', label: '3–6 месяцев' },
-  { value: 'm6to12', label: '6–12 месяцев' },
-  { value: 'gt1y', label: 'Больше года' },
+  { value: 'm1to6', label: '1–6 месяцев' },
+  { value: 'y1to2', label: '1–2 года' },
+  { value: 'y3to5', label: '3–5 лет' },
+  { value: 'gt5y', label: 'Больше 5 лет' },
 ]
+
+const legacyExperienceLabels: Partial<Record<ExperienceId, string>> = {
+  m1to3: '1–3 месяца',
+  m3to6: '3–6 месяцев',
+  m6to12: '6–12 месяцев',
+  gt1y: 'Больше года',
+}
 
 export const DISCIPLINE_OPTIONS: { value: Discipline; label: string }[] = [
   { value: 'bouldering', label: 'Болдеринг' },
@@ -35,6 +42,10 @@ export function gradeLabelFromBand(band: GradeBandId | null): string {
 
 const EXPERIENCE_SHORT: Record<ExperienceId, string> = {
   lt1m: '<1м.',
+  m1to6: '1–6 мес.',
+  y1to2: '1–2 г.',
+  y3to5: '3–5 л.',
+  gt5y: '>5 л.',
   m1to3: '3м.',
   m3to6: '6м.',
   m6to12: '1г.',
@@ -47,5 +58,5 @@ export function experienceShort(experience: ExperienceId | null): string {
 }
 
 export function experienceLabel(experience: ExperienceId | null): string {
-  return EXPERIENCE_OPTIONS.find((item) => item.value === experience)?.label ?? 'Опыт не указан'
+  return EXPERIENCE_OPTIONS.find((item) => item.value === experience)?.label ?? (experience && legacyExperienceLabels[experience]) ?? 'Опыт не указан'
 }

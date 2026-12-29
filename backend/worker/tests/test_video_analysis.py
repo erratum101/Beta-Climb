@@ -308,6 +308,40 @@ class VideoAnalysisTests(unittest.TestCase):
             self.assertEqual(output.read_bytes(), b"previous artifact")
             self.assertEqual(output.with_suffix(".jpg").read_bytes(), b"previous cover")
 
+    def test_draft_keeps_the_whole_timeline_before_user_trims_it(self):
+        with tempfile.TemporaryDirectory() as root:
+            tmp = Path(root)
+            source, output = tmp / "source.mov", tmp / "prepared.mp4"
+            subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-f", "lavfi", "-i",
+                            "color=c=gray:size=32x32:rate=5:duration=62", "-c:v", "mpeg4",
+                            str(source)], check=True)
+            with self.assertRaises(VideoRejected):
+                PrepareVideoTask.run(source, {}, output, tmp)
+            (tmp / "draft").touch()
+            PrepareVideoTask.run(source, {}, output, tmp)
+            with capture(output) as cap:
+                info = video_info(cap)
+                self.assertEqual(info.fps, 30)
+                self.assertGreater(info.frame_count, 1801)
+                self.assertIsNotNone(read_frame(cap, 1820))
+            import cv2
+            sheet = cv2.imread(str(output.with_suffix(".jpg")))
+            self.assertEqual(sheet.shape[:2], (96, 32))
+
+    def test_draft_samples_are_distinct_and_in_time_order(self):
+        import cv2
+        with tempfile.TemporaryDirectory() as root:
+            tmp = Path(root)
+            source, output = tmp / "source.mp4", tmp / "prepared.mp4"
+            subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-f", "lavfi", "-i",
+                            "color=red:s=64x48:d=1[r];color=lime:s=64x48:d=1[g];color=blue:s=64x48:d=1[b];"
+                            "[r][g][b]concat=n=3:v=1:a=0", "-c:v", "libx264", str(source)], check=True)
+            (tmp / "draft").touch()
+            PrepareVideoTask.run(source, {}, output, tmp)
+            sheet = cv2.imread(str(output.with_suffix(".jpg")))
+            self.assertEqual(sheet.shape[:2], (144, 64))
+            self.assertEqual([int(sheet[y, 32].argmax()) for y in (24, 72, 120)], [2, 1, 0])
+
     def test_selected_window_of_a_long_video_is_prepared(self):
         with tempfile.TemporaryDirectory() as root:
             tmp = Path(root)

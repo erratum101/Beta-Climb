@@ -1,5 +1,8 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
-import { Navigate, useNavigate, useParams } from 'react-router-dom'
+import { RouteField } from '../features/climbs/RoutePicker'
+import { linkAttempt, useBook } from '../features/community/model'
+import { BackLink, useOrigin } from '../features/community/Kit'
+import { Navigate, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { syncDocumentChrome } from '../app/session'
 import { StepBack, StepForward, Columns2, Play, Pause } from 'lucide-react'
 import { AttemptStage, videoTime } from '../features/analysis/AttemptStage'
@@ -248,6 +251,7 @@ function AnalysisDetail({ id }: { id: string }) {
   if (error)
     return (
       <div className="screen screen-center">
+        <BackLink fallback="/history" />
         <p role="alert">{error}</p>
         <button className="btn btn-light" onClick={() => setRetry((value) => value + 1)}>
           Попробовать снова
@@ -269,6 +273,10 @@ function AnalysisDetail({ id }: { id: string }) {
 
 function Analysis({ attempt }: { attempt: Attempt }) {
   const navigate = useNavigate()
+  const { state } = useLocation()
+  const returnToReview = useOrigin()
+  const { links } = useBook()
+  const leave = () => navigate(state?.from || '/climbs', { state: state?.parent })
   const moments = [...attempt.moments].slice(0, 3).sort((a, b) => a.startSec - b.startSec)
   const opening = moments.find((m) => m.primary) || moments[0]
   const [selectedId, setSelectedId] = useState(opening?.id)
@@ -583,7 +591,7 @@ function Analysis({ attempt }: { attempt: Attempt }) {
           </button>
         )}
         {reviewReady ? (
-          <button type="button" className="flow-close" aria-label="Закрыть" onClick={() => navigate('/climbs')}>
+          <button type="button" className="flow-close" aria-label="Закрыть" onClick={leave}>
             <svg
               width="34"
               height="34"
@@ -668,11 +676,12 @@ function Analysis({ attempt }: { attempt: Attempt }) {
             </option>
           ))}
         </select>
-        <button onClick={() => navigate('/compare/' + attempt.id)}>
+        <button onClick={() => navigate('/compare/' + attempt.id, { state: returnToReview })}>
           <Columns2 size={17} /> Сравнить
         </button>
       </div>
       <div className="bc-timeline">
+        <RouteField value={links[attempt.id] || ''} choose={id => linkAttempt(attempt.id, id)} />
         <div>
           {Array.from({ length: 60 }, (_, i) => (
             <i
@@ -779,7 +788,7 @@ function Analysis({ attempt }: { attempt: Attempt }) {
           role="status"
           aria-live="polite"
         >
-          <button type="button" className="flow-close" aria-label="Закрыть" onClick={() => navigate('/climbs')}>
+          <button type="button" className="flow-close" aria-label="Закрыть" onClick={leave}>
             <svg
               width="34"
               height="34"

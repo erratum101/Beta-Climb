@@ -5,7 +5,7 @@ export const ROUTE_MEMORY_KEY = 'beta-climb.route'
 
 // Keep in sync with the boot script in index.html.
 const SAVED_PATH =
-  /^\/(welcome|onboarding|home|climbs|climbs\/[^/]+|history|profile|attempt\/new|attempt\/(?!new\/)[^/]+\/processing|attempt\/(?!new$)[^/]+|compare\/[^/]+)$/
+  /^\/(welcome|register|onboarding|home|climbs|climbs\/[^/]+|history|profile|rating|saved|notifications|search|attempt\/new|attempt\/(?!new\/)[^/]+\/processing|attempt\/(?!new$)[^/]+|compare\/[^/]+)$/
 
 export function rememberedHref(pathname: string, search = '', hash = ''): string | null {
   if (!SAVED_PATH.test(pathname)) return null
@@ -16,8 +16,9 @@ export function rememberedHref(pathname: string, search = '', hash = ''): string
 
 export function rememberRoute(pathname: string, search: string, hash: string) {
   const href = rememberedHref(pathname, search, hash)
-  if (!href) return
   try {
+    if (pathname === '/login') localStorage.removeItem(ROUTE_MEMORY_KEY)
+    if (!href) return
     localStorage.setItem(ROUTE_MEMORY_KEY, JSON.stringify({ href }))
   } catch {
     /* private mode */

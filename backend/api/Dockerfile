@@ -4,7 +4,7 @@ COPY api/gradle gradle
 COPY api/gradlew api/settings.gradle.kts api/build.gradle.kts ./
 COPY migrations /app/migrations
 COPY api/src src
-RUN chmod +x gradlew && ./gradlew bootJar --no-daemon
+RUN --mount=type=cache,target=/root/.gradle sed -i 's/\r$//' gradlew && chmod +x gradlew && ./gradlew bootJar --no-daemon
 
 FROM eclipse-temurin:25-jre
 WORKDIR /app

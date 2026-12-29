@@ -1,4 +1,4 @@
-export function SvgIcon({ src, size = 24 }: { src: string; size?: number }) {
+export function SvgIcon({ src, size = 24 }: { src: string; size?: number | string }) {
   return (
     <span
       aria-hidden="true"

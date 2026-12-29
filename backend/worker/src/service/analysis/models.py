@@ -62,7 +62,7 @@ class ColorEvidence(ArtifactModel):
 
 
 class RouteResult(VersionedArtifact):
-    status: Literal["unknown", "hypothesis"]
+    status: Literal["unknown", "hypothesis", "confirmed"]
     color: str | None = None
     hold_ids: list[str] = Field(default_factory=list)
     support_hold_ids: list[str] = Field(default_factory=list)

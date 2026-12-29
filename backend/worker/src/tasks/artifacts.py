@@ -62,12 +62,13 @@ def save_prepared_video(
     *,
     start_sec: float = 0.0,
     end_sec: float | None = None,
+    preview: bool = False,
 ) -> None:
     """Write a normalized MP4 and its JPEG cover next to it."""
     with _replacing(output) as temp:
         thumbnail = temp.with_suffix(".jpg")
         try:
-            prepare_video(source, temp, thumbnail, start_sec=start_sec, end_sec=end_sec)
+            prepare_video(source, temp, thumbnail, start_sec=start_sec, end_sec=end_sec, preview=preview)
             os.replace(thumbnail, output.with_suffix(".jpg"))
         finally:
             thumbnail.unlink(missing_ok=True)

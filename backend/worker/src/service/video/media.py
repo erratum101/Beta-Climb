@@ -181,6 +181,7 @@ def prepare_video(
     *,
     start_sec: float = 0.0,
     end_sec: float | None = None,
+    preview: bool = False,
 ) -> None:
     if not source.is_file():
         raise FileNotFoundError(source)
@@ -192,12 +193,13 @@ def prepare_video(
     if stream is None or not isinstance(width, int) or not isinstance(height, int) or min(width, height) < 2:
         raise VideoRejected("В файле отсутствует видеодорожка.")
 
-    start, end = attempt_span(_durations(info), start_sec, end_sec)
+    # Drafts are trimmed by the user after conversion. Only submitted clips are limited to a minute.
+    start, end = (0.0, None) if preview else attempt_span(_durations(info), start_sec, end_sec)
     codec = stream.get("codec_name") if isinstance(stream.get("codec_name"), str) else None
-    encoded_info = _encode(source, output, start, end, codec=codec, fps=_stream_fps(stream))
+    encoded_info = _encode(source, output, start, end, codec=codec, fps=_stream_fps(stream), preview=preview)
     encoded_duration = min(_durations(encoded_info), default=0)
     # 1801-й кадр при 30 к/с — признак, что исходник длиннее минуты.
-    if encoded_duration > MAX_ATTEMPT_SEC + 0.02:
+    if not preview and encoded_duration > MAX_ATTEMPT_SEC + 0.02:
         raise VideoRejected(TOO_LONG)
     # Следующие этапы ходят по номеру кадра. Фрагментированный mp4 для этого не годится.
     if not _indexed_for_opencv(output) and not _repack_indexed(output):
@@ -209,7 +211,10 @@ def prepare_video(
         ok, first_frame = cap.read()
         if not ok:
             raise VideoRejected(NO_FRAMES if encoded_duration <= 0 else "Не удалось прочитать первый кадр.")
-        write_thumbnail(first_frame, thumbnail)
+        if not preview:
+            write_thumbnail(first_frame, thumbnail)
+    if preview:
+        write_draft_samples(output, thumbnail)
 
 
 def transcode_command(
@@ -226,6 +231,7 @@ def transcode_command(
     fragmented: bool = False,
     video_map: str = "0:v:0",
     bitstream_filter: str | None = None,
+    preview: bool = False,
 ) -> list[str]:
     """Команда нормализации. Без -xerror: один битый кадр не обрывает всю дорожку."""
     seek_before = start > 0.02 and not accurate_seek
@@ -247,7 +253,7 @@ def transcode_command(
         *(["-bsf:v", bitstream_filter] if bitstream_filter else []),
         "-vf", filters,
         # Кадр сверх лимита нужен, когда длительность в метаданных отсутствует или занижена.
-        "-frames:v", "1801",
+        *([] if preview else ["-frames:v", "1801"]),
         "-max_muxing_queue_size", "1024",
         "-c:v", "libx264", "-preset", "veryfast", "-crf", "18",
         "-pix_fmt", "yuv420p", "-movflags", movflags, "-f", "mp4", str(output),
@@ -268,9 +274,11 @@ def _encode(
     *,
     codec: str | None,
     fps: float | None,
+    preview: bool = False,
 ) -> dict:
     rebuild = _rebuild_filter(fps)
     salvage = dict(
+        preview=preview,
         accurate_seek=True,
         ignore_editlist=True,
         drop_corrupt=False,
@@ -280,8 +288,8 @@ def _encode(
     )
     commands = [
         # V — видео без вложенной обложки, которую часть телефонов кладёт первой дорожкой.
-        transcode_command(source, output, start, end, NORMALIZE, video_map="0:V:0"),
-        transcode_command(source, output, start, end, NORMALIZE_FALLBACK, accurate_seek=True),
+        transcode_command(source, output, start, end, NORMALIZE, video_map="0:V:0", preview=preview),
+        transcode_command(source, output, start, end, NORMALIZE_FALLBACK, accurate_seek=True, preview=preview),
         transcode_command(source, output, start, end, rebuild, **salvage),
     ]
     bitstream = {
@@ -485,6 +493,30 @@ def _encode_stills(pattern: str, output: Path, framerate: float) -> bool:
         logger.warning("prepare_video still encode failed: %s", error[-500:])
         return False
     return True
+
+
+def write_draft_samples(source: Path, target: Path) -> None:
+    """A private draft's JPEG contains three vertically stacked frames, before the user trims it."""
+    import cv2
+
+    with capture(source, reject=True) as cap:
+        info = video_info(cap)
+        # Keep a small margin before EOF. Some containers overstate the last timestamp.
+        count = info.frame_count
+        indices = (0, count // 2, count - 1 - min(7, count // 10))
+        frames = []
+        for index in indices:
+            try:
+                frame = read_frame(cap, index)
+            except RuntimeError:
+                # The last GOP can be shorter than its index suggests.
+                if index == 0:
+                    raise
+                frame = read_frame(cap, max(0, index - round(info.fps / 2)))
+            frames.append(frame)
+
+    if not cv2.imwrite(str(target), cv2.vconcat(frames), [cv2.IMWRITE_JPEG_QUALITY, 93]):
+        raise OSError("Could not write video samples")
 
 
 def write_thumbnail(frame: MatLike, target: Path) -> None:

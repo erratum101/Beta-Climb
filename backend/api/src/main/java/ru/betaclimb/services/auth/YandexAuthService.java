@@ -20,6 +20,14 @@ import java.util.Set;
 public class YandexAuthService {
     private static final Set<String> REDIRECTS = Set.of(
             "http://localhost:5173/login",
+            "http://localhost:5174/login",
+            "http://127.0.0.1:5173/login",
+            "http://127.0.0.1:5174/login",
+            "http://localhost:5175/login",
+            "http://127.0.0.1:5175/login",
+            "http://localhost:5187/login",
+            "https://betaclimb.ru/login",
+            "https://betaclimb.online/login",
             "https://www.betaclimb.ru/login",
             "https://www.betaclimb.online/login",
             "https://beta-climb-khaki.vercel.app/login"

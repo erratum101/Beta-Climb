@@ -203,7 +203,7 @@ def contacts(wall: WallMap, pose: PoseTrack) -> ContactTrack:
     """Возвращает наблюдения и предполагаемые контакты с привязкой ко времени нормализованного видео"""
     holds = wall.holds
     tracks = sequences(wall, pose)
-    bonus = color_prior(holds, tracks)
+    bonus = np.zeros(len(holds)) if wall.confirmed else color_prior(holds, tracks)
     dims = np.float32([wall.video.width, wall.video.height])
     polygons = [np.float32(h.polygon) * dims for h in holds]
     landmarks = [np.asarray(f.keypoints)[:, :2] * dims if f.keypoints else None for f in pose.frames]

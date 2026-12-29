@@ -113,11 +113,9 @@ html.is-landing:has(.landing.is-intro) .site-intro {
     background-color var(--theme-fade) var(--ease-in-out);
 }
 
-/* The open menu sits where the video overhang would land.
-   At the bottom, the same clip drops the trailing overhang so the sheet
-   can move up and leave the menu clear. */
+/* Round the sheet edge exposed by the menu. At the bottom, clip the trailing overhang. */
 .screen.landing:not(.is-desktop).is-lowered:not(.is-closing) .landing-sheet {
-  clip-path: inset(var(--landing-overhang, 0px) 0 0 round var(--landing-corner) var(--landing-corner) 0 0);
+  clip-path: inset(var(--menu-clip-top, 0px) 0 0 round var(--landing-corner) var(--landing-corner) 0 0);
 }
 
 .screen.landing:not(.is-desktop).is-raised:not(.is-closing) .landing-sheet {
@@ -2064,9 +2062,9 @@ html:not(.is-night) .screen.landing.is-desktop.is-raised .landing-nav .landing-t
 
 .screen.landing:not(.is-desktop) .landing-hero-frame {
   width: 100%;
-  height: calc(100lvh + var(--landing-overhang, 0px));
+  height: 100dvh;
   max-height: none;
-  min-height: calc(100lvh + var(--landing-overhang, 0px));
+  min-height: 0;
 }
 
 .screen.landing:not(.is-desktop) .landing-hero-media {
@@ -2077,24 +2075,11 @@ html:not(.is-night) .screen.landing.is-desktop.is-raised .landing-nav .landing-t
   --hero-blur: 6px;
 }
 
-/* The frame is one viewport plus the strip above it. A cover centred on that
-   frame sits the picture above the headline. Drop the picture by half that
-   strip so its middle lands on the headline, in the middle of the screen. */
-.screen.landing:not(.is-desktop) .landing-hero-media video:not(.loop-source),
-.screen.landing:not(.is-desktop) .landing-hero-media canvas {
-  top: 0;
-  right: -4%;
-  bottom: auto;
-  left: -4%;
-  width: 108%;
-  height: calc(100% + var(--landing-overhang, 0px));
-}
-
 .screen.landing:not(.is-desktop) .landing-hero-copy {
   position: absolute;
-  inset: var(--landing-overhang, 0px) 0 0;
+  inset: 0;
   display: grid;
-  grid-template-rows: 1fr auto;
+  grid-template-rows: 1fr;
   grid-template-columns: minmax(0, 1fr);
   align-items: center;
   justify-items: stretch;
@@ -2105,11 +2090,12 @@ html:not(.is-night) .screen.landing.is-desktop.is-raised .landing-nav .landing-t
   max-height: 100%;
   box-sizing: border-box;
   margin: 0;
-  padding: calc(64px + env(safe-area-inset-top, 0px)) 20px calc(16px + var(--safe-area-max-inset-bottom, 0px));
+  padding: 0 20px;
   gap: 0;
 }
 
 .screen.landing:not(.is-desktop) .landing-hero-copy .landing-title {
+  grid-area: 1 / 1;
   align-self: center;
   width: 100%;
   font-size: clamp(44px, 12vw, 76px);
@@ -2130,6 +2116,8 @@ html:not(.is-night) .screen.landing.is-desktop.is-raised .landing-nav .landing-t
 }
 
 .screen.landing:not(.is-desktop) .landing-hero-actions {
+  grid-area: 1 / 1;
+  padding-bottom: calc(16px + var(--safe-area-max-inset-bottom, 0px));
   display: flex;
   flex-direction: column;
   align-self: end;
@@ -2411,7 +2399,7 @@ html:not(.is-night) .screen.landing:not(.is-desktop) .landing-nav-bar {
   inset: 0;
   z-index: 40;
   background: var(--bc-fill);
-  color: #e8e8e8;
+  color: #fff;
   transition:
     background-color var(--theme-fade) var(--ease-in-out),
     color var(--theme-fade) var(--ease-in-out),
@@ -2419,8 +2407,19 @@ html:not(.is-night) .screen.landing:not(.is-desktop) .landing-nav-bar {
 }
 
 html.is-night .site-intro {
-  background: var(--bg);
-  color: var(--heading);
+  background: var(--bc-paper);
+  color: var(--bc-orange);
+}
+
+html.is-night .site-intro-mark .svg-icon,
+html.is-night .site-intro-ch {
+  background: var(--bc-fill);
+}
+
+html.is-night .site-intro-ch {
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 
 .site-intro.is-exit {
@@ -2429,6 +2428,7 @@ html.is-night .site-intro {
 }
 
 .site-intro-hit {
+  color: inherit;
   display: flex;
   align-items: center;
   justify-content: center;

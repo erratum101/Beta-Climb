@@ -30,19 +30,46 @@
     <link rel="manifest" href="/manifest.webmanifest" />
     <title>Beta Climb</title>
     <style>
-      /* Первый кадр. Те же значения, что --bg в src/shared/theme.css */
-      :root { --bg: #f7f7f5; --chrome: var(--bg); }
-      html.is-night { --bg: #1e1e1e; }
+      :root { --bg: #f1f1ee; --chrome: var(--bg); }
+      html.is-night { --bg: #181814; }
       html, body, #root {
         margin: 0;
         height: 100%;
         background: var(--chrome);
       }
+      /* Use the same height as SplashPage before the first React render.
+         The initial standalone viewport can exclude the home indicator. */
+      @media (orientation: portrait) {
+        html.splash-entry:has(#root:empty),
+        .splash-entry body:has(#root:empty),
+        .splash-entry #root:empty {
+          height: var(--iphone-app-height, 100dvh);
+        }
+      }
+      html.splash-entry.is-light:has(#root:empty) { --chrome: #fd7115; }
+      .splash-entry #root:empty {
+        --launch-fill: linear-gradient(125deg, #fd7115, #ffa600);
+        display: grid;
+        place-items: center;
+        background: var(--launch-fill);
+      }
+      .splash-entry #root:empty::before {
+        content: '';
+        width: 2.05em;
+        height: 2.05em;
+        font-size: clamp(32px, 9vw, 58px);
+        background: white;
+        -webkit-mask: url('/B.svg') center / contain no-repeat;
+        mask: url('/B.svg') center / contain no-repeat;
+      }
+      .splash-entry.is-night #root:empty { background: #181814; }
+      .splash-entry.is-night #root:empty::before { background: var(--launch-fill); }
+      .splash-entry .splash-screen .site-intro-lockup { animation: none; }
     </style>
     <script>
       (function () {
         var KEY = 'beta-climb.route'
-        var PATH = /^\/(welcome|onboarding|home|climbs|climbs\/[^/]+|history|profile|attempt\/new|attempt\/(?!new\/)[^/]+\/processing|attempt\/(?!new$)[^/]+|compare\/[^/]+)$/
+        var PATH = /^\/(welcome|register|onboarding|home|climbs|climbs\/[^/]+|history|profile|rating|saved|notifications|search|attempt\/new|attempt\/(?!new\/)[^/]+\/processing|attempt\/(?!new$)[^/]+|compare\/[^/]+)$/
 
         function handheld() {
           var ua = navigator.userAgent
@@ -89,6 +116,14 @@
             if (PATH.test(savedPath) && href !== here) history.replaceState(null, '', href)
           }
         } catch (e) {}
+
+        var restoring = (PATH.test(location.pathname) || location.pathname === '/rating') &&
+          !/^\/(welcome|register|onboarding)$/.test(location.pathname) && (handheld() || installed())
+        var opened = false
+        try { opened = sessionStorage.getItem('beta-climb.opened') === '1' } catch (e) {}
+        if (!opened && (restoring || shouldResume())) {
+          document.documentElement.classList.add('splash-entry')
+        }
 
         window.addEventListener('pagehide', function () {
           try {

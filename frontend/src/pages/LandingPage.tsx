@@ -897,7 +897,7 @@ function HeroTitle({ russian, night, plain }: { russian: boolean; night: boolean
   )
 }
 
-/** Hero video above the first screen. It sits under Safari's top bar, so the page never rests above it. */
+/** Trailing space beneath the last section for Safari's bottom toolbar. */
 function landingOverhang() {
   return parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--landing-overhang')) || 0
 }
@@ -918,7 +918,7 @@ function landingView(el: HTMLElement, page: boolean) {
   const overhang = page ? landingOverhang() : 0
   return {
     page,
-    min: () => overhang,
+    min: () => 0,
     target: (page ? window : el) as EventTarget,
     top: () => (page ? window.scrollY : el.scrollTop),
     setTop: (value: number) => {
@@ -1299,16 +1299,12 @@ export function LandingPage({ mode }: { mode: 'mobile' | 'desktop' }) {
   const [intro, setIntro] = useState(shouldPlayIntro)
   const [shown, setShown] = useState(() => !shouldPlayIntro())
 
-  // Park on the overhang before the loader leaves, and keep that spot while it
-  // still covers the screen. A settle during load used to pull the page back
-  // down, so the headline landed at the bottom every other visit.
+  // Keep the centred hero in view while the intro loads.
   useLayoutEffect(() => {
     if (mode !== 'mobile') return
     const place = () => {
-      const top = landingOverhang()
-      if (top <= 0) return false
-      scrollPinRef.current = top
-      return scrollLandingPage(top)
+      scrollPinRef.current = 0
+      return scrollLandingPage(0)
     }
     if (intro && !shown) scrollLockRef.current = Number.POSITIVE_INFINITY
     else if (scrollLockRef.current === Number.POSITIVE_INFINITY) scrollLockRef.current = 0
@@ -1331,7 +1327,8 @@ export function LandingPage({ mode }: { mode: 'mobile' | 'desktop' }) {
     const scroll = scrollRef.current
     if (!stage || !scroll) return
     const view = landingView(scroll, mode === 'mobile')
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    if (reducedMotion && mode !== 'mobile') {
       glideRef.current = (top) => {
         view.setTop(Math.max(view.min(), top))
       }
@@ -1446,7 +1443,7 @@ export function LandingPage({ mode }: { mode: 'mobile' | 'desktop' }) {
       const max = Math.max(0, view.max())
       const dest = Math.min(max, Math.max(view.min(), top))
       const from = view.top()
-      if (Math.abs(dest - from) < 2) {
+      if (reducedMotion || Math.abs(dest - from) < 2) {
         view.setTop(dest)
         syncShrink()
         snapping = false
@@ -1501,6 +1498,11 @@ export function LandingPage({ mode }: { mode: 'mobile' | 'desktop' }) {
       const aligned = Math.abs(y - here) <= 8
 
       if (delta > 0) {
+        if (view.page && aligned && index === 0) {
+          openHeader()
+          spendGesture()
+          return true
+        }
         // Opened above the hero: the first move lands on the headline, it does
         // not skip ahead to the next screen.
         if (y < here - 2) {
@@ -1623,6 +1625,8 @@ export function LandingPage({ mode }: { mode: 'mobile' | 'desktop' }) {
         if (latched) return
         latched = true
         pull = 0
+        window.clearTimeout(settleTimer)
+        stage.style.setProperty('--menu-clip-top', `${Math.max(0, view.top())}px`)
         window.clearTimeout(idle)
         paint(1)
       }
@@ -1633,6 +1637,11 @@ export function LandingPage({ mode }: { mode: 'mobile' | 'desktop' }) {
         pull = 0
         window.clearTimeout(idle)
         paint(0)
+      }
+
+      glideRef.current = (top) => {
+        closeHeader()
+        snapTo(top)
       }
 
       openFooter = () => {
@@ -1719,9 +1728,9 @@ export function LandingPage({ mode }: { mode: 'mobile' | 'desktop' }) {
           if (maybeSnap(dy)) event.preventDefault()
           return
         }
+        event.preventDefault()
         if (dy > 0) {
           pull += dy
-          event.preventDefault()
           if (pull >= pullNeeded) {
             closeHeader()
             spendGesture()
@@ -1752,6 +1761,10 @@ export function LandingPage({ mode }: { mode: 'mobile' | 'desktop' }) {
         if (held < 0 && delta < 0) {
           closeFooter()
           spendGesture()
+          event.preventDefault()
+          return
+        }
+        if (latched) {
           event.preventDefault()
           return
         }

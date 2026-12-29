@@ -2,17 +2,21 @@ import { createId } from '../../shared/createId'
 import type { ReactNode } from 'react'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { BadgeCheck, EllipsisVertical, Eye, Heart, MessageCircleMore, Send, UserRound } from 'lucide-react'
+import { BadgeCheck, EllipsisVertical, Eye, Heart, MessageCircleMore, Send } from 'lucide-react'
+import { IconClimb, IconFall, IconProfile } from '../../shared/ui/icons'
 import { useSession } from '../../app/session'
 import { readAvatar } from '../../shared/avatar'
 import { attemptHref, attemptStatusLabel } from '../../entities/attempt'
 import { attemptMediaUrl, type Attempt } from '../../shared/api'
 import { authors, community, portrait, routePath, toggle, updateBook, useBook, type Publication } from './model'
-import { Save, Sheet, share } from './Kit'
+import { Comments } from './Comments'
+import { activities, join } from './notices'
+import { AttemptResultIcon, Save, Sheet, share, useOrigin } from './Kit'
 
 export function Avatar({ i }: { i?: number }) {
+  const { profile } = useSession()
   const src = i === undefined ? readAvatar() : portrait(i)
-  return <span className="bc-face">{src ? <img alt="" src={src} /> : <UserRound />}</span>
+  return <span className="bc-face">{src ? <img alt="" src={src} /> : <IconProfile gender={profile?.gender} />}</span>
 }
 
 const examples = [
@@ -26,7 +30,7 @@ export function Post({ i = 0, own }: { i?: number; own?: Publication }) {
   const { profile, attempts } = useSession()
   const { flags, replies, links, catalog } = useBook()
   const [dialog, set] = useState('')
-  const [reply, edit] = useState('')
+  const origin = useOrigin()
   const a = own && attempts.find((item) => item.id === own.attempt)
   if (own && !a) return null
   const wall = a ? catalog.find((w) => w.id === links[a.id]) : community[i]
@@ -45,15 +49,26 @@ export function Post({ i = 0, own }: { i?: number; own?: Publication }) {
         attemptStatusLabel(a),
       ]
     : [wall?.grade, count, time, top]
+  const statistics = metrics.map((m, j) => (
+    <span key={j}>
+      <small>
+        {(a ? ['Трасса', 'Время', 'Статус'] : ['Трасса', 'Попытки', 'Время', 'Итог'])[j]}
+        {j === metrics.length - 1 && (a
+          ? <AttemptResultIcon attempt={a} size={16} />
+          : top === 'Топ' ? <IconClimb size={16} /> : <IconFall size={16} />)}
+      </small>
+      {m}
+    </span>
+  ))
   return (
     <article className="bc-post">
       <header className="bc-row">
-        <Avatar i={own ? undefined : i} />
+        <span className="bc-post-avatar">
+          <Avatar i={own ? undefined : i} />
+          {!own && <BadgeCheck size={17} fill="#fd7115" color="white" />}
+        </span>
         <div className="bc-grow">
-          <strong>
-            {author}
-            {!own && <BadgeCheck size={16} fill="#fd7115" color="white" />}
-          </strong>
+          <strong>{author}</strong>
           <small>
             {wall?.gym || 'Моя попытка'} · {own ? 'На устройстве' : 'Демо'}
           </small>
@@ -77,7 +92,7 @@ export function Post({ i = 0, own }: { i?: number; own?: Publication }) {
             src={a.mediaUrl || attemptMediaUrl(a.id)}
           />
         ) : (
-          <Link to={href}>
+          <Link to={href} state={origin}>
             <img src={wall?.photo} alt={wall?.name} />
             <span className="bc-eye">
               <Eye size={16} />
@@ -86,18 +101,12 @@ export function Post({ i = 0, own }: { i?: number; own?: Publication }) {
               <Avatar i={(i + 2) % 4} />
             </span>
             <span className="bc-pin">{wall?.name}</span>
+            <span className="bc-data">{statistics}</span>
           </Link>
         )}
-        <Link to={href} className={'bc-data' + (a ? ' bc-own' : '')}>
-          {metrics.map((m, j) => (
-            <span key={j}>
-              <small>{(a ? ['Трасса', 'Время', 'Статус'] : ['Трасса', 'Попытки', 'Время', 'Итог'])[j]}</small>
-              {m}
-            </span>
-          ))}
-        </Link>
+        {a && <Link to={href} state={origin} className="bc-data bc-own">{statistics}</Link>}
       </div>
-      {own && <p>{text}</p>}
+
       <div className="bc-reactions">
         <button aria-label="Нравится" aria-pressed={liked} onClick={() => toggle('like:' + id)}>
           <Heart fill={liked ? 'currentColor' : 'none'} />
@@ -115,13 +124,15 @@ export function Post({ i = 0, own }: { i?: number; own?: Publication }) {
         </button>
         <Save id={id} />
       </div>
-      {dialog && (
+      {text && <p className="bc-caption">{text}</p>}
+      {dialog === 'Обсуждение' && <Comments id={id} title={wall?.name || a?.fileName || 'Моя попытка'} caption={text}
+        demo={own ? -1 : i} close={() => set('')} />}
+      {dialog === 'Публикация' && (
         <Sheet title={dialog} close={() => set('')}>
           <strong>{author}</strong>
           <p>{text}</p>
-          {dialog === 'Публикация' ? (
-            <>
-              <Link className="bc-action" to={href}>
+
+              <Link className="bc-action" to={href} state={origin}>
                 {a ? 'Открыть попытку' : 'Открыть трассу'}
               </Link>
               {own && (
@@ -143,36 +154,7 @@ export function Post({ i = 0, own }: { i?: number; own?: Publication }) {
                   Удалить публикацию
                 </button>
               )}
-            </>
-          ) : (
-            <>
-              {comments.map((c, j) => (
-                <p key={j}>
-                  <b>{profile?.nickname}</b> {c}
-                </p>
-              ))}
-              <form
-                className="bc-fields"
-                onSubmit={(e) => {
-                  e.preventDefault()
-                  if (!reply.trim()) return
-                  updateBook((b) => ({ ...b, replies: { ...b.replies, [id]: [...comments, reply.trim()] } }))
-                  edit('')
-                }}
-              >
-                <input
-                  aria-label="Комментарий"
-                  placeholder="Обсудить движение…"
-                  maxLength={500}
-                  value={reply}
-                  onChange={(e) => edit(e.target.value)}
-                />
-                <button className="bc-action" disabled={!reply.trim()}>
-                  Добавить комментарий
-                </button>
-              </form>
-            </>
-          )}
+
           <small>Демо сообщества. Изменения видны только тебе в этом браузере.</small>
         </Sheet>
       )}
@@ -201,11 +183,10 @@ export function Publish({
           className="bc-fields"
           onSubmit={(e) => {
             e.preventDefault()
-            updateBook((b) => ({
+            if (updateBook((b) => ({
               ...b,
               posts: [{ id: createId(), attempt: id, caption: caption.trim(), created: Date.now() }, ...b.posts],
-            }))
-            close()
+            }))) close()
           }}
         >
           <select aria-label="Попытка" value={id} onChange={(e) => select(e.target.value)}>
@@ -237,16 +218,7 @@ export function Activities({ events }: { events: boolean }) {
   const { flags } = useBook()
   return (
     <>
-      {(events
-        ? [
-            ['Встреча на Севере', 'По субботам в 12:00 · Боулдеринг'],
-            ['Вечер на скалодроме', 'По пятницам в 19:00 · Свободное лазание'],
-          ]
-        : [
-            ['Неделя на стене', 'Три тренировки за семь дней'],
-            ['Пять новых трасс', 'Попробуй пять разных трасс с друзьями'],
-          ]
-      ).map(([name, detail], i) => {
+      {activities.filter(a => a.tab === (events ? 'events' : 'challenges')).map(({ title: name, detail }, i) => {
         const flag = 'join:' + name
         const on = flags.includes(flag)
         return (
@@ -255,7 +227,7 @@ export function Activities({ events }: { events: boolean }) {
             <div>
               <h2>{name}</h2>
               <p>{detail}</p>
-              <button className="bc-action" aria-pressed={on} onClick={() => toggle(flag)}>
+              <button className="bc-action" aria-pressed={on} onClick={() => join(name)}>
                 {on ? 'Отменить участие' : 'Участвовать'}
               </button>
             </div>

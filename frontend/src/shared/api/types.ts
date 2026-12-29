@@ -1,6 +1,6 @@
 export type Discipline = 'bouldering' | 'lead' | 'speed'
 
-export type ExperienceId = 'lt1m' | 'm1to3' | 'm3to6' | 'm6to12' | 'gt1y'
+export type ExperienceId = 'lt1m' | 'm1to3' | 'm3to6' | 'm6to12' | 'gt1y' | 'm1to6' | 'y1to2' | 'y3to5' | 'gt5y'
 
 export type GradeBandId = 'novice' | 'amateur' | 'advanced' | 'expert'
 
@@ -33,7 +33,7 @@ export interface RouteHold {
 }
 
 export interface AttemptRoute {
-  status: 'unknown' | 'hypothesis'
+  status: 'unknown' | 'hypothesis' | 'confirmed'
   color?: string | null
   holdIds?: string[]
 }
@@ -59,6 +59,7 @@ export interface Attempt {
   id: string
   createdAt: string
   fileName: string
+  routeName?: string
   gradeLabel?: string | null
   discipline: Discipline
   result: AttemptResult
@@ -87,12 +88,27 @@ export interface MovementChange {
   note: string
 }
 
-export interface CreateAttemptInput {
-  file: File
+export interface ReviewHold {
+  polygon: [number, number][]
+  id: string
+  bbox: [number, number, number, number]
+  color: string
+}
+
+export interface ConfirmedRoute {
+  name: string
+  grade: string
+  frameSec: number
+  holds: ReviewHold[]
+}
+
+export type CreateAttemptInput = ({ file: File; draftId?: never } | { draftId: string; file?: never }) & {
   idempotencyKey: string
+  onUploadProgress?: (percent: number) => void
   frame?: Blob
   durationSec?: number
   trim?: { start: number; end: number }
+  confirmedRoute?: ConfirmedRoute
 }
 
 export interface ClimbApi {

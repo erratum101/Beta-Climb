@@ -1,7 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import type { PointerEvent as ReactPointerEvent, ReactNode, RefObject } from 'react'
-import { IconChevron } from './icons'
-import { SvgIcon } from './SvgIcon'
+import { IconChevron, IconFemale, IconMale } from './icons'
 import type { GenderId } from '../api'
 
 interface Option<T extends string> {
@@ -251,10 +250,10 @@ export function GenderField({
   return (
     <div className="gender-row" role="radiogroup" aria-label="Пол" aria-invalid={invalid || undefined}>
       <GenderCard label="Мужской" pressed={value === 'male'} onClick={() => onChange('male')}>
-        <SvgIcon src="/male.svg" size={78} />
+        <IconMale size={78} />
       </GenderCard>
       <GenderCard label="Женский" pressed={value === 'female'} onClick={() => onChange('female')}>
-        <SvgIcon src="/female.svg" size={78} />
+        <IconFemale size={78} />
       </GenderCard>
       <FieldError text={invalid ? error : null} />
     </div>

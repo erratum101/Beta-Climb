@@ -185,6 +185,7 @@ class DBManager:
         *,
         thumbnail_key: str,
         next_stages: Sequence[Stage],
+        confirmed_wall_key: str | None = None,
     ) -> bool:
         async with self.session.begin() as session:
             if not await self._mark_task_succeeded(session, task, result_key):
@@ -205,13 +206,15 @@ class DBManager:
                     id=uuid4(),
                     video_id=task.video_id,
                     type=stage,
-                    status=TaskStatus.PENDING,
+                    status=TaskStatus.SUCCEEDED if confirmed_wall_key and stage == Stage.SEGMENT_HOLDS else TaskStatus.PENDING,
+                    result_key=confirmed_wall_key if stage == Stage.SEGMENT_HOLDS else None,
                     payload={},
                     next_attempt_at=func.now(),
                     created_at=func.now(),
                     updated_at=func.now(),
                 )
                 for stage in next_stages
+                if not (confirmed_wall_key and stage == Stage.DETECT_HOLDS)
             )
             return True
 

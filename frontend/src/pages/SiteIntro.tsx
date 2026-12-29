@@ -138,7 +138,7 @@ export function SiteIntro({
         onClick={skip}
         aria-label={phase === 'load' ? 'Загрузка' : 'Beta Climb'}
       >
-        <span className="visually-hidden">{phase === 'load' ? 'Загрузка видео' : 'Beta Climb'}</span>
+        <span className="visually-hidden">{phase === 'load' ? 'Загрузка' : 'Beta Climb'}</span>
         <span className="site-intro-lockup" aria-hidden="true">
           <span className="site-intro-mark">
             <Mark src="/B.svg" className="mark-plain" />

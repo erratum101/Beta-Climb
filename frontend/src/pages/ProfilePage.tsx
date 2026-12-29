@@ -1,89 +1,81 @@
 import { useState, useRef } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
-import { Camera, ChevronRight, Settings, X } from 'lucide-react'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { registerYandex } from '../shared/yandexSignIn'
+import { SvgIcon } from '../shared/ui/SvgIcon'
+import { IconProfile, IconProgress } from '../shared/ui/icons'
+import { Bell, Bookmark, CalendarDays, ChevronRight, Moon, Mountain, Route, Settings, Vibrate } from 'lucide-react'
 import { useSession } from '../app/session'
-import { useSplashEnter } from './SplashPage'
-import { experienceLabel, gradeLabelFromBand } from '../entities/profile'
-import type { Attempt } from '../shared/api'
-import { readAvatar, storeAvatar } from '../shared/avatar'
+import { ProfileSteps } from '../features/onboarding/ProfileSteps'
+import { markSplashArrival } from './SplashPage'
+import { DISCIPLINE_OPTIONS, GRADE_OPTIONS, experienceLabel } from '../entities/profile'
+import SquishSwitch from '../shared/ui/SquishSwitch'
+import { summary, trainingPeriod } from '../features/community/statistics'
+import { BackLink, useOrigin } from '../features/community/Kit'
+import { useBook } from '../features/community/model'
+import { useNotices } from '../features/community/notices'
+import { cropAvatar, readAvatar, storeAvatar } from '../shared/avatar'
 import { ProfileForm } from '../features/onboarding/ProfileForm'
 
-function sendRate(attempts: Attempt[]): number | null {
-  const scored = attempts.filter((item) => item.result === 'sent' || item.result === 'failed')
-  if (scored.length === 0) return null
-  const sent = scored.filter((item) => item.result === 'sent').length
-  return Math.round((sent / scored.length) * 100)
-}
-
-function cropAvatar(file: File): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const url = URL.createObjectURL(file)
-    const image = new Image()
-    image.onload = () => {
-      const size = 512
-      const canvas = document.createElement('canvas')
-      canvas.width = size
-      canvas.height = size
-      const ctx = canvas.getContext('2d')
-      if (!ctx) {
-        URL.revokeObjectURL(url)
-        reject(new Error('canvas'))
-        return
-      }
-      const scale = Math.max(size / image.width, size / image.height)
-      const width = image.width * scale
-      const height = image.height * scale
-      ctx.drawImage(image, (size - width) / 2, (size - height) / 2, width, height)
-      URL.revokeObjectURL(url)
-      resolve(canvas.toDataURL('image/jpeg', 0.86))
-    }
-    image.onerror = () => {
-      URL.revokeObjectURL(url)
-      reject(new Error('image'))
-    }
-    image.src = url
-  })
+const toggleStyle = {
+  width: 49, height: 29, trackColor: '#94948d', trackOnColor: '#fd7115', thumbColor: '#fff', thumbOnColor: '#fff',
 }
 
 export function OnboardingPage() {
   const navigate = useNavigate()
-  const { saveProfile } = useSession()
-  const splashEnter = useSplashEnter()
+  const { saveProfile, openAccount } = useSession()
+  const [params] = useSearchParams()
+  const yandex = params.get('provider') === 'yandex'
 
   return (
-    <div className={splashEnter ? 'screen profile-screen is-splash-enter' : 'screen profile-screen'}>
-      <h1 className="profile-title">Расскажи о себе</h1>
-      <ProfileForm
-        initial={null}
-        submitLabel="Полезли!"
+      <ProfileSteps draftKey={localStorage.getItem('beta-climb.onboarding-identity') || (yandex ? 'yandex' : 'onboarding')}
         onSubmit={async (profile) => {
-          await saveProfile(profile)
-          navigate('/welcome', { replace: true })
+          if (yandex) await openAccount(await registerYandex(profile))
+          else await saveProfile(profile)
+          markSplashArrival('/home')
+          navigate('/home', { replace: true })
         }}
       />
-    </div>
   )
 }
 
 export function ProfilePage() {
-  const { profile, attempts, saveProfile, night, setNight } = useSession()
-  const [settings, edit] = useState(false)
+  const { profile, saveProfile, night, setNight } = useSession()
+  const [params, change] = useSearchParams()
+  const settings = params.has('settings')
+  const navigate = useNavigate()
+  function edit(open: boolean) {
+    if (open) change({ settings: '1' }, { state: { from: '/profile', settingsEntry: true } })
+    else if (window.history.state?.usr?.settingsEntry) navigate(-1)
+    else navigate('/profile', { replace: true })
+  }
   const [avatar, setAvatar] = useState(readAvatar)
   const [sound, setSound] = useState(() => localStorage.getItem('beta-climb.vibrate') !== 'off')
   const [error, setError] = useState('')
   const fileRef = useRef<HTMLInputElement>(null)
+  const origin = useOrigin()
+  const { sorted, walls, flags } = useBook()
+  const { unread } = useNotices()
+  const { labels, buckets } = trainingPeriod(sorted, 'week')
+  const { days, rate } = summary(sorted)
   if (!profile) return null
-  const rate = sendRate(attempts)
+  const level = GRADE_OPTIONS.find(option => option.value === profile.maxGrade)?.label
+  const disciplines = DISCIPLINE_OPTIONS.filter(d => profile.disciplines.includes(d.value)).map(d => d.label)
+  const resources = [
+    { name: 'Мои трассы', value: walls.length, to: '/climbs?scope=mine&place=&list=1', icon: Mountain },
+    { name: 'Сохранённое', value: flags.filter(f => f.startsWith('save:')).length, to: '/saved', icon: Bookmark },
+    { name: 'Уведомления', value: unread.length, to: '/notifications', icon: Bell },
+  ]
   return (
     <main className="screen bc">
       <header className="bc-row">
-        <h1>{settings ? 'Настройки' : 'Профиль'}</h1>
+        {!settings && <BackLink />}
+        <h1 className="bc-grow">{settings ? 'Настройки' : 'Профиль'}</h1>
         <button
           className="bc-round"
           aria-label={settings ? 'Отменить' : 'Настройки профиля'}
           onClick={() => edit(!settings)}
         >
-          {settings ? <X /> : <Settings />}
+          {settings ? <SvgIcon src="/X.svg" /> : <Settings />}
         </button>
       </header>
       {settings ? (
@@ -101,7 +93,12 @@ export function ProfilePage() {
         <>
           <div className="bc-profile">
             <button className="bc-portrait" aria-label="Сменить фото" onClick={() => fileRef.current?.click()}>
-              {avatar ? <img src={avatar} alt="" /> : <Camera />}
+              {avatar ? <img src={avatar} alt="" /> : (
+                <>
+                  <IconProfile gender={profile.gender} size={62} />
+                  <span className="bc-portrait-camera"><SvgIcon src="/Camera.svg" size={16} /></span>
+                </>
+              )}
             </button>
             <input
               ref={fileRef}
@@ -123,44 +120,50 @@ export function ProfilePage() {
               }}
             />
             <h2>{profile.nickname}</h2>
-            <p>{experienceLabel(profile.experience)}</p>
+            <p>{[experienceLabel(profile.experience), ...disciplines].join(' · ')}</p>
+            {level && <small>{level}</small>}
+            {avatar && <button className="bc-text" onClick={() => {
+              storeAvatar(null)
+              setAvatar(null)
+            }}>Убрать фото</button>}
             {error && <p role="alert">{error}</p>}
           </div>
-          <div className="bc-stats">
-            <div>
-              {attempts.length}
-              <small>Попытки</small>
+          <Link className="bc-profile-summary" to="/history" state={origin}>
+            <div className="bc-row"><h2>Мой прогресс</h2><ChevronRight size={20} /></div>
+            <div className="bc-stats">
+              <div><CalendarDays />{days}<small>Дни лазания</small></div>
+              <div><Route />{sorted.length}<small>Попытки</small></div>
+              <div><IconProgress />{rate}<small>Успешные</small></div>
             </div>
-            <div>
-              {rate === null ? '—' : rate + '%'}
-              <small>Успешные</small>
+            <small>Попытки за последние 7 дней</small>
+            <div className="bc-week">
+              {buckets.map((items, i) => <span key={labels[i]} data-active={!!items.length} title={labels[i] + ' · ' + items.length}>
+                <b>{items.length || '·'}</b>
+                {labels[i].split(' ')[0]}
+              </span>)}
             </div>
-            <div>
-              {gradeLabelFromBand(profile.maxGrade)}
-              <small>Категория</small>
+          </Link>
+          <div className="bc-rows bc-menu">
+            {resources.map(({ name, value, to, icon: Icon }) => (
+              <Link key={to} to={to} state={origin} className="bc-choice">
+                <Icon size={20} /><span className="bc-grow">{name}</span>
+                {!!value && <small>{value}</small>}<ChevronRight size={17} />
+              </Link>
+            ))}
+          </div>
+          <div className="bc-rows bc-menu">
+            <div className="bc-choice"><Moon size={20} />
+              <SquishSwitch {...toggleStyle} label="Тёмная тема" checked={night} onChange={setNight} />
+            </div>
+            <div className="bc-choice"><Vibrate size={20} />
+              <SquishSwitch {...toggleStyle} label="Вибрация" checked={sound} onChange={on => {
+                localStorage.setItem('beta-climb.vibrate', on ? 'on' : 'off')
+                if (on) navigator.vibrate?.(20)
+                setSound(on)
+              }} />
             </div>
           </div>
-          <button className="bc-row bc-muted" onClick={() => edit(true)}>
-            Изменить профиль <ChevronRight />
-          </button>
-          <button className="bc-row bc-muted" aria-pressed={night} onClick={() => setNight(!night)}>
-            Тёмная тема <span>{night ? 'Вкл' : 'Выкл'}</span>
-          </button>
-          <button
-            className="bc-row bc-muted"
-            aria-pressed={sound}
-            onClick={() => {
-              localStorage.setItem('beta-climb.vibrate', sound ? 'off' : 'on')
-              if (!sound) navigator.vibrate?.(20)
-              setSound(!sound)
-            }}
-          >
-            Вибрация <span>{sound ? 'Вкл' : 'Выкл'}</span>
-          </button>
-          <Link to="/home?feed=saved" className="bc-row bc-muted">
-            Сохранённые публикации
-            <ChevronRight />
-          </Link>
+          <button className="bc-muted" onClick={() => edit(true)}>Изменить профиль</button>
         </>
       )}
     </main>

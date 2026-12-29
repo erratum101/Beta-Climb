@@ -1,0 +1,276 @@
+.video-progress {
+  --video-glow-radius: var(--screen-corner, 47px);
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  color: #fffaf5;
+  background: #181512;
+  font-family: var(--bc-font, Manrope, system-ui, sans-serif);
+}
+
+.video-progress--overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+}
+
+.video-progress__glow {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+  overflow: hidden;
+  border-radius: var(--video-glow-radius);
+}
+
+/* A continuous outline and travelling highlights, even without WebGL. */
+.video-progress__glow::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: var(--video-glow-radius);
+  transition: opacity 280ms ease;
+}
+
+.video-progress__glow::before {
+  box-shadow:
+    inset 0 0 12px 3px #fd7115e0,
+    inset 0 0 26px 8px #fd7115c4,
+    inset 0 0 52px 7px #fd71153a;
+  animation: video-glow-breathe 3s ease-in-out infinite;
+}
+
+.video-progress__glow-fallback {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 1;
+  transition: opacity 280ms ease;
+}
+
+.video-progress__glow-pulse {
+  --pulse-phase: -0.5s;
+  stroke-dasharray: 58 942;
+  stroke-dashoffset: -120;
+  animation: video-glow-travel 12s linear infinite, video-glow-pulse-breathe 3s ease-in-out infinite;
+  animation-delay: -1.44s, var(--pulse-phase);
+}
+
+.video-progress__glow-pulse--b {
+  --pulse-phase: -1.5s;
+  stroke-dasharray: 75 925;
+  stroke-dashoffset: -540;
+  animation-direction: reverse, normal;
+  animation-delay: -5.52s, var(--pulse-phase);
+}
+
+.video-progress__glow-pulse--c {
+  --pulse-phase: -2.4s;
+  stroke-dasharray: 110 890;
+  stroke-dashoffset: -790;
+  animation-delay: -9.48s, var(--pulse-phase);
+}
+
+.video-progress__glow-pulse path {
+  fill: none;
+  animation: video-glow-thickness 3s ease-in-out infinite;
+  animation-delay: var(--pulse-phase);
+}
+.video-progress__glow-halo { --pulse-low: 23px; --pulse-high: 76px; opacity: .40; filter: blur(7px); }
+.video-progress__glow-near { --pulse-low: 12px; --pulse-high: 40px; opacity: .78; filter: blur(4px); }
+.video-progress__glow-core { --pulse-low: 5px; --pulse-high: 15px; opacity: 1; filter: blur(2px); }
+.video-progress__glow-pulse--c .video-progress__glow-core { opacity: .56; }
+.video-progress__glow-pulse--c .video-progress__glow-near { opacity: .35; }
+
+.video-progress__glow.is-shader-ready .video-progress__glow-fallback {
+  opacity: 0;
+}
+
+.video-progress__glow.is-shader-ready .video-progress__glow-pulse,
+.video-progress__glow.is-shader-ready .video-progress__glow-pulse path {
+  animation-play-state: paused;
+}
+
+@keyframes video-glow-breathe {
+  0%, 100% { opacity: .6; }
+  50% { opacity: 1; }
+}
+
+@keyframes video-glow-pulse-breathe {
+  0%, 100% { opacity: .28; }
+  50% { opacity: 1; }
+}
+
+@keyframes video-glow-thickness {
+  0%, 100% { stroke-width: var(--pulse-low); }
+  50% { stroke-width: var(--pulse-high); }
+}
+
+@keyframes video-glow-travel {
+  from { stroke-dashoffset: 0; }
+  to { stroke-dashoffset: -1000; }
+}
+
+.video-progress__glow-canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 280ms ease;
+}
+
+.video-progress__glow.is-shader-ready::before {
+  animation: none;
+  opacity: 0;
+}
+
+.video-progress__glow.is-shader-ready .video-progress__glow-canvas { opacity: 1; }
+
+.video-progress__content {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: center;
+  height: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: calc(60px + env(safe-area-inset-top, 0px)) clamp(30px, 10vw, 64px) calc(36px + env(safe-area-inset-bottom, 0px));
+}
+
+
+.video-progress__main {
+  width: min(100%, 340px);
+  display: grid;
+  justify-items: center;
+  gap: 25px;
+  margin-block: auto;
+  flex: 0 0 auto;
+}
+
+.video-progress__ring {
+  width: 124px;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+}
+
+.video-progress__ring svg {
+  grid-area: 1 / 1;
+  width: 100%;
+  height: 100%;
+}
+
+.video-progress__track { stroke: #fff4e52b; }
+
+.video-progress__value {
+  grid-area: 1 / 1;
+  color: #fffaf5;
+  font-size: 34px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -.035em;
+  line-height: 1;
+}
+
+.video-progress__value small { font-size: 19px; margin-left: 2px; }
+
+.video-progress__heading { text-align: center; display: grid; gap: 8px; }
+.video-progress__heading h1 { margin: 0; color: #fff7ef; font-size: clamp(23px, 5.6vw, 30px); line-height: 1.15; letter-spacing: -.04em; font-weight: 800; }
+.video-progress__heading p { margin: 0; color: #e4c4ae; font-size: 14px; line-height: 1.45; text-wrap: balance; }
+
+.video-progress__steps {
+  display: grid;
+  width: 100%;
+  box-sizing: border-box;
+  list-style: none;
+  margin: 2px 0 0;
+  padding: 0 0 0 clamp(12px, 5vw, 20px);
+  gap: 15px;
+}
+
+.video-progress__step {
+  display: flex;
+  align-items: center;
+  min-height: 30px;
+  gap: 13px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: #ffe6d4;
+  transition: color 380ms ease;
+}
+
+.video-progress__step.is-pending { visibility: hidden; opacity: 0; transform: translateY(12px); }
+.video-progress__step:not(.is-pending) { animation: video-step-in 420ms cubic-bezier(.16, 1, .3, 1) both; }
+.video-progress__step.is-active { color: #fff7ef; }
+.video-progress__step.is-done { color: #e3c9b8; }
+.video-progress__mark {
+  position: relative;
+  flex: 0 0 24px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background-color: transparent;
+  transition: background-color 280ms cubic-bezier(.2,.8,.2,1);
+}
+
+.video-progress__mark::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 2px solid #ffb86e40;
+  border-top-color: var(--bc-orange, #fd7115);
+  border-radius: inherit;
+  opacity: 0;
+  transition: opacity 240ms ease;
+}
+
+.video-progress__step:not(.is-pending) .video-progress__mark::before { animation: video-step-spin 1250ms linear infinite; }
+.video-progress__step.is-active .video-progress__mark::before { opacity: 1; }
+.video-progress__step.is-done .video-progress__mark::before { opacity: 0; animation-play-state: paused; }
+.video-progress__step.is-done .video-progress__mark { background-color: var(--bc-orange, #fd7115); color: #201f1a; }
+.video-progress__mark svg { position: relative; animation: video-check-in 320ms cubic-bezier(.16,1,.3,1) both; }
+.video-progress__mark svg :is(path, polyline) { stroke-dasharray: 30; stroke-dashoffset: 0; animation: video-check-draw 320ms ease-out both; }
+
+@keyframes video-step-spin { to { transform: rotate(360deg); } }
+@keyframes video-step-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes video-check-in { from { opacity: 0; transform: scale(.78); } to { opacity: 1; transform: scale(1); } }
+@keyframes video-check-draw { from { stroke-dashoffset: 30; } to { stroke-dashoffset: 0; } }
+
+.video-progress__note { flex: 0 0 auto; margin: 24px 0 0; color: #d7b6a0; text-align: center; font-size: 12px; line-height: 1.45; max-width: 290px; text-wrap: balance; }
+
+/* A native dialog must remain in the top layer during upload. */
+.bc-sheet.is-video-progress {
+  inset: 0;
+  width: min(100%, var(--bc-width, 560px));
+  height: 100dvh;
+  max-height: 100%;
+  margin: auto;
+  border-radius: 0;
+  background: #15110f;
+  overflow: hidden;
+}
+.bc-sheet.is-video-progress > div { height: 100%; padding: 0; }
+
+html:root:has(.video-progress) { --chrome: #321b12 !important; color-scheme: dark !important; background: var(--chrome); }
+
+@media (max-height: 580px) {
+  .video-progress__main { gap: 16px; }
+  .video-progress__ring { width: 88px; }
+  .video-progress__value { font-size: 26px; }
+  .video-progress__steps { gap: 8px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .video-progress__glow::before, .video-progress__glow-pulse, .video-progress__glow-pulse path, .video-progress__step, .video-progress__mark::before, .video-progress__mark svg, .video-progress__mark svg :is(path, polyline) { animation: none !important; }
+  .video-progress__glow::before, .video-progress__glow-fallback, .video-progress__glow-canvas, .video-progress__ring, .video-progress__step, .video-progress__mark, .video-progress__mark::before { transition: none; }
+}

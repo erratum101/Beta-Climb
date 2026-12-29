@@ -70,6 +70,52 @@ class AttemptApiTests {
     HttpClient modelHttp;
 
     @Test
+    void draftStaysPrivateUntilConfirmationAndRetriesDoNotEnqueueTwice() throws Exception {
+        UUID profile = profile();
+        Cookie owner = owner(profile);
+        var response = mvc.perform(multipart("/api/attempts/drafts")
+                        .file(new MockMultipartFile("file", "climb.mov", "video/quicktime", new byte[]{1, 2, 3}))
+                        .param("profileId", profile.toString())
+                        .header("Idempotency-Key", UUID.randomUUID())
+                        .cookie(owner))
+                .andExpect(status().isAccepted())
+                .andReturn()
+                .getResponse();
+        UUID id = UUID.fromString(json.readTree(response.getContentAsString()).get("id").asString());
+
+        mvc.perform(get("/api/attempts").param("profileId", profile.toString()).cookie(owner))
+                .andExpect(jsonPath("$.length()").value(0));
+
+        String route = """
+                {"name":"Orange","grade":"5a","frameSec":0,
+                 "holds":[{"id":"h1","bbox":[0.1,0.2,0.3,0.4],"color":"orange"}]}
+                """;
+        var confirm = multipart("/api/attempts/{id}/confirm", id)
+                .file(new MockMultipartFile("confirmedRoute", "", "application/json", route.getBytes()))
+                .param("profileId", profile.toString())
+                .param("trimStartSec", "1")
+                .param("trimEndSec", "3");
+        mvc.perform(confirm.cookie(owner)).andExpect(status().isConflict());
+
+        db.update("UPDATE videos SET result_data = result_data || jsonb_build_object('playbackKey', 'prepared.mp4') WHERE id = ?", id);
+        db.update("UPDATE tasks SET status = 'succeeded' WHERE video_id = ?", id);
+        for (int i = 0; i < 2; i++) {
+            mvc.perform(confirm)
+                    .andExpect(status().isAccepted())
+                    .andExpect(jsonPath("$.routeName").value("Orange"));
+        }
+
+        mvc.perform(get("/api/attempts").param("profileId", profile.toString()).cookie(owner))
+                .andExpect(jsonPath("$.length()").value(1));
+        assertThat(db.queryForObject(
+                "SELECT status FROM tasks WHERE video_id = ?",
+                String.class,
+                id
+        )).isEqualTo("pending");
+        verify(storage).upload(any(), any(), any());
+    }
+
+    @Test
     void frameReviewPublishesOnceWithoutEnqueuingTheVideo() throws Exception {
         UUID profile = profile();
         UUID requestId = UUID.randomUUID();

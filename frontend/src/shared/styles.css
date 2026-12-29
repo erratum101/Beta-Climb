@@ -297,14 +297,14 @@ html.is-night .capture-source:has(.flow-route) {
     right: 0;
     bottom: 0;
     left: 0;
-    border-radius: 0;
+    clip-path: inset(0 round 0);
   }
   to {
     top: 0;
     right: 0;
     left: 0;
-    bottom: 102px;
-    border-radius: 0 0 var(--screen-corner) var(--screen-corner);
+    bottom: var(--bc-nav, 102px);
+    clip-path: inset(0 round 0 0 var(--screen-corner) var(--screen-corner));
   }
 }
 
@@ -410,15 +410,6 @@ html.is-night .app-shell:has(.flow-route) {
   color: var(--heading);
 }
 
-.splash-primer {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-}
-
 .splash-cover {
   position: absolute;
   inset: 0;
@@ -426,9 +417,12 @@ html.is-night .app-shell:has(.flow-route) {
   background: var(--bg);
 }
 
-.splash-screen .site-intro {
-  background: var(--bg);
-  color: var(--heading);
+.splash-screen .splash-cover {
+  background: var(--bc-fill);
+}
+
+html.is-night .splash-cover {
+  background: var(--bc-paper);
 }
 
 .welcome.is-splash-enter,
@@ -479,7 +473,7 @@ html.is-night .app-shell:has(.flow-route) {
     max(20px, env(safe-area-inset-bottom));
 }
 
-.profile-form > .btn,
+.profile-form .action-with-error > .btn,
 .welcome > .btn {
   width: 100%;
   height: 61px;
@@ -625,13 +619,6 @@ html.is-night .app-shell:has(.flow-route) {
   max-height: 22vh;
 }
 
-#root > .profile-screen .profile-form > .btn,
-:is(.route-transition, .route-enter-layer) > .profile-screen .profile-form > .btn {
-  margin-top: auto;
-  margin-bottom: 0;
-  flex: none;
-}
-
 .profile-title {
   margin: 0 0 28px;
   text-align: center;
@@ -661,13 +648,17 @@ html.is-night .app-shell:has(.flow-route) {
   color: var(--accent);
 }
 
-.profile-form > .btn {
-  margin-top: 16px;
+.profile-form > .action-with-error {
+  --action-radius: 30.5px;
+  margin-top: auto;
+}
+
+.profile-form .action-with-error > .btn {
   background: var(--bg-muted);
   color: var(--accent);
 }
 
-.profile-form > .btn.is-ready {
+.profile-form .action-with-error > .btn.is-ready {
   background: var(--bg-canvas);
   color: var(--bg);
   animation: success-pulse 320ms var(--ease-out);
@@ -2393,7 +2384,8 @@ html.is-night .flow-analyze {
   margin-top: 12px;
 }
 
-.fail-card .btn {
+.fail-card .action-with-error {
+  --action-radius: 28px;
   margin-top: 14px;
 }
 

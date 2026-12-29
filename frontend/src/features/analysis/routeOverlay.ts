@@ -22,7 +22,7 @@ function shaped(holds: RouteHold[]) {
 export function routeHolds(attempt: Attempt): { holds: RouteHold[]; color: string | null } {
   const route = attempt.route
   const color = route?.color ?? null
-  if (color) {
+  if (color && route?.status !== 'confirmed') {
     const same = shaped(attempt.holds.filter((hold) => hold.color === color))
     if (same.length) return { holds: same, color }
   }

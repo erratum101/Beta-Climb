@@ -155,7 +155,7 @@ export function mountCanvasLoop(canvas: HTMLCanvasElement, src: string, onFrame?
 
   const draw = () => {
     const context = canvas.getContext('2d')
-    if (!context || video.videoWidth < 2 || video.videoHeight < 2) return false
+    if (!context || video.readyState < video.HAVE_CURRENT_DATA || video.videoWidth < 2 || video.videoHeight < 2) return false
     const width = canvas.clientWidth
     const height = canvas.clientHeight
     if (width < 2 || height < 2) return false

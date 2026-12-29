@@ -1,8 +1,10 @@
 package ru.betaclimb.services;
 
+import jakarta.servlet.MultipartConfigElement;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 import ru.betaclimb.exceptions.AttemptNotFoundException;
@@ -20,6 +22,7 @@ import java.io.IOException;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 
@@ -56,6 +59,11 @@ public class AttemptService {
     private final VideoStorage storage;
     private final ObjectMapper json;
     private final ClimbReview review;
+    private final MultipartConfigElement multipart;
+
+    public long maxUploadBytes() {
+        return multipart.getMaxFileSize();
+    }
 
     public List<AttemptData> list(String owner, UUID profileId) {
         return attempts.list(owner, profileId)
@@ -113,6 +121,28 @@ public class AttemptService {
         return storage.open(key);
     }
 
+    public AttemptData createDraft(
+            String owner,
+            UUID profileId,
+            UUID requestId,
+            MultipartFile file
+    ) {
+        return create(
+                owner,
+                profileId,
+                requestId,
+                file,
+                null,
+                null,
+                null,
+                null,
+                null,
+                false,
+                null,
+                true
+        );
+    }
+
     public AttemptData create(
             String owner,
             UUID profileId,
@@ -123,7 +153,9 @@ public class AttemptService {
             Double durationSec,
             Double trimStartSec,
             Double trimEndSec,
-            boolean reviewRequested
+            boolean reviewRequested,
+            ConfirmedRoute confirmedRoute,
+            boolean draft
     ) {
         var existing = attempts.findRequest(owner, requestId);
 
@@ -151,7 +183,7 @@ public class AttemptService {
         String snapshot = json.writeValueAsString(profile);
         UUID id = UUID.randomUUID();
         String key = "betaclimb/" + id + "/source";
-        byte[] jpeg = reviewRequested && review.available() ? readFrame(frame) : null;
+        byte[] jpeg = confirmedRoute == null && reviewRequested && review.available() ? readFrame(frame) : null;
 
         storage.upload(
                 key,
@@ -168,7 +200,11 @@ public class AttemptService {
                 fileName,
                 discipline,
                 snapshot,
-                clipJson(trimStartSec, trimEndSec),
+                draft ? "{\"draft\":true}" : uploadMetadata(
+                        trimStartSec,
+                        trimEndSec,
+                        confirmedRoute
+                ),
                 jpeg == null,
                 () -> discardUnused(key, id)
         );
@@ -187,20 +223,38 @@ public class AttemptService {
         return resultForProfile(stored, profileId);
     }
 
-    private static String clipJson(Double start, Double end) {
-        if (start == null || end == null || start.isNaN() || end.isNaN() || start.isInfinite() || end.isInfinite()) {
-            return "{}";
+    public Optional<AttemptData> confirm(
+            String owner,
+            UUID profileId,
+            UUID id,
+            double start,
+            double end,
+            ConfirmedRoute route
+    ) {
+        return attempts.confirm(
+                owner,
+                profileId,
+                id,
+                uploadMetadata(start, end, route)
+        ).map(AttemptData::from);
+    }
+
+    private String uploadMetadata(
+            Double start,
+            Double end,
+            ConfirmedRoute confirmedRoute
+    ) {
+        var data = json.createObjectNode();
+        if (start != null && end != null && Double.isFinite(start) && Double.isFinite(end)
+                && start >= 0 && end - start > 0.05 && end - start <= 60) {
+            data.put("trimStartSec", start);
+            data.put("trimEndSec", end);
         }
-        if (start < 0 || end - start <= 0.05 || end - start > 60) {
-            return "{}";
+        if (confirmedRoute != null) {
+            data.set("confirmedRoute", json.valueToTree(confirmedRoute));
         }
 
-        return String.format(
-                Locale.US,
-                "{\"trimStartSec\":%.3f,\"trimEndSec\":%.3f}",
-                start,
-                end
-        );
+        return json.writeValueAsString(data);
     }
 
     private static byte[] readFrame(MultipartFile frame) {
@@ -234,6 +288,18 @@ public class AttemptService {
                 id
         )
                 .orElseThrow(AttemptNotFoundException::new);
+    }
+
+    @Scheduled(fixedDelay = 3600000, initialDelay = 60000)
+    public void expireDrafts() {
+        for (var draft : attempts.expireDrafts()) {
+            discardUnused(draft.sourceKey(), draft.id());
+            draft.thumbnailKey().ifPresent(key -> discardUnused(key, draft.id()));
+            String playback = draft.result().path("playbackKey").asString("");
+            if (playback.startsWith("betaclimb/" + draft.id() + "/") && !playback.contains("..")) {
+                discardUnused(playback, draft.id());
+            }
+        }
     }
 
     private void discardUnused(String key, UUID id) {

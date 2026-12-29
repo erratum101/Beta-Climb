@@ -49,6 +49,9 @@ class VideoStageTask(StageTask, ABC):
         source = run.folder / "source.mp4"
         if self.needs_video:
             await asyncio.to_thread(self._context.storage.download, self._video_key(run), source)
+            route = (run.task.result_data or {}).get("confirmedRoute")
+            if route:
+                (run.folder / "confirmed-route.json").write_text(json.dumps(route), encoding="utf-8")
 
         # Native inference can block or terminate the interpreter. Isolate it from polling and lease renewal.
         error_log = run.folder / "stage.log"

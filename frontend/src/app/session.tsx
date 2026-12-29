@@ -21,6 +21,19 @@ interface SessionValue {
 
 const SessionContext = createContext<SessionValue | null>(null)
 
+const SESSION_CACHE = 'beta-climb.loaded-session.v1'
+
+function readLoadedSession() {
+  try {
+    const raw = sessionStorage.getItem(SESSION_CACHE)
+    if (!raw) return null
+    const saved = JSON.parse(raw) as Pick<SessionValue, 'profile' | 'attempts'> & { id: string | null }
+    return saved.id === localStorage.getItem('beta-climb.profile-id') && Array.isArray(saved.attempts) ? saved : null
+  } catch {
+    return null
+  }
+}
+
 const THEME_KEY = 'beta-climb.theme'
 const THEME_SET_KEY = 'beta-climb.theme-set'
 const THEME_SYSTEM_KEY = 'beta-climb.theme-system'
@@ -148,10 +161,19 @@ function mergeCover(previous: Attempt, next: Attempt): Attempt {
 
 export function SessionProvider({ children }: { children: ReactNode }) {
   const location = useLocation()
-  const [ready, setReady] = useState(false)
+  const [loaded] = useState(readLoadedSession)
+  const [ready, setReady] = useState(!!loaded)
   const [loadError, setLoadError] = useState<string | null>(null)
-  const [profile, setProfile] = useState<AthleteProfile | null>(null)
-  const [attempts, setAttempts] = useState<Attempt[]>([])
+  const [profile, setProfile] = useState<AthleteProfile | null>(loaded?.profile ?? null)
+  const [attempts, setAttempts] = useState<Attempt[]>(loaded?.attempts ?? [])
+  useEffect(() => {
+    if (!ready) return
+    try {
+      const id = localStorage.getItem('beta-climb.profile-id')
+      sessionStorage.setItem(SESSION_CACHE, JSON.stringify({ id, profile, attempts },
+        (_, value) => typeof value === 'string' && value.startsWith('blob:') ? undefined : value))
+    } catch { /* Storage may be unavailable. */ }
+  }, [ready, profile, attempts])
   const [statusError, setStatusError] = useState(false)
   const [night, setNightState] = useState(() => {
     const on = readNightPreference()
@@ -167,15 +189,24 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const query = window.matchMedia('(prefers-color-scheme: dark)')
+    let lastSystem = query.matches
     const onChange = () => {
       const next = query.matches
+      if (next === lastSystem) return
+      lastSystem = next
       clearNightOverride()
       rememberSystem(next)
       nightRef.current = next
       setNightState(next)
     }
     query.addEventListener('change', onChange)
-    return () => query.removeEventListener('change', onChange)
+    document.addEventListener('visibilitychange', onChange)
+    window.addEventListener('pageshow', onChange)
+    return () => {
+      query.removeEventListener('change', onChange)
+      document.removeEventListener('visibilitychange', onChange)
+      window.removeEventListener('pageshow', onChange)
+    }
   }, [])
 
   useEffect(() => {
@@ -185,12 +216,12 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         const nextProfile = await climbApi.getProfile()
         const nextAttempts = nextProfile ? await climbApi.listAttempts() : []
         if (!alive) return
-        setProfile(nextProfile)
-        setAttempts(nextAttempts.map(clipOf))
+        setProfile(current => loaded && current !== loaded.profile ? current : nextProfile)
+        setAttempts(current => loaded && current !== loaded.attempts ? current : nextAttempts.map(clipOf))
         setLoadError(null)
         setReady(true)
       } catch (error) {
-        if (alive) setLoadError(error instanceof Error ? error.message : 'Не удалось загрузить данные.')
+        if (alive && !loaded) setLoadError(error instanceof Error ? error.message : 'Не удалось загрузить данные.')
       }
     }
     void refresh()

@@ -16,6 +16,7 @@ public record AttemptData(
         UUID id,
         Instant createdAt,
         String fileName,
+        String routeName,
         String gradeLabel,
         String discipline,
         String result,
@@ -41,7 +42,8 @@ public record AttemptData(
                 .id(row.id())
                 .createdAt(row.createdAt())
                 .fileName(row.fileName())
-                .gradeLabel(data.path("gradeLabel").asString(""))
+                .routeName(data.path("confirmedRoute").path("name").asString(null))
+                .gradeLabel(data.path("confirmedRoute").path("grade").asString(data.path("gradeLabel").asString("")))
                 .discipline(row.discipline())
                 .result(data.path("result").asString("unknown"))
                 .durationSec(row.durationSec())

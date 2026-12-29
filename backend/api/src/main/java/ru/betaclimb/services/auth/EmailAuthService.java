@@ -26,7 +26,23 @@ public class EmailAuthService {
 
     @Transactional
     public IssuedSession register(String email, String password, ProfileData profile, String currentToken) {
+        return complete(begin(email, password), profile, currentToken);
+    }
+
+    public PendingRegistration begin(String email, String password) {
         String normalized = normalize(email);
+        if (accounts.existsByEmail(normalized)) {
+            throw new EmailTakenException();
+        }
+        return new PendingRegistration(UUID.randomUUID(), normalized, passwords.encode(password));
+    }
+
+    public record PendingRegistration(UUID id, String email, String passwordHash) implements java.io.Serializable {
+    }
+
+    @Transactional
+    public IssuedSession complete(PendingRegistration pending, ProfileData profile, String currentToken) {
+        String normalized = pending.email();
         if (accounts.existsByEmail(normalized)) {
             throw new EmailTakenException();
         }
@@ -35,7 +51,7 @@ public class EmailAuthService {
         String token = ownerToken(currentToken);
         AccountEntity entity = new AccountEntity();
         entity.setEmail(normalized);
-        entity.setPasswordHash(passwords.encode(password));
+        entity.setPasswordHash(pending.passwordHash());
         entity.setOwnerToken(token);
         entity.setProfileId(saved.id());
 

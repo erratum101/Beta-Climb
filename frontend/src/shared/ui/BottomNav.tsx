@@ -1,5 +1,6 @@
 import { NavLink } from 'react-router-dom'
-import { CircleDot, House, Route, Sparkles, Trophy } from 'lucide-react'
+import { IconClimbs, IconHome, IconProgress, IconRating } from './icons'
+import { SvgIcon } from './SvgIcon'
 import type { HomeGuideControls } from '../../features/capture/CaptureGuide'
 
 export function BottomNav({ guide }: { guide: HomeGuideControls }) {
@@ -11,10 +12,10 @@ export function BottomNav({ guide }: { guide: HomeGuideControls }) {
     >
       <div className="nav-face" aria-hidden={swapped} inert={swapped}>
         <NavLink to="/home" aria-label="Главная">
-          <House />
+          <IconHome />
         </NavLink>
         <NavLink to="/climbs" aria-label="Трассы">
-          <Route />
+          <IconClimbs />
         </NavLink>
         <button
           type="button"
@@ -25,13 +26,13 @@ export function BottomNav({ guide }: { guide: HomeGuideControls }) {
             guide.start()
           }}
         >
-          <CircleDot />
+          <SvgIcon src="/rec.svg" size={24} />
         </button>
         <NavLink to="/history" aria-label="Прогресс">
-          <Sparkles />
+          <IconProgress />
         </NavLink>
         <NavLink to="/rating" aria-label="Рейтинг">
-          <Trophy />
+          <IconRating />
         </NavLink>
       </div>
       <div className="nav-actions" aria-hidden={!swapped} inert={!swapped}>

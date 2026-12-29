@@ -1,3 +1,4 @@
+import json
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -22,4 +23,6 @@ class TrackPoseTask(VideoStageTask):
     def analyze(cls, source: Path, artifacts: "StageInputs", models_dir: Path) -> "PoseTrack":
         from service.video.pose import track_pose
 
-        return track_pose(source, models_dir)
+        selection = source.with_name("confirmed-route.json")
+        reference_sec = json.loads(selection.read_text(encoding="utf-8"))["frameSec"] if selection.is_file() else 0
+        return track_pose(source, models_dir, reference_sec)

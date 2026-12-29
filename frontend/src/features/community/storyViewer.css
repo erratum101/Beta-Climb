@@ -1,0 +1,177 @@
+.bc-story-viewer {
+  --story-top: calc(env(safe-area-inset-top) + 12px);
+  --story-bottom: max(24px, env(safe-area-inset-bottom));
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  isolation: isolate;
+  overflow: hidden;
+  overscroll-behavior: none;
+  touch-action: manipulation;
+  background: #10100e;
+  color: #fff;
+  font: 500 15px/1.35 var(--bc-font);
+}
+.bc-story-viewer > :is(img, video) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.bc-story-viewer > :is(video, .is-local, .is-art) {
+  object-fit: contain;
+}
+.bc-story-viewer > .is-art {
+  background: var(--bc-soft);
+}
+.bc-story-viewer > video {
+  height: calc(100% - var(--story-bottom) - 48px);
+}
+.bc-story-viewer::before {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  inset: 0 0 auto;
+  height: calc(env(safe-area-inset-top) + 32px);
+  background: rgb(24 24 20 / 46%);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  mask-image: linear-gradient(black env(safe-area-inset-top), transparent);
+  pointer-events: none;
+}
+.bc-story-viewer::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(#000a, transparent calc(140px + var(--story-top)), transparent 60%, #000c);
+  pointer-events: none;
+}
+.bc-story-viewer:has(video)::after {
+  background: linear-gradient(#000a, transparent calc(140px + var(--story-top)));
+}
+.bc-story-viewer > [role='alert'] {
+  position: absolute;
+  inset: 46% 0 auto;
+  text-align: center;
+}
+.bc-story-viewer > header,
+.bc-story-viewer > footer,
+.bc-story-progress {
+  position: absolute;
+  z-index: 1;
+  left: max(16px, env(safe-area-inset-left));
+  right: max(16px, env(safe-area-inset-right));
+}
+.bc-story-progress {
+  top: var(--story-top);
+  display: flex;
+  gap: 4px;
+}
+.bc-story-progress > div {
+  flex: 1;
+  height: 3px;
+  border-radius: 4px;
+  overflow: hidden;
+  background: #ffffff59;
+}
+.bc-story-progress span {
+  display: block;
+  height: 100%;
+  background: white;
+  transform-origin: left;
+}
+.bc-story-viewer > header,
+.bc-story-local {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.bc-story-viewer > header {
+  top: calc(var(--story-top) + 12px);
+  text-shadow: 0 1px 5px #0006;
+}
+.bc-story-viewer .bc-face {
+  width: 36px;
+  height: 36px;
+  box-shadow: none;
+}
+.bc-story-viewer strong {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.bc-story-viewer header span:last-of-type {
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.bc-story-viewer button {
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  color: inherit;
+}
+.bc-story-viewer button:focus-visible,
+.bc-story-viewer a:focus-visible {
+  outline: 2px solid white;
+  outline-offset: -2px;
+}
+.bc-story-prev,
+.bc-story-next {
+  position: absolute;
+  touch-action: none;
+  inset: 0 65% 0 0;
+}
+.bc-story-next {
+  inset: 0 0 0 35%;
+}
+.bc-story-viewer:has(video) > button {
+  bottom: calc(122px + var(--story-bottom));
+}
+.bc-story-viewer > footer {
+  bottom: var(--story-bottom);
+  pointer-events: none;
+}
+.bc-story-viewer footer p {
+  font-size: clamp(20px, 5vw, 28px);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  max-width: 26em;
+  text-wrap: balance;
+  text-shadow: 0 1px 10px #0007;
+}
+.bc-story-viewer footer :is(a, button) {
+  pointer-events: auto;
+}
+.bc-story-viewer footer a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 16px;
+  min-height: 44px;
+  margin-top: 16px;
+  color: #fff;
+  background: #201f1ac9;
+  border-radius: 24px;
+  text-decoration: none;
+  font-weight: 700;
+  font-size: 14px;
+}
+.bc-story-local {
+  justify-content: space-between;
+  font-size: 13px;
+}
+@media (min-aspect-ratio: 1/1) {
+  .bc-story-viewer > img {
+    object-fit: contain;
+  }
+}
+@media (max-width: 365px) {
+  .bc-story-viewer > header {
+    gap: 4px;
+    font-size: 14px;
+  }
+}

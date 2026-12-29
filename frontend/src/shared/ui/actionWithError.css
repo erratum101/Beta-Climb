@@ -1,0 +1,51 @@
+.action-with-error {
+  --action-radius: 32px;
+  display: flex;
+  flex-direction: column;
+  flex: none;
+  width: 100%;
+  min-width: 0;
+  border-radius: var(--action-radius);
+  transition: scale var(--dur-press) var(--ease-out);
+}
+
+.action-with-error:has(> button:enabled:active) {
+  scale: 0.97;
+}
+
+/* The wrapper handles the press, including the error layer. */
+.action-with-error:has(> button:enabled:active) > button {
+  scale: 1;
+}
+
+.action-with-error:has(> .action-error) {
+  position: relative;
+  isolation: isolate;
+}
+
+/* Blur only the color layer, then clip it to the button's upper curve. */
+.action-with-error:has(> .action-error)::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  inset: -24px -14px calc(var(--action-radius) - 24px);
+  background:
+    radial-gradient(ellipse 36% 72% at 98% 70%, #ff632b, transparent),
+    radial-gradient(ellipse 38% 80% at 38% 12%, #f32940, transparent),
+    linear-gradient(115deg, #a6002d, #ce0019 58%, #eb2110);
+  filter: blur(12px);
+  clip-path: inset(24px 14px round var(--action-radius) var(--action-radius) 0 0);
+}
+
+.action-error {
+  overflow: hidden;
+  color: white;
+  font: 600 14px/1.3 var(--bc-font);
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.action-error > [role="alert"] {
+  padding: 9px var(--action-radius);
+}

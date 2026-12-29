@@ -97,6 +97,19 @@ class QueueTests(unittest.IsolatedAsyncioTestCase):
     def complete_video_preparation(self, task, key="prepared.mp4", cover="cover.jpg"):
         return self.db.complete_prepare_video_task(task, key, thumbnail_key=cover, next_stages=NEXT_STAGES)
 
+    async def test_confirmed_wall_goes_directly_to_motion_analysis(self):
+        task = await self.acquire_ready_task(Stage.PREPARE_VIDEO)
+        await self.db.complete_prepare_video_task(
+            task, "prepared.mp4", thumbnail_key="cover.jpg", next_stages=NEXT_STAGES,
+            confirmed_wall_key="confirmed.json",
+        )
+        self.assertIsNone(await self.acquire_ready_task(Stage.DETECT_HOLDS))
+        self.assertIsNone(await self.acquire_ready_task(Stage.SEGMENT_HOLDS))
+        motion = await self.acquire_ready_task(Stage.TRACK_POSE)
+        self.assertIsNotNone(motion)
+        artifacts = await self.db.get_video_artifact_keys(motion)
+        self.assertEqual(artifacts[Stage.SEGMENT_HOLDS], "confirmed.json")
+
     async def test_model_registry_matches_migrated_tables(self):
         models = {mapper.local_table.name: mapper.local_table for mapper in Base.registry.mappers}
 

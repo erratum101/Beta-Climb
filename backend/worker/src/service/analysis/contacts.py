@@ -10,6 +10,7 @@ from service.analysis.models import (
     ContactInterval,
     ContactTrack,
     LimbObservation,
+    RouteResult,
     landmark_in_frame,
     landmark_visible,
     ordered_contact_events,
@@ -154,6 +155,14 @@ def match_contacts(wall: WallMap, pose: PoseTrack) -> ContactTrack:
         from service.analysis.hold_sequence import contacts
 
         result = contacts(wall, pose)
+        if wall.confirmed:
+            colors = {hold.color for hold in wall.holds}
+            result.route = RouteResult(
+                status="confirmed", method="userSelection", hold_ids=[hold.id for hold in wall.holds],
+                color=colors.pop() if len(colors) == 1 and "unknown" not in colors else None,
+            )
+            result.hold_scope = "route"
+            return result
         # Декодер учитывает цвет при выборе контактов, а гипотезу о трассе оцениваем отдельно
         result.route = infer_route(wall, result)
         result.hold_scope = "all"

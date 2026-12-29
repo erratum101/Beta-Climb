@@ -3,10 +3,16 @@ import { useNavigate } from 'react-router-dom'
 import { useSession } from '../app/session'
 import { isResumeEntry, readRememberedRoute } from '../shared/routeMemory'
 import { SiteIntro } from './SiteIntro'
+import { useLoginBackground } from './loginBackground'
 
 export const SPLASH_ENTER_KEY = 'beta-climb.from-splash'
+const OPENED_KEY = 'beta-climb.opened'
+let opened = false
+export function hasOpenedApp() {
+  try { return opened || sessionStorage.getItem(OPENED_KEY) === '1' } catch { return opened }
+}
 
-const SPLASH_ENTER_PATHS = new Set(['/onboarding', '/welcome', '/home', '/climbs', '/history', '/profile'])
+const SPLASH_ENTER_PATHS = new Set(['/login', '/onboarding', '/home', '/climbs', '/history', '/profile', '/rating'])
 
 export function useSplashEnter() {
   const [enter, setEnter] = useState(() => {
@@ -31,7 +37,7 @@ export function useSplashEnter() {
   return enter
 }
 
-function markSplashArrival(href: string) {
+export function markSplashArrival(href: string) {
   const path = href.split(/[?#]/)[0]
   try {
     if (SPLASH_ENTER_PATHS.has(path)) sessionStorage.setItem(SPLASH_ENTER_KEY, '1')
@@ -41,15 +47,21 @@ function markSplashArrival(href: string) {
   }
 }
 
-export function SplashPage() {
+export function SplashPage({ onResume }: { onResume?: () => void }) {
   const navigate = useNavigate()
   const { profile, ready } = useSession()
+  const { host, ready: videoReady } = useLoginBackground(ready && !profile)
 
   function finish() {
+    opened = true
+    try { sessionStorage.setItem(OPENED_KEY, '1') } catch { /* private mode */ }
+    if (onResume) {
+      markSplashArrival(profile ? window.location.pathname : '/login')
+      onResume()
+      return
+    }
     const saved = readRememberedRoute()
-    let href = saved && isResumeEntry(window.location.pathname) ? saved : profile ? '/home' : '/onboarding'
-    const path = href.split(/[?#]/)[0]
-    if (path === '/login' || path === '/register') href = '/onboarding'
+    const href = saved && isResumeEntry(window.location.pathname) ? saved : profile ? '/home' : '/login'
     markSplashArrival(href)
     navigate(href, { replace: true })
   }
@@ -57,8 +69,9 @@ export function SplashPage() {
   return (
     <div className="screen splash-screen">
       <h1 className="visually-hidden">Beta Climb</h1>
-      <div className="splash-cover" aria-hidden="true" />
-      <SiteIntro ready={ready} onExit={() => {}} onDone={finish} />
+      <div ref={host} className="login-media" aria-hidden="true" />
+      {(!videoReady || profile) && <div className="splash-cover" aria-hidden="true" />}
+      <SiteIntro ready={ready && (!!profile || videoReady)} onExit={() => {}} onDone={finish} />
     </div>
   )
 }

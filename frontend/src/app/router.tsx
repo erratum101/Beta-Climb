@@ -10,29 +10,41 @@ import {
   useSourceHandoff,
 } from '../features/capture/CaptureGuide'
 import { BottomNav } from '../shared/ui/BottomNav'
-import { RouteTransition } from '../shared/ui/RouteTransition'
+import { ScreenStack, usePreviousStep } from './SwipeBack'
 import { useClientKind } from '../shared/clientKind'
 import { LandingPage } from '../pages/LandingPage'
-import { SplashPage, SPLASH_ENTER_KEY } from '../pages/SplashPage'
-import { WelcomePage } from '../pages/WelcomePage'
+import { SplashPage, SPLASH_ENTER_KEY, hasOpenedApp } from '../pages/SplashPage'
+import { readRememberedRoute } from '../shared/routeMemory'
+import { readClipSession } from '../features/capture/clipSession'
 import { OnboardingPage, ProfilePage } from '../pages/ProfilePage'
 import { HomePage } from '../pages/HomePage'
 import { WallPage } from '../pages/WallPage'
 import { ClimbsPage } from '../pages/ClimbsPage'
+import { SavedPage, NotificationsPage } from '../pages/LibraryPages'
 import { HistoryPage } from '../pages/HistoryPage'
 import { NewAttemptPage } from '../pages/NewAttemptPage'
 import { ProcessingPage } from '../pages/ProcessingPage'
 import { AnalysisPage } from '../pages/AnalysisPage'
 import { ComparePage } from '../pages/ComparePage'
 import { RatingPage } from '../pages/RatingPage'
-
-const TAB_PATHS = new Set(['/home', '/climbs', '/history', '/profile', '/rating'])
+import { LoginPage } from '../pages/LoginPage'
+import { RegisterPage } from '../pages/RegisterPage'
 
 function RequireProfile() {
   const { profile, ready } = useSession()
-  if (!ready) return <div className="bc-loading" role="status" aria-label="Загружаем профиль" />
-  if (!profile) return <Navigate to="/onboarding" replace />
+  // A restored URL mounts here directly, bypassing the normal /app intro.
+  const [restoring, setRestoring] = useState(!hasOpenedApp() && (!ready || document.documentElement.classList.contains('splash-entry')))
+  if (restoring) return <SplashPage onResume={() => setRestoring(false)} />
+  if (!ready) return null
+  if (!profile) return <Navigate to="/login" replace />
   return <Outlet />
+}
+
+function AppEntry() {
+  const { profile, ready } = useSession()
+  if (!hasOpenedApp()) return <SplashPage />
+  if (!ready) return null
+  return <Navigate to={profile ? readRememberedRoute() ?? '/home' : '/login'} replace />
 }
 
 function TabsLayout() {
@@ -40,7 +52,8 @@ function TabsLayout() {
   const outlet = useOutlet()
   const [guideOpen, setGuideOpen] = useState(false)
   const [guideStep, setGuideStep] = useState(0)
-  const sourceHandoff = useSourceHandoff()
+  const [resume, setResume] = useState(() => readClipSession(location.pathname + location.search))
+  const sourceHandoff = useSourceHandoff(!!resume)
   const [splashPath, setSplashPath] = useState(() =>
     sessionStorage.getItem(SPLASH_ENTER_KEY) === '1' ? location.pathname : null,
   )
@@ -60,7 +73,7 @@ function TabsLayout() {
   useEffect(() => {
     setGuideOpen(false)
     setGuideStep(0)
-    sourceHandoff.reset()
+    if (!resume) sourceHandoff.reset()
   }, [location.pathname])
 
   const guide = useMemo(
@@ -95,6 +108,8 @@ function TabsLayout() {
     [guideOpen, guideStep, sourceHandoff.openSource],
   )
 
+  usePreviousStep(guideOpen && !sourceHandoff.source, guide.back)
+
   const shellClass = [
     'app-shell',
     splashEnter ? 'is-splash-enter' : '',
@@ -108,11 +123,11 @@ function TabsLayout() {
     <div className={shellClass}>
       <div className="app-field" inert={sourceHandoff.leaving}>
         <div className={guide.open ? 'field-stage is-guide' : 'field-stage'}>
-          <RouteTransition transitionKey={location.pathname} animate={!splashEnter} name="pane">
+          <div className="route-transition">
             <div className="bc-outlet" inert={guide.open}>
               {outlet}
             </div>
-          </RouteTransition>
+          </div>
           <div className="home-guide" aria-hidden={!guide.open} inert={!guide.open}>
             <CaptureGuideBody step={guide.step} />
           </div>
@@ -121,23 +136,21 @@ function TabsLayout() {
       <div inert={sourceHandoff.leaving}>
         <BottomNav guide={guide} />
       </div>
-      {sourceHandoff.source ? <CaptureSource onBack={sourceHandoff.reset} /> : null}
+      {sourceHandoff.source ? <CaptureSource resume={resume} onBack={() => {
+        setResume(null)
+        sourceHandoff.reset()
+      }} /> : null}
     </div>
   )
-}
-
-function routeTransitionKey(pathname: string): string {
-  if (TAB_PATHS.has(pathname)) return 'tabs'
-  return pathname
 }
 
 export function AppRouter() {
   const location = useLocation()
   const kind = useClientKind()
-  const key = routeTransitionKey(location.pathname)
 
   let openedApp = false
   try {
+    if (location.pathname === '/login') sessionStorage.setItem('beta-climb.desktop-app', '1')
     openedApp = sessionStorage.getItem('beta-climb.desktop-app') === '1'
   } catch {
     openedApp = false
@@ -147,19 +160,22 @@ export function AppRouter() {
     return <LandingPage mode={kind === 'desktop' ? 'desktop' : 'mobile'} />
   }
 
-  const enteringFromSplash = sessionStorage.getItem(SPLASH_ENTER_KEY) === '1'
-
   return (
-    <RouteTransition transitionKey={key} animate={!enteringFromSplash} name="screen">
+    <ScreenStack>{location => (
       <Routes location={location}>
-        <Route path="/" element={<SplashPage />} />
-        <Route path="/app" element={<SplashPage />} />
-        <Route path="/welcome" element={<WelcomePage />} />
+        <Route path="/" element={<AppEntry />} />
+        <Route path="/app" element={<AppEntry />} />
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/register" element={<RegisterPage />} />
+        <Route path="/welcome" element={<Navigate to="/home" replace />} />
         <Route path="/onboarding" element={<OnboardingPage />} />
         <Route element={<RequireProfile />}>
           <Route element={<TabsLayout />}>
             <Route path="/home" element={<HomePage />} />
             <Route path="/climbs" element={<ClimbsPage />} />
+            <Route path="/search" element={<ClimbsPage search />} />
+            <Route path="/saved" element={<SavedPage />} />
+            <Route path="/notifications" element={<NotificationsPage />} />
             <Route path="/history" element={<HistoryPage />} />
             <Route path="/profile" element={<ProfilePage />} />
             <Route path="/rating" element={<RatingPage />} />
@@ -172,6 +188,6 @@ export function AppRouter() {
         </Route>
         <Route path="*" element={<Navigate to={kind === 'mobile' ? '/app' : '/'} replace />} />
       </Routes>
-    </RouteTransition>
+    )}</ScreenStack>
   )
 }

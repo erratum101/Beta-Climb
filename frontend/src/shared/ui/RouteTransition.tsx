@@ -26,7 +26,11 @@ export function RouteTransition({
   }, [live, children])
 
   useLayoutEffect(() => {
-    if (shownKey === transitionKey) return
+    if (shownKey === transitionKey) {
+      // The user can return to this tab while the exit timer is still pending.
+      setPhase((current) => current === 'leaving' ? 'settled' : current)
+      return
+    }
     if (!animate || prefersReducedMotion()) {
       setPhase('settled')
       setShownKey(transitionKey)
@@ -34,7 +38,7 @@ export function RouteTransition({
     }
 
     // Wait a frame so the outgoing screen is painted, then fade it.
-    // The next screen mounts only after the same pause as the tutorial handoff.
+    // Keep the longer tutorial handoff for whole screens only.
     let abort = false
     let timer = 0
     const frame = requestAnimationFrame(() => {
@@ -45,7 +49,7 @@ export function RouteTransition({
         setSettled(true)
         setPhase('entering')
         setShownKey(transitionKey)
-      }, SCREEN_HANDOFF_MS)
+      }, name === 'pane' ? 140 : SCREEN_HANDOFF_MS)
     })
 
     return () => {
@@ -53,7 +57,7 @@ export function RouteTransition({
       cancelAnimationFrame(frame)
       window.clearTimeout(timer)
     }
-  }, [animate, shownKey, transitionKey])
+  }, [animate, name, shownKey, transitionKey])
 
   useEffect(() => {
     if (phase !== 'entering') return

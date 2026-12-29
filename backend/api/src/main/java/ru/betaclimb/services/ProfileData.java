@@ -17,7 +17,7 @@ public record ProfileData(
         @Min(120) @Max(250) Integer heightCm,
         @Min(35) @Max(200) Integer weightKg,
         @Min(4) @Max(101) Integer ageYears,
-        @Pattern(regexp = "lt1m|m1to3|m3to6|m6to12|gt1y") String experience,
+        @Pattern(regexp = "lt1m|m1to3|m3to6|m6to12|gt1y|m1to6|y1to2|y3to5|gt5y") String experience,
         @NotNull @Size(max = 3) @UniqueElements
         List<@NotNull @Pattern(regexp = "bouldering|lead|speed") String> disciplines,
         @Pattern(regexp = "novice|amateur|advanced|expert") String maxGrade,

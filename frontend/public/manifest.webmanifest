@@ -3,6 +3,7 @@
   "name": "Beta Climb",
   "short_name": "Beta Climb",
   "start_url": "/?source=home",
+  "launch_handler": { "client_mode": "focus-existing" },
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait",

@@ -12,6 +12,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import jakarta.validation.Valid;
 import org.springframework.core.io.InputStreamResource;
 import org.springframework.core.io.Resource;
 import org.springframework.http.HttpRange;
@@ -26,10 +27,12 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 import ru.betaclimb.services.AttemptData;
 import ru.betaclimb.services.AttemptService;
+import ru.betaclimb.services.ConfirmedRoute;
 import ru.betaclimb.services.VideoStorage.RangeReadable;
 import ru.betaclimb.services.VideoStorage.StoredObject;
 
@@ -51,6 +54,59 @@ import java.util.UUID;
 })
 public class AttemptController {
     private final AttemptService attempts;
+
+    @GetMapping("/max-file-bytes")
+    @Operation(summary = "Получить ограничение размера видео в байтах")
+    public long maxFileBytes() {
+        return attempts.maxUploadBytes();
+    }
+
+    @PostMapping(value = "/drafts", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @Operation(summary = "Подготовить видео для выбора фрагмента и разметки")
+    public ResponseEntity<AttemptData> draft(
+            @RequestParam UUID profileId,
+            @RequestPart MultipartFile file,
+            @RequestHeader("Idempotency-Key") UUID requestId,
+            HttpServletRequest request,
+            HttpServletResponse response
+    ) {
+        var attempt = attempts.createDraft(
+                BrowserOwner.resolve(request, response),
+                profileId,
+                requestId,
+                file
+        );
+
+        return ResponseEntity.accepted().body(attempt);
+    }
+
+    @PostMapping(value = "/{id}/confirm", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @Operation(summary = "Подтвердить фрагмент и трассу, запустить анализ")
+    public ResponseEntity<AttemptData> confirm(
+            @PathVariable UUID id,
+            @RequestParam UUID profileId,
+            @RequestParam double trimStartSec,
+            @RequestParam double trimEndSec,
+            @Valid @RequestPart ConfirmedRoute confirmedRoute,
+            HttpServletRequest request,
+            HttpServletResponse response
+    ) {
+        double span = trimEndSec - trimStartSec;
+        if (!Double.isFinite(span) || trimStartSec < 0 || span <= .05 || span > 60) {
+            return ResponseEntity.badRequest().build();
+        }
+
+        return attempts.confirm(
+                BrowserOwner.resolve(request, response),
+                profileId,
+                id,
+                trimStartSec,
+                trimEndSec,
+                confirmedRoute
+        )
+                .map(result -> ResponseEntity.accepted().body(result))
+                .orElseGet(() -> ResponseEntity.status(HttpStatus.CONFLICT).build());
+    }
 
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @Operation(summary = "Загрузить видео попытки", description = "Сохраняет видео и запускает выбранный разбор. "
@@ -95,6 +151,8 @@ public class AttemptController {
             @Parameter(description = "Запросить быстрый разбор приложенного кадра. Если он недоступен, "
                     + "видео обрабатывает очередь. По умолчанию false.")
             @RequestParam(required = false, defaultValue = "false") boolean review,
+            @Parameter(description = "Подтверждённая трасса с координатами зацепок в долях кадра выбранного фрагмента.")
+            @Valid @RequestPart(required = false) ConfirmedRoute confirmedRoute,
             @Parameter(description = "UUID ключа идемпотентности. Сохраняйте ключ при повторе запроса "
                     + "и создавайте новый для новой попытки.", example = "550e8400-e29b-41d4-a716-446655440000")
             @RequestHeader("Idempotency-Key") UUID requestId,
@@ -111,7 +169,9 @@ public class AttemptController {
                 durationSec,
                 trimStartSec,
                 trimEndSec,
-                review
+                review,
+                confirmedRoute,
+                false
         );
 
         return ResponseEntity.accepted().body(attempt);

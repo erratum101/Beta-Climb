@@ -31,7 +31,7 @@ services:
     volumes:
       - ${HOST_MEDIA_DIR:-api_media}:/data/media
       - type: bind
-        source: ${HOME}/.cloud-certs/root.crt
+        source: ${HOME:-${USERPROFILE}}/.cloud-certs/root.crt
         target: /certs/root.crt
         read_only: true
         bind:
@@ -57,7 +57,7 @@ services:
       CONCURRENCY: ${CONCURRENCY:-1}
     volumes:
       - type: bind
-        source: ${HOME}/.cloud-certs/root.crt
+        source: ${HOME:-${USERPROFILE}}/.cloud-certs/root.crt
         target: /certs/root.crt
         read_only: true
         bind:

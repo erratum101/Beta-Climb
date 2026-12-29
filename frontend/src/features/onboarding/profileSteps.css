@@ -1,0 +1,339 @@
+@font-face {
+  font-family: 'Beta Age Numerals';
+  src: url('./fonts/age-numerals.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+  unicode-range: U+0030-0039;
+}
+
+.screen.profile-steps {
+  width: 100%;
+  margin: 0 auto;
+  padding: 0;
+  overflow: hidden;
+  color: var(--bc-ink);
+  background: var(--bc-paper);
+}
+.profile-steps .profile-scroll {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  flex-direction: column;
+  align-self: center;
+  width: min(100%, 500px);
+  overflow-y: auto;
+  padding: calc(env(safe-area-inset-top) + 14px) 20px 8px;
+  gap: clamp(14px, 3vh, 30px);
+}
+.profile-scroll > *, .profile-steps footer { flex: none; }
+.profile-steps button {
+  background: var(--bc-surface);
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+  box-shadow: var(--bc-shadow);
+  border-radius: 32px;
+  min-height: 46px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background .2s, color .2s, scale .15s;
+}
+.profile-steps button:active:not(:disabled) { scale: .97; }
+.profile-steps button:disabled { opacity: .48; }
+.profile-steps header, .metric-readout {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.profile-steps header { font-size: 14px; font-weight: 700; }
+.profile-steps header button, .metric-readout button { width: 46px; flex: none; }
+.profile-steps progress {
+  appearance: none;
+  border: none;
+  height: 7px;
+  border-radius: 8px;
+  flex: 1;
+  width: 0;
+  overflow: hidden;
+  background: var(--bc-border);
+}
+.profile-steps progress::-webkit-progress-bar { background: var(--bc-border); }
+.profile-steps progress::-webkit-progress-value { background: var(--bc-fill); border-radius: 8px; transition: width .4s; }
+.profile-steps progress::-moz-progress-bar { background: var(--bc-fill); }
+.measurements { position: relative; }
+.profile-steps section { display: grid; gap: 10px; margin: 0; }
+.profile-steps h1 {
+  font-size: clamp(24px, 6.7vw, 32px);
+  font-weight: 800;
+  letter-spacing: -.05em;
+  line-height: 1.18;
+  margin: 0 0 12px;
+  text-align: center;
+  outline: none;
+}
+.profile-steps p { text-align: center; color: var(--bc-secondary); font-size: 14px; margin: 0; }
+.profile-steps h1 + p { margin: -12px 0 12px; }
+.profile-steps section > button {
+  justify-content: space-between;
+  padding: 0 20px;
+  min-height: clamp(46px,6.6vh,60px);
+}
+.profile-steps section > button svg { visibility: hidden; width: 20px; }
+.profile-steps section > button[aria-pressed=true] { background: var(--bc-ink); color: var(--bc-paper); }
+.profile-steps section > button[aria-pressed=true] svg { visibility: visible; color: var(--bc-orange); }
+.profile-steps .gender-card {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  border-radius: 26px;
+  gap: 12px;
+}
+.profile-steps .gender-card.is-on { background: var(--bc-soft); color: var(--bc-orange); box-shadow: none; border: 0; }
+.profile-steps footer { padding: 16px; display: grid; gap: 12px; }
+.profile-steps footer p { font-size: 13px; line-height: 1.45; }
+.profile-steps footer button {
+  background: var(--bc-fill);
+  color: white;
+  height: 64px;
+  gap: 12px;
+  box-shadow: var(--bc-glow);
+}
+.profile-steps footer button:disabled { background: var(--bc-border); color: var(--bc-secondary); box-shadow: none; opacity: 1; }
+.metric-readout { gap: 4px; }
+.metric-readout label { display: flex; align-items: baseline; gap: 5px; font-size: 19px; font-weight: 700; }
+.metric-readout input {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  width: 3.2ch;
+  font: inherit;
+  font-size: clamp(48px, 15vw, 72px);
+  letter-spacing: -.05em;
+  font-variant-numeric: tabular-nums;
+  color: var(--bc-orange);
+  text-align: center;
+}
+.height-metric, .weight-metric, .age-metric {
+  --height-ruler-size: clamp(210px, 100dvh - 360px, 560px);
+  --measurement-font-size: clamp(144px, 45vw, 216px);
+}
+.weight-metric .metric-readout label, .age-metric .metric-readout label {
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+}
+.metric-number {
+  display: block;
+  position: relative;
+  text-align: center;
+  letter-spacing: -.05em;
+  font-variant-numeric: tabular-nums;
+  width: 100%;
+  min-width: 0;
+  font-family: 'Inter Variable', sans-serif;
+  font-size: var(--measurement-font-size);
+  line-height: 1.1;
+}
+.metric-number input {
+  position: relative;
+  display: block;
+  width: 100%;
+  font: inherit;
+  letter-spacing: inherit;
+}
+.age-metric .metric-scale { margin-top: 0; }
+.age-metric .metric-number {
+  margin-bottom: .14em;
+  font-family: 'Beta Age Numerals', sans-serif;
+  font-weight: 400;
+  font-synthesis: none;
+}
+.age-metric input { font-variation-settings: inherit; }
+.input-digits {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  justify-content: center;
+  color: var(--bc-orange);
+  pointer-events: none;
+}
+.input-digits > span { display: flex; }
+.weight-metric .input-digits { --digit-spacing: -.05em; }
+.weight-metric .height-digit { margin-inline: calc(var(--digit-spacing) / 2); }
+.input-digits + input:not(:focus) { color: transparent; }
+.metric-number:focus-within .input-digits { visibility: hidden; }
+@media (prefers-reduced-motion: reduce) {
+  .input-digits { display: none; }
+  .input-digits + input:not(:focus) { color: var(--bc-orange); }
+}
+.metric-scale {
+  position: relative;
+  height: 108px;
+  margin: 20px 0 12px;
+  background: transparent;
+  border-radius: 26px;
+  overflow: hidden;
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.metric-scale:active { cursor: grabbing; }
+.metric-scale i {
+  position: absolute;
+  top: 24px;
+  width: 2px;
+  height: 18px;
+  background: var(--bc-border);
+  border-radius: 3px;
+  transform: translateX(-50%);
+}
+.metric-scale i.mid { height: 29px; }
+.metric-scale i.major { height: 39px; background: var(--bc-secondary); }
+.metric-scale span {
+  position: absolute;
+  top: 48px;
+  left: 50%;
+  transform: translateX(-50%);
+  color: var(--bc-secondary);
+  font: 700 13px var(--bc-font);
+}
+.metric-scale::after {
+  content: '';
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  height: 55px;
+  width: 5px;
+  background: var(--bc-fill);
+  border-radius: 8px;
+}
+.height-metric {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(82px, 26vw, 135px);
+  align-items: center;
+  row-gap: 18px;
+}
+.height-metric .metric-readout { justify-content: center; }
+.height-value { font-size: clamp(64px, 20vw, 116px); width: 100%; display: grid; text-align: center; font-weight: 700; }
+.height-value > span { font-size: 1rem; }
+.height-value strong {
+  position: relative;
+  height: 1.2em;
+  overflow: hidden;
+  line-height: 1.2;
+  letter-spacing: -.06em;
+  color: var(--bc-orange);
+  font-variant-numeric: tabular-nums;
+}
+.height-digits { display: inline-flex; height: 100%; vertical-align: top; }
+.height-digit {
+  display: block;
+  width: 1ch;
+  height: 100%;
+  overflow: hidden;
+  mask-image: linear-gradient(to bottom, transparent, rgb(0 0 0 / 45%) 8%, black 22%, black 78%, rgb(0 0 0 / 45%) 92%, transparent);
+}
+.height-digit-strip, .height-digit-strip > span { display: block; height: 100%; }
+.height-digits small { font-size: .45em; align-self: flex-start; }
+@media (prefers-reduced-motion: reduce) {
+  .height-digits { display: none; }
+  .height-value strong::after { content: attr(data-reading); }
+}
+.unit-switch { display: flex; justify-self: center; padding: 3px; border-radius: 32px; background: var(--bc-soft); }
+.unit-switch button { min-height: 40px; padding: 0 12px; box-shadow: none; background: transparent; }
+.unit-switch button[aria-pressed=true] { background: var(--bc-ink); color: var(--bc-paper); }
+.height-metric p { grid-column: 1 / -1; }
+.height-metric .metric-scale {
+  height: var(--height-ruler-size);
+  margin: 0;
+  touch-action: none;
+  mask-image: linear-gradient(transparent, black 12%, black 88%, transparent);
+}
+.height-metric .metric-scale i {
+  left: 0;
+  transform: translateY(-50%);
+  height: 2px;
+  width: 22%;
+}
+.height-metric .metric-scale i.mid { width: 32%; }
+.height-metric .metric-scale i.major { width: 46%; }
+.height-metric .metric-scale span {
+  left: 130%;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 15px;
+}
+.height-metric .metric-scale::after {
+  top: 50%;
+  left: 0;
+  transform: translateY(-50%);
+  width: 53%;
+  height: 5px;
+}
+@media (max-height: 740px) {
+  .profile-steps .profile-scroll { gap: 12px; }
+  .profile-steps section { gap: 7px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .profile-steps section:not(.measurements),
+  .measurements h1,
+  .measurements .unit-switch { animation: step-arrive .32s var(--ease-out); }
+  .measurements .metric-scale {
+    animation: ruler-arrive .4s var(--ease-out) 60ms backwards;
+  }
+  .height-metric .metric-scale { --ruler-start: scaleY(.9); }
+  .measurements .metric-readout {
+    animation: reading-arrive .36s var(--ease-out) 85ms backwards;
+  }
+}
+@keyframes ruler-arrive {
+  from { opacity: 0; transform: var(--ruler-start, scaleX(.9)); }
+}
+@keyframes reading-arrive {
+  from { opacity: 0; transform: translateY(10px) scale(.96); }
+}
+@keyframes step-arrive {
+  from { opacity: 0; transform: translateY(12px); }
+}
+
+.onboarding-avatar {
+  position: relative;
+  display: grid;
+  place-items: center;
+  justify-self: center;
+  width: 216px;
+  height: 216px;
+  margin: 0 0 12px;
+  border-radius: 50%;
+  background: var(--bc-soft);
+  color: var(--bc-orange);
+}
+.avatar-portrait {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  overflow: hidden;
+}
+.avatar-portrait .svg-icon { transform: translateY(42px); }
+.avatar-portrait img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+.avatar-camera {
+  position: absolute;
+  right: 20px;
+  bottom: 0;
+  display: grid;
+  place-items: center;
+  width: 46.5px;
+  height: 46.5px;
+  border-radius: 50%;
+  background: var(--bc-ink);
+  color: var(--bc-paper);
+  box-shadow: 0 0 0 10px var(--bc-paper);
+}
+.onboarding-avatar input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.onboarding-avatar:has(input:focus-visible) { outline: 2px solid currentColor; }

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { FormEvent, PointerEvent as ReactPointerEvent, ReactNode, RefObject } from 'react'
 import type { AthleteProfile } from '../../shared/api'
 import { ConsentField, FieldError, GenderField, MultiSelectField, NumberField, SelectField } from '../../shared/ui/Fields'
+import { ActionWithError } from '../../shared/ui/ActionWithError'
 import { DISCIPLINE_OPTIONS, EXPERIENCE_OPTIONS, GRADE_OPTIONS } from '../../entities/profile'
 
 const EMPTY: AthleteProfile = {
@@ -39,6 +40,7 @@ function keepKeyboard(event: ReactPointerEvent<HTMLInputElement>) {
 
 function collectErrors(profile: AthleteProfile, partial: boolean, hideConsent = false): Partial<Record<FieldKey, string>> {
   if (partial) {
+    if (!profile.nickname.trim()) return { nickname: FIELD_ERRORS.nickname }
     if (hideConsent || profile.consentAccepted) return {}
     return { consent: FIELD_ERRORS.consent }
   }
@@ -159,7 +161,6 @@ function clamp(value: number | null, min: number, max: number): number | null {
 export function ProfileForm({
   initial,
   submitLabel,
-  nicknamePlaceholder = 'Введи свое имя/никнейм',
   leading,
   armed = true,
   partial = false,
@@ -174,7 +175,6 @@ export function ProfileForm({
 }: {
   initial: AthleteProfile | null
   submitLabel?: string
-  nicknamePlaceholder?: string
   leading?: ReactNode
   armed?: boolean
   partial?: boolean
@@ -188,7 +188,7 @@ export function ProfileForm({
   onSubmit: (profile: AthleteProfile) => Promise<void>
 }) {
   const [profile, setProfile] = useState<AthleteProfile>(
-    initial ? { ...EMPTY, ...initial, ageYears: initial.ageYears ?? null } : EMPTY,
+    initial ? { ...EMPTY, ...initial, ageYears: initial.ageYears ?? null } : { ...EMPTY, nickname: 'Скалолаз' },
   )
   const [errors, setErrors] = useState<Partial<Record<FieldKey, string>>>({})
   const [saving, setSaving] = useState(false)
@@ -202,7 +202,18 @@ export function ProfileForm({
     onStatus?.({ ready, saving })
   }, [onStatus, ready, saving])
 
+  useEffect(() => {
+    const form = formRef.current
+    const screen = form?.closest<HTMLElement>('.screen')
+    if (!submitError || !form || !screen || hideSubmit) return
+    // Keep Save in view as the error expands on short screens.
+    const observer = new ResizeObserver(() => { screen.scrollTop = screen.scrollHeight })
+    observer.observe(form)
+    return () => observer.disconnect()
+  }, [submitError, hideSubmit])
+
   function patch(next: Partial<AthleteProfile>) {
+    setSubmitError(null)
     setProfile((current) => ({ ...current, ...next }))
     setErrors((current) => {
       const copy = { ...current }
@@ -246,11 +257,11 @@ export function ProfileForm({
   return (
     <form ref={formRef} id={formId} className="profile-form stagger" onSubmit={handleSubmit} aria-busy={saving}>
       {leading}
-      <label className="field">
-        <span className="visually-hidden">Логин</span>
+      {initial && <label className="field">
+        <span className="visually-hidden">Имя или никнейм</span>
         <input
           className="field-control"
-          placeholder={nicknamePlaceholder}
+          placeholder="Введи свое имя/никнейм"
           maxLength={24}
           autoComplete="username"
           autoFocus={autoFocus}
@@ -261,7 +272,7 @@ export function ProfileForm({
           onChange={(event) => patch({ nickname: event.target.value })}
         />
         <FieldError text={errors.nickname} />
-      </label>
+      </label>}
 
       <div className="field-row">
         <NumberField
@@ -313,11 +324,12 @@ export function ProfileForm({
           onChange={(consentAccepted) => patch({ consentAccepted })}
         />
       )}
-      {submitError && <p role="alert">{submitError}</p>}
-      {hideSubmit ? null : (
-        <button className={ready ? 'btn btn-light is-ready' : 'btn btn-light'} type="submit" disabled={saving}>
-          {saving ? 'Сохраняем…' : submitLabel}
-        </button>
+      {hideSubmit ? submitError && <p role="alert">{submitError}</p> : (
+        <ActionWithError error={submitError}>
+          <button className={ready ? 'btn btn-light is-ready' : 'btn btn-light'} type="submit" disabled={saving}>
+            {saving ? 'Сохраняем…' : submitLabel}
+          </button>
+        </ActionWithError>
       )}
     </form>
   )

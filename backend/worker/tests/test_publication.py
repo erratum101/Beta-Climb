@@ -67,7 +67,7 @@ class PublicationTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(self.storage.upload.call_args_list,
                          [call(Path("result.mp4"), self.video), call(Path("result.jpg"), self.cover)])
         self.db.complete_prepare_video_task.assert_awaited_once_with(
-            self.task, self.video, thumbnail_key=self.cover,
+            self.task, self.video, thumbnail_key=self.cover, confirmed_wall_key=None,
             next_stages=[stage for stage in Stage if stage != Stage.PREPARE_VIDEO])
         self.assertEqual(self.storage.delete.call_args_list, [call(self.video), call(self.cover)])
 

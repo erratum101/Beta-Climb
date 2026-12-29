@@ -3,12 +3,15 @@ package ru.betaclimb;
 import jakarta.servlet.http.Cookie;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.mock.web.MockHttpSession;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
@@ -55,6 +58,33 @@ class EmailAuthTests {
     @BeforeEach
     void clear() {
         db.execute("TRUNCATE TABLE athlete_profiles CASCADE");
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"lt1m", "m1to6", "y1to2", "y3to5", "gt5y", "gt1y"})
+    void pendingRegistrationResumesOnlyWithItsOriginalSession(String experience) throws Exception {
+        MvcResult begin = mvc.perform(post("/api/auth/register/begin")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"email":"resume@example.com","password":"example-pass"}
+                                """))
+                .andExpect(status().isOk())
+                .andReturn();
+        String id = json.readTree(begin.getResponse().getContentAsString()).get("id").asString();
+        String completion = "{\"id\":\"" + id + "\",\"profile\":" + PROFILE.replace("gt1y", experience) + "}";
+        assertThat(accounts.count()).isZero();
+
+        mvc.perform(post("/api/auth/register/complete")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(completion))
+                .andExpect(status().isUnauthorized());
+        mvc.perform(post("/api/auth/register/complete")
+                        .session((MockHttpSession) begin.getRequest().getSession(false))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(completion))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.profileId").exists())
+                .andExpect(cookie().exists("betaclimb-owner"));
     }
 
     @Test

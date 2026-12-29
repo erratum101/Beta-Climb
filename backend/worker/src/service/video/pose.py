@@ -5,11 +5,11 @@ from pathlib import Path
 import cv2
 
 from .camera import CameraReference
-from .media import capture, video_info, weight
+from .media import capture, read_frame, video_info, weight
 from .models import NormalizedLandmark, PoseFrame, PoseTrack
 
 
-def track_pose(source: Path, models_dir: Path) -> PoseTrack:
+def track_pose(source: Path, models_dir: Path, reference_sec: float = 0.0) -> PoseTrack:
     import mediapipe as mp
 
     options = mp.tasks.vision.PoseLandmarkerOptions(
@@ -27,6 +27,10 @@ def track_pose(source: Path, models_dir: Path) -> PoseTrack:
     ):
         info = video_info(cap)
         reference = None
+        if reference_sec > 0:
+            index = min(round(reference_sec * info.fps), info.frame_count - 1)
+            reference = CameraReference(read_frame(cap, index))
+            cap.set(cv2.CAP_PROP_POS_FRAMES, 0)
         
         for index in range(info.frame_count):
             ok, frame = cap.read()

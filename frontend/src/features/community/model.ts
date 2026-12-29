@@ -68,12 +68,19 @@ export const photoOf = (wall: Wall, entries: Attempt[]) =>
   entries.find((a) => a.thumbnailUrl)?.thumbnailUrl || wall.photo
 
 export type Publication = { id: string; caption: string; attempt: string; created: number }
+export type Reply = { id: string; text: string; created?: number; parent?: string; edited?: boolean; liked?: boolean }
+export type RouteNotes = { grade: string; points: { x: number; y: number }[] }
 type Notebook = {
+  notes?: Record<string, RouteNotes>
   walls: Wall[]
   links: Record<string, string>
   flags: string[]
-  replies: Record<string, string[]>
+  replies: Record<string, Reply[]>
   posts: Publication[]
+  recent?: string[]
+  place?: string
+  read?: string[]
+  joinedAt?: Record<string, number>
 }
 const empty: Notebook = { walls: [], links: {}, flags: [], replies: {}, posts: [] }
 const eventName = 'beta-climb-notebook'
@@ -97,7 +104,15 @@ function snapshot() {
 }
 function parse(raw: string | null): Notebook {
   try {
-    return raw ? JSON.parse(raw) : empty
+    if (!raw) return empty
+    const book: Notebook = { ...empty, ...JSON.parse(raw) }
+    // Older notebooks stored plain strings. Stable ids keep replies attached after edits.
+    for (const [post, messages] of Object.entries(book.replies)) {
+      book.replies[post] = messages.map((message, index) => typeof message === 'string'
+        ? { id: 'legacy-' + index, text: message }
+        : message)
+    }
+    return book
   } catch {
     return empty
   }
@@ -106,12 +121,14 @@ export function updateBook(change: (book: Notebook) => Notebook) {
   try {
     localStorage.setItem(key(), JSON.stringify(change(parse(snapshot()))))
     window.dispatchEvent(new Event(eventName))
+    return true
   } catch {
     window.alert('Не удалось сохранить изменения. Проверь свободное место и доступ к хранилищу браузера.')
+    return false
   }
 }
 export function linkAttempt(id: string, wall: string) {
-  updateBook((b) => ({ ...b, links: { ...b.links, [id]: wall } }))
+  return updateBook((b) => ({ ...b, links: { ...b.links, [id]: wall } }))
 }
 export function toggle(flag: string) {
   updateBook((b) => ({
@@ -123,9 +140,13 @@ export function useBook() {
   const { attempts } = useSession()
   const raw = useSyncExternalStore(subscribe, snapshot)
   const book = useMemo(() => parse(raw), [raw])
-  const sorted = useMemo(() => [...attempts].sort((a, b) => b.createdAt.localeCompare(a.createdAt)), [attempts])
+  const catalog = useMemo(() => [...book.walls, ...community], [book.walls])
+  const sorted = useMemo(() => attempts.map(a => {
+    const grade = book.notes?.[a.id]?.grade?.trim() || a.gradeLabel || catalog.find(w => w.id === book.links[a.id])?.grade
+    return grade ? { ...a, gradeLabel: grade } : a
+  }).sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt)), [attempts, book, catalog])
   const entries = (wall: Wall) => sorted.filter((a) => book.links[a.id] === wall.id)
-  return { ...book, sorted, entries, catalog: [...book.walls, ...community] }
+  return { ...book, sorted, entries, catalog }
 }
 export function status(entries: Attempt[]) {
   return entries.some((a) => a.result === 'sent') ? 'Пройдена' : entries.length ? 'В работе' : 'В планах'
